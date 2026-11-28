@@ -158,6 +158,7 @@
   .info{border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;background:var(--surface-2);margin-top:10px;min-height:42px;font-variant-numeric:tabular-nums}
   @media (max-width:640px){ .die{font-size:2.2rem} }
 
+  table.mw th,.stat .k{text-transform:none;letter-spacing:.02em;font-size:.8rem}
   .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px}
   .dcard{border:2px solid var(--border);border-radius:10px;padding:12px;background:var(--surface-2);text-align:center;transition:all .3s}
   .dcard.sus{border-color:var(--gold);background:var(--gold-pale)}
@@ -238,15 +239,15 @@
     <div class="stat-row">
       <div class="stat"><div class="k">Serien</div><div class="v" id="aCnt">0</div></div>
       <div class="stat"><div class="k">Mittelwert x̄</div><div class="v" id="aMean">–</div></div>
-      <div class="stat"><div class="k">emp. Varianz s²</div><div class="v" id="aVar">–</div></div>
-      <div class="stat"><div class="k">emp. Standardabw. s</div><div class="v" id="aSd">–</div></div>
+      <div class="stat"><div class="k">Varianz V</div><div class="v" id="aVar">–</div></div>
+      <div class="stat"><div class="k">Standardabw. σ</div><div class="v" id="aSd">–</div></div>
       <div class="stat hide" id="aTheo"><div class="k" style="text-transform:none;letter-spacing:0">n·p·(1−p) &nbsp;|&nbsp; √…</div><div class="v" id="aTheoV">–</div></div>
     </div>
     <div class="chart-wrap"><svg class="chart" id="aChart" viewBox="0 0 720 240" role="img" aria-label="Verteilung der Trefferzahlen"></svg></div>
     <details style="margin-top:10px" open>
-      <summary class="muted" style="cursor:pointer;font-size:.9rem">So wird die empirische Varianz berechnet (erste 8 Serien)</summary>
+      <summary class="muted" style="cursor:pointer;font-size:.9rem">So wird die Varianz V berechnet (erste 8 Serien)</summary>
       <div class="scroll-x"><table class="mw" id="aDetail"></table></div>
-      <p class="muted" style="font-size:.84rem;margin-top:4px">Empirische Varianz s² = Mittelwert der quadrierten Abweichungen (x − x̄)²; empirische Standardabweichung s = √s². Sie hat dieselbe Einheit wie die Trefferzahl.</p>
+      <p class="muted" style="font-size:.84rem;margin-top:4px">Varianz V = Mittelwert der quadrierten Abweichungen (x − x̄)²; Standardabweichung σ = √V. Sie hat dieselbe Einheit wie die Trefferzahl.</p>
     </details>
     <h3 style="margin-top:14px">Eure Messreihe</h3>
     <div class="btn-row"><button class="btn" id="aSave">📌 Aktuelle Messung festhalten</button><button class="btn" id="aClear">Tabelle leeren</button></div>
@@ -268,11 +269,11 @@
     <div class="stat-row">
       <div class="stat"><div class="k">Serien</div><div class="v" id="bCnt">0</div></div>
       <div class="stat"><div class="k">Mittelwert x̄</div><div class="v" id="bMean">–</div></div>
-      <div class="stat"><div class="k">emp. Standardabw. s</div><div class="v" id="bSd">–</div></div>
+      <div class="stat"><div class="k">Standardabw. σ</div><div class="v" id="bSd">–</div></div>
     </div>
     <div class="chart-wrap"><svg class="chart" id="bChart" viewBox="0 0 720 260" role="img" aria-label="Verteilung mit Sigma-Bereichen"></svg></div>
     <div class="scroll-x"><table class="mw" id="bTbl"></table></div>
-    <p class="muted" style="font-size:.84rem;margin-top:6px">Ein Bereich enthält alle ganzen Trefferzahlen zwischen x̄ − c·s und x̄ + c·s („nach innen gerundet“).</p>
+    <p class="muted" style="font-size:.84rem;margin-top:6px">Ein Bereich enthält alle ganzen Trefferzahlen zwischen x̄ − c·σ und x̄ + c·σ („nach innen gerundet“).</p>
   </section>
 
   <!-- 4 · gesperrt -->
@@ -372,14 +373,14 @@
     const st=aData.length?stats(aData):null;
     $('aMean').textContent=st?dec(st.m):'–'; $('aVar').textContent=st?dec(st.v):'–'; $('aSd').textContent=st?dec(st.s):'–';
     $('aTheo').classList.toggle('hide',!unlocked); const V=an*ap*(1-ap); $('aTheoV').textContent=dec(V)+' | '+dec(Math.sqrt(V));
-    const lines=[]; if(st){ lines.push([st.m,'var(--text)','x̄',2.5]); lines.push([st.m-st.s,'var(--gold)','x̄ − s',2,'5 4',14]); lines.push([st.m+st.s,'var(--gold)','x̄ + s',2,'5 4',14]); }
+    const lines=[]; if(st){ lines.push([st.m,'var(--text)','x̄',2.5]); lines.push([st.m-st.s,'var(--gold)','x̄ − σ',2,'5 4',14]); lines.push([st.m+st.s,'var(--gold)','x̄ + σ',2,'5 4',14]); }
     histo($('aChart'),an,aData,{lines});
     let h='<tr><th>Serie</th>'+aData.slice(0,8).map((_,i)=>`<th>${i+1}</th>`).join('')+'<th>…</th></tr>';
     if(st){ h+='<tr><td>Trefferzahl x</td>'+aData.slice(0,8).map(v=>`<td>${v}</td>`).join('')+'<td>…</td></tr>';
       h+='<tr><td>Abweichung x − x̄</td>'+aData.slice(0,8).map(v=>`<td>${dec(v-st.m)}</td>`).join('')+'<td>…</td></tr>';
       h+='<tr><td>Quadrat (x − x̄)²</td>'+aData.slice(0,8).map(v=>`<td>${dec((v-st.m)**2)}</td>`).join('')+'<td>…</td></tr>'; }
     $('aDetail').innerHTML=h;
-    $('aLog').innerHTML=aLog.length?'<tr><th>n</th><th>p</th><th>Serien</th><th>x̄</th><th>s²</th><th>s</th>'+(unlocked?'<th>n·p·(1−p)</th><th>σ</th>':'')+'</tr>'+aLog.map(r=>`<tr><td>${r.n}</td><td>${dec(r.p)}</td><td>${fmt(r.N)}</td><td>${dec(r.m)}</td><td>${dec(r.v)}</td><td>${dec(r.s)}</td>${unlocked?`<td>${dec(r.n*r.p*(1-r.p))}</td><td>${dec(Math.sqrt(r.n*r.p*(1-r.p)))}</td>`:''}</tr>`).join(''):'';
+    $('aLog').innerHTML=aLog.length?'<tr><th>n</th><th>p</th><th>Serien</th><th>x̄</th><th>V</th><th>σ</th>'+(unlocked?'<th>n·p·(1−p)</th><th>√(n·p·(1−p))</th>':'')+'</tr>'+aLog.map(r=>`<tr><td>${r.n}</td><td>${dec(r.p)}</td><td>${fmt(r.N)}</td><td>${dec(r.m)}</td><td>${dec(r.v)}</td><td>${dec(r.s)}</td>${unlocked?`<td>${dec(r.n*r.p*(1-r.p))}</td><td>${dec(Math.sqrt(r.n*r.p*(1-r.p)))}</td>`:''}</tr>`).join(''):'';
   }
   document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ for(let i=0;i<+b.dataset.a;i++) aData.push(series(an,ap)); renderA(); });
   $('aReset').onclick=()=>{ aData=[]; renderA(); };
@@ -406,9 +407,9 @@
       const mu=bn*bp, sg=Math.sqrt(bn*bp*(1-bp));
       const J=c=>[Math.max(0,Math.ceil(mu-c*sg-1e-9)),Math.min(bn,Math.floor(mu+c*sg+1e-9))];
       const PI=iv=>{ let s=0; for(let k=iv[0];k<=iv[1];k++) s+=B(bn,bp,k); return s; };
-      rows='<tr><th>Bereich</th><th>Grenzen (x̄ ± c·s)</th><th>Trefferzahlen</th><th>Anteil der Serien</th>'+(unlocked?'<th>exakt: σ-Intervall</th><th>exakte Wkt.</th>':'')+'</tr>';
+      rows='<tr><th>Bereich</th><th>Grenzen (x̄ ± c·σ)</th><th>Trefferzahlen</th><th>Anteil der Serien</th>'+(unlocked?'<th>exakt: μ ± c·σ mit Formel</th><th>exakte Wkt.</th>':'')+'</tr>';
       [[1,I1,'var(--win)'],[2,I2,'var(--gold)'],[3,I3,'var(--link)']].forEach(([c,iv,col])=>{
-        rows+=`<tr><td><b style="color:${col}">± ${c} s</b></td><td>[${dec(st.m-c*st.s)}; ${dec(st.m+c*st.s)}]</td><td>${iv[0]} bis ${iv[1]}</td><td><b>${dec(share(iv)*100,1)} %</b></td>`+
+        rows+=`<tr><td><b style="color:${col}">± ${c} σ</b></td><td>[${dec(st.m-c*st.s)}; ${dec(st.m+c*st.s)}]</td><td>${iv[0]} bis ${iv[1]}</td><td><b>${dec(share(iv)*100,1)} %</b></td>`+
           (unlocked?`<td>[${dec(mu-c*sg)}; ${dec(mu+c*sg)}] → ${J(c)[0]}…${J(c)[1]}</td><td>${dec(PI(J(c))*100,1)} %</td>`:'')+'</tr>'; });
     }
     histo($('bChart'),bn,bData,{bands,lines,color});

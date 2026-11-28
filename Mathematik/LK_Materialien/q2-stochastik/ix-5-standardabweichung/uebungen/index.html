@@ -314,8 +314,8 @@ footer.bot a{color:var(--blue)}
           <div class="tiscreen"><div class="bar">1.1 &nbsp; Calculator</div><div class="body" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem">
             <div style="display:flex;justify-content:space-between;border-bottom:1px solid #e3e6eb;padding:3px 0"><span>n:=80 : p:=0.3</span><b>0.3</b></div>
             <div style="display:flex;justify-content:space-between;border-bottom:1px solid #e3e6eb;padding:3px 0"><span>mu:=n·p</span><b>24.</b></div>
-            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #e3e6eb;padding:3px 0"><span>s:=√(n·p·(1-p))</span><b>4.09878</b></div>
-            <div style="display:flex;justify-content:space-between;padding:3px 0"><span>{mu-s,mu+s}</span><b>{19.9012,28.0988}</b></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #e3e6eb;padding:3px 0"><span>sig:=√(n·p·(1-p))</span><b>4.09878</b></div>
+            <div style="display:flex;justify-content:space-between;padding:3px 0"><span>{mu-sig,mu+sig}</span><b>{19.9012,28.0988}</b></div>
           </div></div>
           <p><strong>B · Wahrscheinlichkeit des σ-Intervalls:</strong> Grenzen nach innen runden, dann <code class="ti">binomCdf(80,0.3,20,28)</code> $\approx0{,}7281$.</p>
           <p><strong>C · Varianz aus der Tabelle</strong> (Lists &amp; Spreadsheet, Spalten <code class="ti">treffer</code> und <code class="ti">wkt</code> wie in IX.3): in einer freien Zelle <code class="ti">=sum((treffer-24)^2*wkt)</code> → $16{,}8$. Das bestätigt $V(X)=n\cdot p\cdot(1-p)$.</p>

@@ -435,8 +435,8 @@
       <p>$\sigma=\sqrt{n\cdot p\cdot(1-p)}$. Die Wurzel steht über <span class="kbd">ctrl</span> <span class="kbd">x²</span>. Mit gespeicherten Parametern spart man Tipparbeit:</p>
       <div class="screen" style="max-width:420px"><div class="bar">1.1 &nbsp; Calculator</div>        <div class="ln"><span>n:=60 : p:=1/6</span><span>1/6</span></div>
         <div class="ln"><span>mu:=n·p</span><span>10</span></div>
-        <div class="ln"><span>s:=√(n·p·(1-p))</span><span>2.88675</span></div>
-        <div class="ln"><span>{mu-s,mu+s}</span><span>{7.11325,12.8868}</span></div>
+        <div class="ln"><span>sig:=√(n·p·(1-p))</span><span>2.88675</span></div>
+        <div class="ln"><span>{mu-sig,mu+sig}</span><span>{7.11325,12.8868}</span></div>
         <div class="ln"><span>binomCdf(n,p,8,12)</span><span>0.613876</span></div></div>
       <p><b>Vorgehen σ-Intervall:</b> Grenzen $\mu\pm\sigma$ (bzw. $\mu\pm2\sigma$) berechnen, <b>nach innen</b> auf ganze Zahlen runden, dann <code>binomCdf(n,p,a,b)</code>.</p>
       <div class="warn">$[7{,}11;\,12{,}89]$ enthält die Trefferzahlen 8 bis 12 – nicht 7 bis 13. Und: <code>n·p·(1-p)</code> ohne Wurzel ist die <b>Varianz</b>, nicht $\sigma$.</div>
