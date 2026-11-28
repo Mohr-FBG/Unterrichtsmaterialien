@@ -129,7 +129,7 @@
   <div class="inner">
     <div class="head-eyebrow">Mathematik · Leistungskurs · Q2 · Stochastik</div>
     <h1>🧮 TI-Nspire CAS – Anleitung Stochastik</h1>
-    <p>Alle Befehle, die wir in den Kapiteln VIII und IX benutzen – mit Beispielen, Bildschirm-Ansichten und typischen Fehlern. Die Anleitung wächst mit jedem Kapitel weiter. <b>Stand: November 2026</b> (bis IX.4).</p>
+    <p>Alle Befehle, die wir in den Kapiteln VIII und IX benutzen – mit Beispielen, Bildschirm-Ansichten und typischen Fehlern. Die Anleitung wächst mit jedem Kapitel weiter. <b>Stand: November 2026</b> (bis IX.5).</p>
   </div>
 </header>
 
@@ -384,7 +384,7 @@
       </div></div>
     </article>
 
-    <article class="cmd" id="binomcdf" data-kap="IX.4" data-neu="1">
+    <article class="cmd" id="binomcdf" data-kap="IX.4">
       <header><h3>Kumulierte Wahrscheinlichkeit P(a ≤ X ≤ b)</h3><span class="syntax">binomCdf(n,p,a,b)</span></header>
       <p>Berechnet die Summe $P(X=a)+\ldots+P(X=b)$. Menü: <span class="path">menu ▸ Wahrscheinlichkeit ▸ Verteilungen ▸ Binomial Cdf</span> – im Fenster $n$, $p$, untere und obere Grenze eintragen.</p>
       <p><b>Ein Befehl für alle Fragen:</b> Erst das Ereignis in ein Intervall übersetzen, dann die kleinste und die größte Trefferzahl als Grenzen eintragen.</p>
@@ -403,7 +403,7 @@
       <div class="warn">Immer <b>beide</b> Grenzen angeben. Mit nur einer Zahl (<code>binomCdf(12,1/6,4)</code>) wird diese je nach Version als Obergrenze gelesen – das führt leicht zu Fehlern.</div>
     </article>
 
-    <article class="cmd" id="cumulativesum" data-kap="IX.4" data-neu="1">
+    <article class="cmd" id="cumulativesum" data-kap="IX.4">
       <header><h3>Spalte mit F(0), F(1), F(2), …</h3><span class="syntax">cumulativeSum(Liste)</span></header>
       <p>Addiert eine Liste schrittweise auf. In Lists &amp; Spreadsheet neben <code>treffer</code> und <code>wkt</code> eine Spalte <code>kum</code> mit <code>=cumulativesum(wkt)</code>.</p>
       <div class="scroll"><table class="ls">
@@ -429,6 +429,25 @@
       <header><h3>Wahrscheinlichster Wert (höchste Säule)</h3><span class="syntax">max(wkt)</span></header>
       <p><code>=max(wkt)</code> liefert die größte Wahrscheinlichkeit; in der Tabelle sucht man die zugehörige Zeile (Zeile $r$ → $k=r-1$). Im Histogramm ist es die höchste Säule.</p>
     </article>
+
+    <article class="cmd" id="standardabweichung" data-kap="IX.5" data-neu="1">
+      <header><h3>Standardabweichung und σ-Intervalle</h3><span class="syntax">√(n·p·(1-p))</span></header>
+      <p>$\sigma=\sqrt{n\cdot p\cdot(1-p)}$. Die Wurzel steht über <span class="kbd">ctrl</span> <span class="kbd">x²</span>. Mit gespeicherten Parametern spart man Tipparbeit:</p>
+      <div class="screen" style="max-width:420px"><div class="bar">1.1 &nbsp; Calculator</div>        <div class="ln"><span>n:=60 : p:=1/6</span><span>1/6</span></div>
+        <div class="ln"><span>mu:=n·p</span><span>10</span></div>
+        <div class="ln"><span>s:=√(n·p·(1-p))</span><span>2.88675</span></div>
+        <div class="ln"><span>{mu-s,mu+s}</span><span>{7.11325,12.8868}</span></div>
+        <div class="ln"><span>binomCdf(n,p,8,12)</span><span>0.613876</span></div></div>
+      <p><b>Vorgehen σ-Intervall:</b> Grenzen $\mu\pm\sigma$ (bzw. $\mu\pm2\sigma$) berechnen, <b>nach innen</b> auf ganze Zahlen runden, dann <code>binomCdf(n,p,a,b)</code>.</p>
+      <div class="warn">$[7{,}11;\,12{,}89]$ enthält die Trefferzahlen 8 bis 12 – nicht 7 bis 13. Und: <code>n·p·(1-p)</code> ohne Wurzel ist die <b>Varianz</b>, nicht $\sigma$.</div>
+      <div class="tip">Zum Ausprobieren: Simulation <a href="../simulationen/wuerfel-detektiv/">Würfel-Detektiv</a>, Labor B (σ-Bereiche).</div>
+    </article>
+
+    <article class="cmd" id="varianz-tabelle" data-kap="IX.5" data-neu="1">
+      <header><h3>Varianz aus der Tabelle</h3><span class="syntax">sum((treffer-mu)^2*wkt)</span></header>
+      <p>$V(X)=(0-\mu)^2\cdot P(X=0)+\ldots+(n-\mu)^2\cdot P(X=n)$. In der Verteilungstabelle (Spalten <code>treffer</code>, <code>wkt</code>) in eine freie Zelle: <code>=sum((treffer-10)^2*wkt)</code> (für $\mu=10$).</p>
+      <div class="ex">Für $n=60$, $p=\frac16$: Ergebnis $8{,}333\ldots$ – genau $n\cdot p\cdot(1-p)=60\cdot\frac16\cdot\frac56$. Die Wurzel daraus ist $\sigma\approx2{,}887$.</div>
+    </article>
   </section>
 
   <!-- ============================================================ -->
@@ -452,7 +471,7 @@
       </div></div>
     </article>
 
-    <article class="cmd" id="treppengraph" data-kap="IX.4" data-neu="1">
+    <article class="cmd" id="treppengraph" data-kap="IX.4">
       <header><h3>Treppengraph der kumulierten Wahrscheinlichkeiten</h3></header>
       <ol>
         <li>Tabelle mit <code>treffer</code>, <code>wkt</code> und <code>kum</code> anlegen (siehe <a href="#cumulativesum">cumulativeSum</a>).</li>

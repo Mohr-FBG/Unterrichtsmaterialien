@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Würfel-Detektiv · Simulation · LK Q2 Stochastik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+  :root {
+    --gold:#b87500; --gold-pale:#fdf3dc;
+    --bg:#f5f4f0; --surface:#ffffff; --surface-2:#faf9f6;
+    --border:#ddd8cc; --text:#1c1a16; --muted:#6b6456;
+    --link:#2c5f8a; --link-pale:#e5eef7;
+    --win:#1a7a4c; --win-pale:#e3f3ea;
+    --bad:#c0392b; --bad-pale:#fdecea;
+    --nail:#6b6456; --ball:#d4760a;
+    --hl:#e8a800;
+    --r:6px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --gold:#d4a030; --gold-pale:#2a2010;
+      --bg:#1a1814; --surface:#242018; --surface-2:#2a251c;
+      --border:#38332a; --text:#ede8de; --muted:#9e9482;
+      --link:#6a9fd8; --link-pale:#0f1e30;
+      --win:#3fbf82; --win-pale:#0f2a1c;
+      --bad:#ef6b5b; --bad-pale:#3d2420;
+      --nail:#b8ad98; --ball:#f0a050;
+      --hl:#e8b830;
+    }
+  }
+  :root[data-theme="dark"] {
+    --gold:#d4a030; --gold-pale:#2a2010;
+    --bg:#1a1814; --surface:#242018; --surface-2:#2a251c;
+    --border:#38332a; --text:#ede8de; --muted:#9e9482;
+    --link:#6a9fd8; --link-pale:#0f1e30;
+    --win:#3fbf82; --win-pale:#0f2a1c;
+    --bad:#ef6b5b; --bad-pale:#3d2420;
+    --nail:#b8ad98; --ball:#f0a050;
+    --hl:#e8b830;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.55;min-height:100vh}
+  button,select,input{font:inherit;color:inherit}
+
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px}
+  .topbar-inner{max-width:960px;margin:0 auto;min-height:46px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.82rem;color:var(--muted)}
+  .topbar-inner a{color:var(--link);text-decoration:none}
+  .topbar-inner a:hover{text-decoration:underline}
+  .sep{opacity:.45}
+  header.page-head{background:var(--surface);border-bottom:3px solid var(--link);padding:28px 20px 24px;margin-bottom:28px}
+  header.page-head .inner{max-width:960px;margin:0 auto}
+  .head-eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--link);margin-bottom:6px}
+  h1{font-family:"Crimson Pro",Georgia,serif;font-size:2.2rem;font-weight:600;line-height:1.15}
+  header.page-head p{font-size:.95rem;color:var(--muted);margin-top:6px;max-width:720px}
+
+  .wrap{max-width:960px;margin:0 auto;padding:0 16px 80px}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:24px}
+  .panel-head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+  .step{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--link);color:#fff;font-weight:700;font-size:.85rem;flex-shrink:0}
+  h2{font-family:"Crimson Pro",Georgia,serif;font-size:1.45rem;font-weight:600}
+  h3{font-size:1rem;margin-bottom:8px}
+  .panel-sub{color:var(--muted);font-size:.9rem;margin:0 0 16px 36px}
+  .muted{color:var(--muted)}
+  .hide{display:none!important}
+
+  .rules{display:flex;gap:14px;align-items:flex-start;background:var(--gold-pale);border-left:3px solid var(--gold);border-radius:var(--r);padding:14px 18px;margin-bottom:24px}
+  .rules .who{font-weight:700;color:var(--gold);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+  .task-box{background:var(--gold-pale);border-left:3px solid var(--gold);border-radius:var(--r);padding:12px 16px;font-size:.92rem;margin:16px 0 0}
+  .task-box b{color:var(--gold)}
+  .task-box ol{margin:6px 0 0 20px}
+  .task-box li{margin:3px 0}
+
+  .btn{border:1px solid var(--border);background:var(--surface);border-radius:var(--r);padding:8px 14px;cursor:pointer;font-weight:600;font-size:.9rem}
+  .btn:hover{background:var(--surface-2)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:var(--gold);border-color:var(--gold);color:#fff}
+  .btn-primary:hover{background:var(--gold);filter:brightness(1.07)}
+  .btn-blue{background:var(--link);border-color:var(--link);color:#fff}
+  .btn-blue:hover{background:var(--link);filter:brightness(1.1)}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .ctl{display:flex;align-items:center;gap:8px;font-size:.9rem}
+  .ctl label{color:var(--muted);font-weight:600}
+  select,input[type=password]{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:6px 9px}
+  input[type=range]{accent-color:var(--gold);width:150px}
+  .nval{display:inline-block;min-width:2.4em;text-align:center;font-weight:700;background:var(--gold-pale);color:var(--gold);border-radius:20px;padding:1px 8px}
+
+  .board-wrap{border:1px solid var(--border);border-radius:10px;background:var(--surface-2);overflow:hidden;margin-top:12px}
+  svg.board{display:block;width:100%;height:auto;max-height:640px}
+  svg.board text{font-family:inherit}
+  .stat-row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+  .stat{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);padding:8px 14px;min-width:120px}
+  .stat .k{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .stat .v{font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums}
+  .lastpath{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em}
+
+  table.mw{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px;font-variant-numeric:tabular-nums}
+  table.mw th,table.mw td{border-bottom:1px solid var(--border);padding:5px 6px;text-align:center}
+  table.mw th{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  table.mw td:first-child,table.mw th:first-child{text-align:left}
+  .scroll-x{overflow-x:auto}
+
+  .paths{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .paths span{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--win-pale);color:var(--win);border:1px solid var(--win);border-radius:5px;padding:2px 8px;font-weight:700;letter-spacing:.08em}
+  .msg{min-height:26px;font-size:.93rem;margin-top:8px}
+  .msg .ok{color:var(--win);font-weight:700} .msg .no{color:var(--bad);font-weight:700}
+  .bigbtn{font-size:1.05rem;padding:10px 22px}
+
+  .lock-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+  .merk{border:2px solid var(--link);border-radius:var(--r);padding:14px 18px;margin-top:14px;background:var(--link-pale);font-size:.95rem}
+  .merk b{color:var(--link)}
+  .merk p{margin:6px 0}
+  .formula{font-family:"Cambria Math","Times New Roman",serif;font-size:1.25rem;text-align:center;margin:10px 0}
+  .binom{display:inline-flex;align-items:center;vertical-align:middle}
+  .binom .br{font-size:2.1em;font-weight:200;line-height:1;transform:scaleX(.6)}
+  .binom .st{display:inline-flex;flex-direction:column;font-size:.8em;line-height:1.05;text-align:center}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 3px}
+  .frac span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+  .pascal{overflow-x:auto;margin-top:10px}
+  .prow{display:flex;justify-content:center;gap:4px;margin:3px 0}
+  .pc{min-width:42px;padding:4px 2px;text-align:center;border-radius:5px;background:var(--surface);border:1px solid var(--border);font-variant-numeric:tabular-nums;font-size:.85rem;cursor:pointer}
+  .pc.sel{background:var(--hl);border-color:var(--hl);color:#1c1a16;font-weight:800}
+  .pc.par{background:var(--gold-pale);border-color:var(--gold);font-weight:700}
+  .prow .ln{min-width:30px;color:var(--muted);font-size:.75rem;align-self:center;text-align:right;padding-right:4px}
+  .ti{border:2px solid var(--text);border-radius:10px;overflow:hidden;background:var(--surface);margin-top:10px;max-width:520px}
+  .ti .bar{background:var(--link);color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px}
+  .ti .ln{display:flex;justify-content:space-between;padding:6px 12px;border-bottom:1px solid var(--border);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem}
+  .ti .ln span:last-child{font-weight:700}
+
+  footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:48px;padding-top:20px;border-top:1px solid var(--border)}
+  @media (max-width:640px){
+    h1{font-size:1.8rem}
+    .panel{padding:14px}
+    .panel-sub{margin-left:0}
+    .pc{min-width:30px;font-size:.72rem}
+  }
+  .round-head{margin-top:12px;font-size:1.15rem;padding:10px 14px;border-radius:var(--r);background:var(--link-pale);border-left:3px solid var(--link)}
+  .chart-wrap{position:relative;margin-top:10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface-2)}
+  svg.chart{display:block;width:100%;height:auto}
+  svg.chart text{font-family:inherit}
+  details summary{margin-top:4px}
+  .bets{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:6px}
+  .bet{display:flex;align-items:center;gap:12px;border:2px solid var(--border);border-radius:10px;padding:10px 14px;background:var(--surface-2);transition:all .3s}
+  .bet .bl{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#fff;font-weight:800;flex-shrink:0}
+  .bet .bt{flex:1;font-weight:600}
+  .bet .bq{font-weight:800;font-size:1.15rem;color:var(--gold);white-space:nowrap}
+  .bet.win{border-color:var(--win);background:var(--win-pale)}
+  .bet.lose{opacity:.45}
+  .dice{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;min-height:10px}
+  .die{font-size:3rem;line-height:1;color:var(--muted)}
+  .die.done{color:var(--text)}
+  .die.six{color:var(--bad)}
+  .evt{overflow-wrap:anywhere;margin:12px 0 4px;font-size:1.05rem;padding:10px 14px;border-radius:var(--r);background:var(--gold-pale);border-left:3px solid var(--gold)}
+  .evt .ev{font-weight:800}
+  .evt .pv{font-weight:800;font-size:1.2rem}
+  .info{border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;background:var(--surface-2);margin-top:10px;min-height:42px;font-variant-numeric:tabular-nums}
+  @media (max-width:640px){ .die{font-size:2.2rem} }
+
+  .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px}
+  .dcard{border:2px solid var(--border);border-radius:10px;padding:12px;background:var(--surface-2);text-align:center;transition:all .3s}
+  .dcard.sus{border-color:var(--gold);background:var(--gold-pale)}
+  .dcard.fair{border-color:var(--win);background:var(--win-pale)}
+  .dcard.fake{border-color:var(--bad);background:var(--bad-pale)}
+  .dname{font-weight:700;color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+  .dnum{font-size:3rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+  .dlab{font-size:.78rem;color:var(--muted)}
+  .dhist{font-size:.8rem;color:var(--muted);min-height:1.2em;margin-top:4px;overflow-wrap:anywhere}
+  .dsus{display:inline-flex;gap:6px;align-items:center;margin-top:8px;font-size:.88rem;font-weight:600;cursor:pointer}
+  .dtruth{margin-top:6px;font-weight:800}
+  .dcard.fair .dtruth{color:var(--win)} .dcard.fake .dtruth{color:var(--bad)}
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Breadcrumb">
+  <div class="topbar-inner">
+    <a href="../../../../../index.html">Unterrichtsmaterialien</a><span class="sep">›</span>
+    <a href="../../../../index.html">Mathematik</a><span class="sep">›</span>
+    <a href="../../../index.html">Leistungskurs</a><span class="sep">›</span>
+    <a href="../../index.html#simulationen">Stochastik</a><span class="sep">›</span>
+    <span>Würfel-Detektiv</span>
+    <a href="../../taschenrechner/" style="margin-left:auto;font-weight:700">🧮 TI-Nspire-Anleitung</a>
+  </div>
+</nav>
+
+<header class="page-head">
+  <div class="inner">
+    <div class="head-eyebrow">Simulation · Kapitel IX.5</div>
+    <h1>Der Würfel-Detektiv</h1>
+    <p>Fünf Würfel, jeder wird 60-mal geworfen. Bei einem fairen Würfel erwartet man 10 Sechsen – aber wie weit darf die Anzahl abweichen, bevor ein Würfel verdächtig ist? Dafür braucht man ein Maß für die Streuung.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="rules">
+    <div style="font-size:2rem">🕵️</div>
+    <div>
+      <div class="who">Der Fall</div>
+      <div style="font-size:.98rem">Ein Spielwarenhändler hat erfahren, dass in seiner Lieferung <b>gezinkte Würfel</b> sind: Sie zeigen die Sechs häufiger oder seltener als ein fairer Würfel.
+      Fünf Würfel werden getestet – jeder <b>60-mal</b>. Welche würdet ihr aussortieren?</div>
+    </div>
+  </div>
+
+  <!-- 1 · Detektiv -->
+  <section class="panel">
+    <div class="panel-head"><span class="step">1</span><h2>Die Würfelprobe</h2></div>
+    <p class="panel-sub">Für den Beamer: Jeder Würfel wird 60-mal geworfen. Markiert die Würfel, die ihr für gezinkt haltet, und löst dann auf.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary bigbtn" id="dRoll">🎲 Jeden Würfel 60-mal werfen</button>
+      <button class="btn" id="dReveal">🔍 Auflösen</button>
+      <button class="btn" id="dNew">↺ Neue Lieferung</button>
+    </div>
+    <div class="dgrid" id="dGrid"></div>
+    <div class="msg" id="dMsg"></div>
+    <div class="task-box">
+      <b>Diskussion</b>
+      <ol>
+        <li>Ab welcher Anzahl von Sechsen würdet ihr einen Würfel aussortieren? Begründet.</li>
+        <li>Auch ein fairer Würfel liefert selten genau 10 Sechsen. Wie stark „darf“ das Ergebnis streuen?</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 2 · Labor A -->
+  <section class="panel">
+    <div class="panel-head"><span class="step">2</span><h2>Labor A · Die Streuung messen</h2></div>
+    <p class="panel-sub">Für die Gruppen A1 und A2: Viele Serien simulieren und messen, wie stark die Trefferzahl um ihren Mittelwert streut.</p>
+    <div class="btn-row" style="gap:14px">
+      <div class="ctl"><label for="aN">n</label><input type="range" id="aN" min="5" max="400" value="20"><span class="nval" id="aNv">20</span></div>
+      <div class="ctl"><label for="aP">p</label><input type="range" id="aP" min="0.05" max="0.95" step="0.05" value="0.5"><span class="nval" id="aPv">0,50</span></div>
+      <button class="btn btn-blue" data-a="10">+ 10 Serien</button>
+      <button class="btn btn-blue" data-a="1000">+ 1 000 Serien</button>
+      <button class="btn" id="aReset">↺</button>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="k">Serien</div><div class="v" id="aCnt">0</div></div>
+      <div class="stat"><div class="k">Mittelwert x̄</div><div class="v" id="aMean">–</div></div>
+      <div class="stat"><div class="k">emp. Varianz s²</div><div class="v" id="aVar">–</div></div>
+      <div class="stat"><div class="k">emp. Standardabw. s</div><div class="v" id="aSd">–</div></div>
+      <div class="stat hide" id="aTheo"><div class="k" style="text-transform:none;letter-spacing:0">n·p·(1−p) &nbsp;|&nbsp; √…</div><div class="v" id="aTheoV">–</div></div>
+    </div>
+    <div class="chart-wrap"><svg class="chart" id="aChart" viewBox="0 0 720 240" role="img" aria-label="Verteilung der Trefferzahlen"></svg></div>
+    <details style="margin-top:10px" open>
+      <summary class="muted" style="cursor:pointer;font-size:.9rem">So wird die empirische Varianz berechnet (erste 8 Serien)</summary>
+      <div class="scroll-x"><table class="mw" id="aDetail"></table></div>
+      <p class="muted" style="font-size:.84rem;margin-top:4px">Empirische Varianz s² = Mittelwert der quadrierten Abweichungen (x − x̄)²; empirische Standardabweichung s = √s². Sie hat dieselbe Einheit wie die Trefferzahl.</p>
+    </details>
+    <h3 style="margin-top:14px">Eure Messreihe</h3>
+    <div class="btn-row"><button class="btn" id="aSave">📌 Aktuelle Messung festhalten</button><button class="btn" id="aClear">Tabelle leeren</button></div>
+    <div class="scroll-x"><table class="mw" id="aLog"></table></div>
+  </section>
+
+  <!-- 3 · Labor B -->
+  <section class="panel">
+    <div class="panel-head"><span class="step">3</span><h2>Labor B · Wie viel Abweichung ist normal?</h2></div>
+    <p class="panel-sub">Für die Gruppen B1 und B2: Wie viele Serien landen im Bereich „Mittelwert ± 1 Standardabweichung“, „± 2“, „± 3“?</p>
+    <div class="btn-row" style="gap:14px">
+      <div class="ctl"><label for="bN">n</label><input type="range" id="bN" min="10" max="300" value="60"><span class="nval" id="bNv">60</span></div>
+      <div class="ctl"><label for="bP">p</label><select id="bP"></select></div>
+      <button class="btn btn-blue" data-b="100">+ 100 Serien</button>
+      <button class="btn btn-blue" data-b="1000">+ 1 000</button>
+      <button class="btn btn-blue" data-b="10000">+ 10 000</button>
+      <button class="btn" id="bReset">↺</button>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="k">Serien</div><div class="v" id="bCnt">0</div></div>
+      <div class="stat"><div class="k">Mittelwert x̄</div><div class="v" id="bMean">–</div></div>
+      <div class="stat"><div class="k">emp. Standardabw. s</div><div class="v" id="bSd">–</div></div>
+    </div>
+    <div class="chart-wrap"><svg class="chart" id="bChart" viewBox="0 0 720 260" role="img" aria-label="Verteilung mit Sigma-Bereichen"></svg></div>
+    <div class="scroll-x"><table class="mw" id="bTbl"></table></div>
+    <p class="muted" style="font-size:.84rem;margin-top:6px">Ein Bereich enthält alle ganzen Trefferzahlen zwischen x̄ − c·s und x̄ + c·s („nach innen gerundet“).</p>
+  </section>
+
+  <!-- 4 · gesperrt -->
+  <section class="panel">
+    <div class="panel-head"><span class="step">4</span><h2>Varianz, Standardabweichung, Sigmaregeln</h2></div>
+    <p class="panel-sub">Erst nach den Präsentationen freischalten.</p>
+    <div class="lock-row" id="lockRow">
+      <input type="password" id="code" placeholder="Code" autocomplete="off" style="width:110px">
+      <button class="btn" id="btnUnlock">🔒 Freischalten</button>
+      <span class="muted" id="codeMsg" style="font-size:.85rem">Freigabe durch die Lehrkraft.</span>
+    </div>
+    <div id="locked" class="hide">
+      <div class="merk">
+        <p><b>Varianz und Standardabweichung.</b> Für eine Zufallsgröße X mit Erwartungswert μ ist die Varianz</p>
+        <div class="formula">V(X) = (0 − μ)² · P(X = 0) + (1 − μ)² · P(X = 1) + … + (n − μ)² · P(X = n)</div>
+        <p>und die Standardabweichung σ = √V(X). Ist X binomialverteilt mit den Parametern n und p, so gilt</p>
+        <div class="formula">V(X) = n · p · (1 − p) &nbsp;&nbsp;und&nbsp;&nbsp; σ = √(n · p · (1 − p))</div>
+        <p><b>Sigmaregeln</b> (für hinreichend großes n): Mit einer Wahrscheinlichkeit von ca. <b>68,3 %</b> liegt X im σ-Intervall [μ − σ; μ + σ], mit ca. <b>95,4 %</b> im 2σ-Intervall [μ − 2σ; μ + 2σ] (und mit ca. 99,7 % im 3σ-Intervall).</p>
+        <p><b>Signifikanz:</b> Weicht ein beobachteter Wert um mehr als 2σ von μ ab, heißt die Abweichung <b>signifikant</b>, bei mehr als 3σ <b>hoch signifikant</b>.</p>
+      </div>
+      <h3 style="margin-top:16px">Im TI-Nspire</h3>
+      <div class="ti">
+        <div class="bar">1.1 &nbsp; Calculator</div>
+        <div class="ln"><span>√(60·1/6·5/6)</span><span>2.88675</span></div>
+        <div class="ln"><span>binomCdf(60,1/6,8,12)</span><span>0.613876</span></div>
+        <div class="ln"><span>binomCdf(60,1/6,5,15)</span><span>0.945951</span></div>
+      </div>
+      <p class="muted" style="font-size:.85rem;margin-top:6px">Für die σ-Intervalle wird „nach innen“ gerundet: [7,11; 12,89] enthält die Trefferzahlen 8 bis 12. Aus der Verteilungstabelle: <code>=sum((treffer-μ)^2*wkt)</code> liefert V(X).</p>
+      <p style="margin-top:10px">Nach dem Freischalten zeigen Labor A und Labor B zusätzlich die exakten Werte.</p>
+    </div>
+  </section>
+
+</div>
+
+<footer>Unterrichtsmaterialien · Friedrich-Bährens-Gymnasium Schwerte</footer>
+
+<script>
+(() => {
+  const $=id=>document.getElementById(id);
+  const fmt=n=>n.toLocaleString('de-DE');
+  const dec=(x,d=2)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const NS='http://www.w3.org/2000/svg';
+  function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+  function txt(p,a,s){const t=el('text',a,p);t.textContent=s;return t;}
+  const nCr=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;};
+  const B=(n,p,k)=>Math.exp(lg(n)-lg(k)-lg(n-k)+k*Math.log(p)+(n-k)*Math.log(1-p));
+  const LG=[0]; function lg(m){ while(LG.length<=m) LG.push(LG[LG.length-1]+Math.log(LG.length)); return LG[m]; }
+  const series=(n,p)=>{ let s=0; for(let i=0;i<n;i++) if(Math.random()<p) s++; return s; };
+  let unlocked=false;
+
+  // ================= 1 · Detektiv =================
+  let dice=[], dLog=[], revealed=false;
+  function newBatch(){
+    const ps=[1/6,1/6,1/6,0.3,0.1]; for(let i=ps.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ps[i],ps[j]]=[ps[j],ps[i]]; }
+    dice=ps.map((p,i)=>({p,res:[],sus:false})); revealed=false; $('dMsg').innerHTML=''; renderDice();
+  }
+  function renderDice(){
+    $('dGrid').innerHTML=dice.map((d,i)=>{
+      const last=d.res.length?d.res[d.res.length-1]:null;
+      const cls=revealed?(Math.abs(d.p-1/6)<1e-9?'fair':'fake'):'';
+      return `<div class="dcard ${cls} ${d.sus?'sus':''}" data-i="${i}">
+        <div class="dname">Würfel ${i+1}</div>
+        <div class="dnum">${last===null?'–':last}</div>
+        <div class="dlab">Sechsen in 60 Würfen</div>
+        <div class="dhist">${d.res.length>1?'bisher: '+d.res.join(' · '):''}</div>
+        <label class="dsus"><input type="checkbox" ${d.sus?'checked':''} data-s="${i}"> verdächtig</label>
+        ${revealed?`<div class="dtruth">${Math.abs(d.p-1/6)<1e-9?'fair':'gezinkt: p = '+dec(d.p,2)}</div>`:''}
+      </div>`; }).join('');
+    $('dGrid').querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{ dice[+c.dataset.s].sus=c.checked; renderDice(); });
+  }
+  $('dRoll').onclick=()=>{ dice.forEach(d=>d.res.push(series(60,d.p))); renderDice(); };
+  $('dReveal').onclick=()=>{ if(!dice[0].res.length){ $('dMsg').innerHTML='Erst würfeln.'; return; } revealed=true; renderDice();
+    const ok=dice.filter(d=>d.sus===(Math.abs(d.p-1/6)>1e-9)).length;
+    $('dMsg').innerHTML=`Richtig eingeschätzt: <b>${ok} von 5</b> Würfeln. Gezinkt sind die Würfel mit p = 0,3 (erwartet 18 Sechsen) und p = 0,1 (erwartet 6 Sechsen).`; };
+  $('dNew').onclick=newBatch;
+
+  // ================= 2 · Labor A =================
+  let an=20, ap=0.5, aData=[], aLog=[];
+  function stats(arr){ const m=arr.reduce((a,b)=>a+b,0)/arr.length; const v=arr.reduce((a,b)=>a+(b-m)*(b-m),0)/arr.length; return {m,v,s:Math.sqrt(v)}; }
+  function histo(svg,n,data,opt){
+    svg.innerHTML=''; const W=720,H=+svg.getAttribute('viewBox').split(' ')[3],m={l:46,r:12,t:22,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
+    let lo=0,hi=n; if(data.length){ lo=Math.max(0,Math.min(...data)-2); hi=Math.min(n,Math.max(...data)+2); }
+    if(opt&&opt.range){ lo=Math.min(lo,opt.range[0]); hi=Math.max(hi,opt.range[1]); lo=Math.max(0,lo); hi=Math.min(n,hi); }
+    const cnt=new Array(n+1).fill(0); data.forEach(x=>cnt[x]++);
+    const N=Math.max(1,data.length), rel=cnt.map(c=>c/N), mx=Math.max(.05,...rel.slice(lo,hi+1));
+    const YM=Math.ceil(mx*20+.4)/20, y=v=>m.t+ih*(1-v/YM), bw=iw/(hi-lo+1), x=k=>m.l+bw*(k-lo+.5);
+    for(let v=0;v<=YM+1e-9;v+=YM>0.3?0.1:0.05){ el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:'var(--border)'},svg); txt(svg,{x:m.l-6,y:y(v)+4,'text-anchor':'end','font-size':11,fill:'var(--muted)'},dec(v,2)); }
+    txt(svg,{x:8,y:13,'font-size':11,fill:'var(--muted)'},'rel. Häufigkeit');
+    if(opt&&opt.bands) opt.bands.forEach(b=>{ const x1=x(b[0])-bw/2, x2=x(b[1])+bw/2; el('rect',{x:x1,y:m.t,width:x2-x1,height:ih,fill:b[2],opacity:.12},svg); });
+    for(let k=lo;k<=hi;k++){ let col='var(--link)'; if(opt&&opt.color) col=opt.color(k);
+      if(rel[k]) el('rect',{x:x(k)-bw/2,y:y(rel[k]),width:bw,height:y(0)-y(rel[k]),fill:col,stroke:'var(--surface)','stroke-width':bw>8?1:.3},svg); }
+    const ev=(hi-lo)>60?10:(hi-lo)>30?5:(hi-lo)>15?2:1; for(let k=lo;k<=hi;k++) if(k%ev===0) txt(svg,{x:x(k),y:H-12,'text-anchor':'middle','font-size':11,fill:'var(--muted)'},k);
+    if(opt&&opt.lines) opt.lines.forEach(L=>{ const xx=m.l+bw*(L[0]-lo+.5); el('line',{x1:xx,x2:xx,y1:m.t,y2:y(0),stroke:L[1],'stroke-width':L[3]||2,'stroke-dasharray':L[4]||''},svg); if(L[2]) txt(svg,{x:xx+4,y:m.t+10+(L[5]||0),'font-size':11,'font-weight':700,fill:L[1]},L[2]); });
+  }
+  function renderA(){
+    $('aCnt').textContent=fmt(aData.length);
+    const st=aData.length?stats(aData):null;
+    $('aMean').textContent=st?dec(st.m):'–'; $('aVar').textContent=st?dec(st.v):'–'; $('aSd').textContent=st?dec(st.s):'–';
+    $('aTheo').classList.toggle('hide',!unlocked); const V=an*ap*(1-ap); $('aTheoV').textContent=dec(V)+' | '+dec(Math.sqrt(V));
+    const lines=[]; if(st){ lines.push([st.m,'var(--text)','x̄',2.5]); lines.push([st.m-st.s,'var(--gold)','x̄ − s',2,'5 4',14]); lines.push([st.m+st.s,'var(--gold)','x̄ + s',2,'5 4',14]); }
+    histo($('aChart'),an,aData,{lines});
+    let h='<tr><th>Serie</th>'+aData.slice(0,8).map((_,i)=>`<th>${i+1}</th>`).join('')+'<th>…</th></tr>';
+    if(st){ h+='<tr><td>Trefferzahl x</td>'+aData.slice(0,8).map(v=>`<td>${v}</td>`).join('')+'<td>…</td></tr>';
+      h+='<tr><td>Abweichung x − x̄</td>'+aData.slice(0,8).map(v=>`<td>${dec(v-st.m)}</td>`).join('')+'<td>…</td></tr>';
+      h+='<tr><td>Quadrat (x − x̄)²</td>'+aData.slice(0,8).map(v=>`<td>${dec((v-st.m)**2)}</td>`).join('')+'<td>…</td></tr>'; }
+    $('aDetail').innerHTML=h;
+    $('aLog').innerHTML=aLog.length?'<tr><th>n</th><th>p</th><th>Serien</th><th>x̄</th><th>s²</th><th>s</th>'+(unlocked?'<th>n·p·(1−p)</th><th>σ</th>':'')+'</tr>'+aLog.map(r=>`<tr><td>${r.n}</td><td>${dec(r.p)}</td><td>${fmt(r.N)}</td><td>${dec(r.m)}</td><td>${dec(r.v)}</td><td>${dec(r.s)}</td>${unlocked?`<td>${dec(r.n*r.p*(1-r.p))}</td><td>${dec(Math.sqrt(r.n*r.p*(1-r.p)))}</td>`:''}</tr>`).join(''):'';
+  }
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ for(let i=0;i<+b.dataset.a;i++) aData.push(series(an,ap)); renderA(); });
+  $('aReset').onclick=()=>{ aData=[]; renderA(); };
+  $('aN').oninput=e=>{ an=+e.target.value; $('aNv').textContent=an; aData=[]; renderA(); };
+  $('aP').oninput=e=>{ ap=+e.target.value; $('aPv').textContent=dec(ap); aData=[]; renderA(); };
+  $('aSave').onclick=()=>{ if(!aData.length) return; const st=stats(aData); aLog.push({n:an,p:ap,N:aData.length,...st}); renderA(); };
+  $('aClear').onclick=()=>{ aLog=[]; renderA(); };
+
+  // ================= 3 · Labor B =================
+  const PS=[['1/6',1/6],['0,1',.1],['0,2',.2],['0,25',.25],['0,3',.3],['1/3',1/3],['0,4',.4],['0,5',.5],['0,6',.6],['0,7',.7],['0,8',.8],['0,9',.9]];
+  $('bP').innerHTML=PS.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
+  let bn=60, bp=1/6, bData=[];
+  function renderB(){
+    $('bCnt').textContent=fmt(bData.length);
+    const st=bData.length?stats(bData):null; $('bMean').textContent=st?dec(st.m):'–'; $('bSd').textContent=st?dec(st.s):'–';
+    let bands=[], lines=[], color=null, rows='';
+    if(st){
+      const I=c=>[Math.max(0,Math.ceil(st.m-c*st.s-1e-9)),Math.min(bn,Math.floor(st.m+c*st.s+1e-9))];
+      const I1=I(1),I2=I(2),I3=I(3);
+      bands=[[I2[0],I2[1],'var(--gold)'],[I1[0],I1[1],'var(--win)']];
+      color=k=>k>=I1[0]&&k<=I1[1]?'var(--win)':k>=I2[0]&&k<=I2[1]?'var(--gold)':k>=I3[0]&&k<=I3[1]?'var(--link)':'var(--bad)';
+      lines=[[st.m,'var(--text)','x̄',2.5]];
+      const share=iv=>bData.filter(x=>x>=iv[0]&&x<=iv[1]).length/bData.length;
+      const mu=bn*bp, sg=Math.sqrt(bn*bp*(1-bp));
+      const J=c=>[Math.max(0,Math.ceil(mu-c*sg-1e-9)),Math.min(bn,Math.floor(mu+c*sg+1e-9))];
+      const PI=iv=>{ let s=0; for(let k=iv[0];k<=iv[1];k++) s+=B(bn,bp,k); return s; };
+      rows='<tr><th>Bereich</th><th>Grenzen (x̄ ± c·s)</th><th>Trefferzahlen</th><th>Anteil der Serien</th>'+(unlocked?'<th>exakt: σ-Intervall</th><th>exakte Wkt.</th>':'')+'</tr>';
+      [[1,I1,'var(--win)'],[2,I2,'var(--gold)'],[3,I3,'var(--link)']].forEach(([c,iv,col])=>{
+        rows+=`<tr><td><b style="color:${col}">± ${c} s</b></td><td>[${dec(st.m-c*st.s)}; ${dec(st.m+c*st.s)}]</td><td>${iv[0]} bis ${iv[1]}</td><td><b>${dec(share(iv)*100,1)} %</b></td>`+
+          (unlocked?`<td>[${dec(mu-c*sg)}; ${dec(mu+c*sg)}] → ${J(c)[0]}…${J(c)[1]}</td><td>${dec(PI(J(c))*100,1)} %</td>`:'')+'</tr>'; });
+    }
+    histo($('bChart'),bn,bData,{bands,lines,color});
+    $('bTbl').innerHTML=rows;
+  }
+  document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ for(let i=0;i<+b.dataset.b;i++) bData.push(series(bn,bp)); renderB(); });
+  $('bReset').onclick=()=>{ bData=[]; renderB(); };
+  $('bN').oninput=e=>{ bn=+e.target.value; $('bNv').textContent=bn; bData=[]; renderB(); };
+  $('bP').onchange=e=>{ bp=PS[+e.target.value][1]; bData=[]; renderB(); };
+
+  // ================= 4 =================
+  function unlock(){ if(($('code').value||'').trim().toUpperCase()==='MATHE'){ unlocked=true; $('lockRow').classList.add('hide'); $('locked').classList.remove('hide'); renderA(); renderB(); }
+    else { $('codeMsg').textContent='Code nicht korrekt.'; $('codeMsg').style.color='var(--gold)'; } }
+  $('btnUnlock').onclick=unlock; $('code').addEventListener('keydown',e=>{ if(e.key==='Enter') unlock(); });
+
+  newBatch(); renderA(); renderB();
+})();
+</script>
+</body>
+</html>
