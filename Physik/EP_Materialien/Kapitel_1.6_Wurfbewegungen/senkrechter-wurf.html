@@ -849,8 +849,15 @@ function updatePanels(){
 /* ---------- Erwartungshorizont (Passwort, nur für diese Sitzung) ---------- */
 $('lockForm').addEventListener('submit', e => {
   e.preventDefault();
-  if ($('pw').value.trim().toUpperCase() === 'PHYSIK'){ $('lock').hidden = true; $('ewhContent').hidden = false; $('pw').value = ''; $('view-ewh').scrollTop = 0; }
-  else { $('lockMsg').textContent = 'Das Passwort stimmt nicht.'; $('pw').select(); }
+  const PW_HASH = '139285969b24d122717c97d45ad6aef2d539883098feb7dea9ed0ad41b28ed68';
+  const val = $('pw').value.trim().toUpperCase();
+  const fail = () => { $('lockMsg').textContent = 'Das Passwort stimmt nicht.'; $('pw').select(); };
+  if (!(window.crypto && crypto.subtle)){ $('lockMsg').textContent = 'Freischalten ist in dieser Ansicht nicht möglich.'; return; }
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode(val)).then(buf => {
+    const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    if (hex === PW_HASH){ $('lock').hidden = true; $('ewhContent').hidden = false; $('pw').value = ''; $('lockMsg').textContent = ''; $('view-ewh').scrollTop = 0; }
+    else fail();
+  }).catch(fail);
 });
 
 /* ---------- Kopieren ---------- */
