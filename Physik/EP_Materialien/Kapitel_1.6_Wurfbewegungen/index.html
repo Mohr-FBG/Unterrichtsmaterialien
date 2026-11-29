@@ -105,7 +105,10 @@ footer .wrap{padding-block:18px 28px;display:flex;justify-content:space-between;
   <div class="wrap">
     <div class="toprow">
       <a class="pill" href="../index.html">← Kapitelübersicht</a>
-      <a class="pill solid" href="simulation.html" target="_blank" rel="noopener">Simulation öffnen ↗</a>
+      <span style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="pill solid" href="simulation.html" target="_blank" rel="noopener">Simulation öffnen ↗</a>
+        <a class="pill" href="senkrechter-wurf.html" target="_blank" rel="noopener">Senkrechter Wurf ↗</a>
+      </span>
     </div>
     <div class="eyebrow">Physik EP · Kapitel 1.6 Wurfbewegungen</div>
     <h1>Anleitung: Der waagerechte Wurf</h1>
@@ -336,6 +339,11 @@ footer .wrap{padding-block:18px 28px;display:flex;justify-content:space-between;
       <details class="sec" data-sol="treffer"><summary>Sicherung (Freischaltung durch die Lehrkraft)</summary><div></div></details>
     </div>
   </section>
+  <section class="card" id="senkrecht" aria-labelledby="hsw">
+    <div class="card-head"><div class="num">→</div><div><h2 id="hsw">Weiter: Der senkrechte Wurf</h2><div class="sub">eigene Simulation mit Arbeitsaufträgen</div></div></div>
+    <p style="margin:0">Ein Ball wird von einem Aussichtsturm senkrecht nach oben oder nach unten geworfen. Die Arbeitsaufträge stehen direkt in der Simulation.</p>
+    <div><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="senkrechter-wurf.html" target="_blank" rel="noopener">Simulation „Senkrechter Wurf“ öffnen ↗</a></div>
+  </section>
 </main>
 
 <footer><div class="wrap"><span>Physik EP · Friedrich-Bährens-Gymnasium Schwerte</span><a href="simulation.html" target="_blank" rel="noopener">Simulation öffnen</a></div></footer>
@@ -371,7 +379,7 @@ function renderSecure(){
   });
 }
 
-const STEPS = [['start','0','Vorbereitung'],['s1','1','Vermutung'],['s2','2','Beobachten'],['s3','3','Serienbild'],['s4','4','Messwerte'],['s5','5','x-Richtung'],['s6','6','y-Richtung'],['s7','7','Bahnkurve'],['s8','+','Zusatz']];
+const STEPS = [['start','0','Vorbereitung'],['s1','1','Vermutung'],['s2','2','Beobachten'],['s3','3','Serienbild'],['s4','4','Messwerte'],['s5','5','x-Richtung'],['s6','6','y-Richtung'],['s7','7','Bahnkurve'],['s8','+','Zusatz'],['senkrecht','→','Senkrechter Wurf']];
 const nav = document.getElementById('stepnav');
 STEPS.forEach(([id, n, t]) => { const a = document.createElement('a'); a.href = '#'+id; a.dataset.id = id; a.innerHTML = `<span class="n">${n}</span>${t}`; nav.appendChild(a); });
 function updateNav(){

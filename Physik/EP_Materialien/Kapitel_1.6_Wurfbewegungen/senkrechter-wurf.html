@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
+<title>Senkrechter Wurf</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: iPad app — teal bar with view buttons, transport bar (play, step, time slider), then view = big scene/charts left + side panel right (stacked in portrait) */
+:root{
+  --bg:#eef4f4; --surface:#ffffff; --surface-2:#f5f9f9; --ink:#0f2a2c; --muted:#56706f; --line:#d3e1e0;
+  --teal:#0d7472; --teal-ink:#ffffff; --teal-soft:#dbefed; --bar:#0a5452; --bar-ink:#eaf7f6;
+  --up:#e0601f; --fall:#2a64c9; --down:#8a3fc4; --vcol:#15935a; --acol:#d0342c;
+  --font-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --side:340px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0c1617; --surface:#132224; --surface-2:#182a2c; --ink:#e3f0ef; --muted:#93acab; --line:#26393b;
+  --teal:#3db3ac; --teal-ink:#06201f; --teal-soft:#16403d; --bar:#0b3b39; --bar-ink:#e3f0ef;
+  --up:#f5874d; --fall:#6b9cf0; --down:#b57be6; --vcol:#4cc27f; --acol:#f0706a; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0c1617; --surface:#132224; --surface-2:#182a2c; --ink:#e3f0ef; --muted:#93acab; --line:#26393b;
+  --teal:#3db3ac; --teal-ink:#06201f; --teal-soft:#16403d; --bar:#0b3b39; --bar-ink:#e3f0ef;
+  --up:#f5874d; --fall:#6b9cf0; --down:#b57be6; --vcol:#4cc27f; --acol:#f0706a; color-scheme:dark }
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.45;overflow:hidden}
+sub{font-size:.72em} sup{font-size:.72em}
+button{font:inherit}
+.app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+
+.bar{background:var(--bar);color:var(--bar-ink);padding-block:8px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.iconlink{color:var(--bar-ink);text-decoration:none;font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1.5px solid rgba(234,247,246,.4);border-radius:999px;min-height:42px}
+.iconlink:hover{background:rgba(255,255,255,.1)}
+.brand{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand small{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.brand b{font-family:var(--font-display);font-size:1.15rem}
+.tabs{display:flex;gap:6px;margin-left:auto;margin-right:auto;background:rgba(0,0,0,.18);padding:4px;border-radius:14px}
+.tab{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--bar-ink);padding:8px 16px;border-radius:10px;cursor:pointer;font-weight:700;min-height:46px;font-size:.98rem}
+.tab svg{width:20px;height:20px;flex:none}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--ink)}
+@media (max-width:900px){ .tabs{order:3;width:100%;margin:0} .tab{flex:1;justify-content:center;padding:8px 6px} }
+@media (max-width:520px){ .tab .lab{font-size:.82rem} .tab svg{display:none} .brand small{display:none} }
+
+/* Transport */
+.transport{background:var(--surface);border-bottom:1px solid var(--line);padding-block:8px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.transport[hidden]{display:none!important}
+.tbtn{min-width:46px;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
+.tbtn.primary{background:var(--teal);border-color:var(--teal);color:var(--teal-ink);min-width:120px}
+.tbtn svg{width:18px;height:18px}
+.tclock{font-family:var(--font-mono);font-weight:600;font-size:1.15rem;background:#10201f;color:#9ff3e6;border-radius:10px;padding:8px 12px;min-width:9.5em;text-align:center}
+.tslider{flex:1 1 220px;display:flex;align-items:center;gap:8px;min-width:180px}
+.tslider input{flex:1;accent-color:var(--teal);min-height:32px}
+.tslider span{font-size:.82rem;color:var(--muted);white-space:nowrap}
+
+.views{min-height:0;position:relative;grid-row:3}
+.view{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) var(--side);gap:12px;padding-block:12px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.view[hidden]{display:none!important}
+.side{min-width:0;min-height:0;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.side h2{font-family:var(--font-display);font-size:1.05rem;margin:0}
+@media (orientation: portrait) and (min-width:641px), (max-width:900px) and (min-width:641px){
+  .view{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}
+}
+@media (max-width:640px){
+  body{overflow:auto} .app{height:auto;min-height:100%}
+  .view{position:static;display:flex;flex-direction:column}
+  .stage{height:auto!important;aspect-ratio:3/4}
+  .chartwrap{height:auto!important;aspect-ratio:3/4}
+  .side{overflow:visible}
+}
+.stage{position:relative;min-height:0;height:100%;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#cfe6f3}
+.stage canvas,.chartwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.diaggrid{min-width:0;min-height:0;display:grid;grid-template-columns:minmax(150px,26%) minmax(0,1fr);gap:12px}
+@media (max-width:640px){.diaggrid{display:flex;flex-direction:column}}
+.chartwrap{position:relative;min-height:0;height:100%;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+
+/* Controls */
+.group{display:flex;flex-direction:column;gap:12px;padding-top:12px;border-top:1px solid var(--line)}
+.group:first-child{border-top:0;padding-top:0}
+.group-title{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl label,.ctl .lbl{font-weight:700;font-size:.93rem;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ctl output{font-family:var(--font-mono);font-weight:600;color:var(--teal)}
+.ctl input[type=range]{width:100%;accent-color:var(--teal);min-height:32px}
+.note{font-size:.84rem;color:var(--muted);margin:0}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{flex:1;font-size:.9rem;padding:6px;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:44px;line-height:1.2}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--teal);color:var(--teal-ink);font-weight:700}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mode{border:2px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);cursor:pointer;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:.86rem;min-height:84px;text-align:center;line-height:1.15}
+.mode svg{width:34px;height:34px}
+.mode[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.check{display:flex;align-items:center;gap:10px;font-size:.95rem;cursor:pointer;min-height:36px}
+.check input{width:22px;height:22px;accent-color:var(--teal);flex:none}
+.sw{display:inline-block;width:18px;height:4px;border-radius:2px;flex:none}
+.btn{border-radius:10px;padding:8px 14px;border:1.5px solid var(--teal);background:var(--surface);color:var(--teal);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-weight:700}
+.btn:focus-visible,.tab:focus-visible,.seg button:focus-visible,.mode:focus-visible,.tbtn:focus-visible,input:focus-visible,summary:focus-visible,.iconlink:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.tab:focus-visible{outline-color:#9ff3e6}
+
+.readout{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.readout th,.readout td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.readout th{font-size:.82rem;color:var(--muted);font-weight:700}
+.readout th:first-child,.readout td:first-child{text-align:left}
+.readout td{font-family:var(--font-mono);font-size:.88rem}
+.readout th{white-space:normal;line-height:1.15}
+.readout td:first-child{font-family:var(--font-body);font-weight:700}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* Gleichungen */
+.eqcard{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:var(--surface-2)}
+.eqcard .lab{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.eq{font-size:1.18rem;font-weight:700;font-family:var(--font-body)}
+.eqnum{font-family:var(--font-mono);font-size:.88rem;color:var(--ink);line-height:1.5;overflow-wrap:anywhere}
+.eqnum .res{color:var(--teal);font-weight:600}
+.given{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-family:var(--font-mono);font-size:.9rem}
+.given dt{color:var(--muted)} .given dd{margin:0;font-weight:600}
+details.more{border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2)}
+details.more summary{cursor:pointer;padding:10px 14px;font-weight:700;color:var(--teal);min-height:44px;display:flex;align-items:center}
+details.more > div{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px}
+
+/* Aufträge */
+.taskview{position:absolute;inset:0;overflow:auto;padding-block:16px 40px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.taskview[hidden]{display:none!important}
+@media (max-width:640px){.taskview{position:static}}
+.tasks{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.thead{display:flex;gap:14px;align-items:center}
+.tnum{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--teal);color:var(--teal-ink);font-family:var(--font-display);font-weight:700;font-size:1.2rem}
+.thead h2{font-family:var(--font-display);font-size:1.25rem;margin:0}
+.thead .sub{color:var(--muted);font-size:.9rem}
+.tcard ol{margin:0;padding-left:1.35em;display:flex;flex-direction:column;gap:8px}
+.tcard li::marker{font-weight:700;color:var(--teal)}
+.tcard p{margin:0}
+.op{font-weight:700}
+.ui{display:inline-block;border:1.5px solid var(--teal);color:var(--teal);border-radius:7px;padding:0 7px;font-size:.88em;font-weight:700;line-height:1.5;white-space:nowrap}
+.doc{background:#f3eefb;border:1.5px solid #d9cdee;border-radius:12px;padding:10px 14px;color:#3b2466;font-size:.95rem}
+:root[data-theme="dark"] .doc{background:#211a33;border-color:#3a2f57;color:#d8c9f5}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .doc{background:#211a33;border-color:#3a2f57;color:#d8c9f5} }
+.doc b{font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
+.intro{background:var(--teal-soft);border-radius:16px;padding:16px 20px}
+.intro h1{font-family:var(--font-display);font-size:1.5rem;margin:0 0 6px}
+.intro p{margin:0;max-width:70ch}
+.eqbox{background:#0a2e26;color:#fff;border-radius:14px;padding:14px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.eqbox div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 12px}
+.eqbox small{display:block;color:#9fc9bb;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin-bottom:4px}
+.eqbox span{font-size:1.08rem;font-weight:700}
+
+.ewh{border-left:5px solid var(--teal);background:var(--teal-soft);border-radius:0 12px 12px 0;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.ewh-lab{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--teal)}
+.lock{max-width:440px;margin:8vh auto 0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.lock[hidden]{display:none!important}
+.lock svg{width:44px;height:44px;color:var(--teal)}
+.lock h1{font-family:var(--font-display);font-size:1.4rem;margin:0}
+.lock p{margin:0;color:var(--muted)}
+.lockrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.lockrow input{font:inherit;flex:1 1 160px;min-height:46px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink)}
+.lockmsg{min-height:1.4em;color:var(--acol)!important;font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.94rem;max-width:min(92vw,520px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion: reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+
+
+<div class="app">
+  <header class="bar">
+    <a class="iconlink" href="index.html" aria-label="Zurück zu Kapitel 1.6">← Zurück</a>
+    <div class="brand"><small>Kapitel 1.6</small><b>Senkrechter Wurf</b></div>
+    <nav class="tabs" role="tablist" aria-label="Bereiche der Simulation">
+      <button class="tab" role="tab" id="tab-auftrag" aria-selected="true" data-view="auftrag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span class="lab">Aufträge</span></button>
+      <button class="tab" role="tab" id="tab-versuch" aria-selected="false" data-view="versuch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V9h5v12"/><path d="M3 21h18"/><circle cx="15" cy="5" r="2"/><path d="M15 9v8" stroke-dasharray="2 2"/></svg><span class="lab">Versuch</span></button>
+      <button class="tab" role="tab" id="tab-diag" aria-selected="false" data-view="diag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 3v17h17"/><path d="M5 17C8 4 13 4 19 17"/></svg><span class="lab">Diagramme &amp; Gleichungen</span></button>
+      <button class="tab" role="tab" id="tab-ewh" aria-selected="false" data-view="ewh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="lab">Erwartungshorizont</span></button>
+    </nav>
+    
+  </header>
+
+  <div class="transport" id="transport" hidden>
+    <button class="tbtn primary" id="playBtn" type="button"></button>
+    <button class="tbtn" id="resetBtn" type="button" aria-label="Zurück auf t = 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    <button class="tbtn" id="backBtn" type="button" aria-label="0,1 Sekunden zurück">−0,1 s</button>
+    <button class="tbtn" id="fwdBtn" type="button" aria-label="0,1 Sekunden vor">+0,1 s</button>
+    <div class="tclock" id="clock">t = 0,00 s</div>
+    <div class="tslider"><span>0 s</span><input type="range" id="tSlider" min="0" max="1000" value="0" aria-label="Zeitpunkt wählen"><span id="tEnd">2,0 s</span></div>
+    <div class="seg" role="group" aria-label="Wiedergabegeschwindigkeit" id="speedSeg" style="min-width:190px">
+      <button type="button" data-v="1" aria-pressed="false">Echtzeit</button>
+      <button type="button" data-v="0.25" aria-pressed="true">Zeitlupe</button>
+    </div>
+  </div>
+
+  <div class="views">
+    <!-- VERSUCH -->
+    <section class="view" id="view-versuch" role="tabpanel" aria-labelledby="tab-versuch" hidden>
+      <div class="stage" id="stage"><canvas id="scene" aria-label="Simulation: Ball wird von einem Aussichtsturm senkrecht geworfen"></canvas></div>
+      <aside class="side" aria-label="Einstellungen">
+        <div class="group">
+          <div class="group-title">Wurfart</div>
+          <div class="modes" id="modes">
+            <button class="mode" type="button" data-v="oben" aria-pressed="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34V8" stroke="currentColor" stroke-width="3" fill="none"/><path d="M12 15l8-9 8 9" stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="20" cy="34" r="4.5" fill="#e0601f"/></svg>nach oben</button>
+            <button class="mode" type="button" data-v="unten" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6v26" stroke="currentColor" stroke-width="3" fill="none"/><path d="M12 25l8 9 8-9" stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="20" cy="6" r="4.5" fill="#8a3fc4"/></svg>nach unten</button>
+            <button class="mode" type="button" data-v="vergleich" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="9" cy="20" r="4.5" fill="#e0601f"/><circle cx="20" cy="20" r="4.5" fill="#2a64c9"/><circle cx="31" cy="20" r="4.5" fill="#8a3fc4"/><path d="M9 13V5M31 27v8" stroke="currentColor" stroke-width="2.5"/></svg>Vergleich</button>
+          </div>
+          <p class="note" id="modeNote"></p>
+        </div>
+        <div class="group">
+          <div class="group-title">Einstellungen</div>
+          <div class="ctl">
+            <label for="vRange"><span>Abwurfgeschwindigkeit <i>v</i><sub>0</sub></span> <output id="vOut">10,0 m/s</output></label>
+            <input type="range" id="vRange" min="0" max="20" step="0.5" value="10">
+          </div>
+          <div class="ctl">
+            <label for="hRange"><span>Abwurfhöhe <i>h</i></span> <output id="hOut">10,0 m</output></label>
+            <input type="range" id="hRange" min="0" max="30" step="0.5" value="10">
+          </div>
+          <div class="ctl">
+            <span class="lbl" id="axLbl"><span>Koordinatensystem: positive Richtung</span></span>
+            <div class="seg" role="group" aria-labelledby="axLbl" id="axisSeg">
+              <button type="button" data-v="up" aria-pressed="true">↑ nach oben<br><small>Ursprung am Boden</small></button>
+              <button type="button" data-v="down" aria-pressed="false">↓ nach unten<br><small>Ursprung beim Abwurf</small></button>
+            </div>
+          </div>
+        </div>
+        <div class="group">
+          <div class="group-title">Anzeigen</div>
+          <label class="check"><input type="checkbox" id="chkV" checked><span class="sw" style="background:var(--vcol)"></span> Geschwindigkeitspfeil <i>v</i></label>
+          <label class="check"><input type="checkbox" id="chkA"><span class="sw" style="background:var(--acol)"></span> Beschleunigungspfeil <i>a</i></label>
+          <label class="check"><input type="checkbox" id="chkS" checked> Stroboskop (alle 0,1 s)</label>
+          <label class="check"><input type="checkbox" id="chkM"> Besondere Punkte markieren</label>
+          <label class="check"><input type="checkbox" id="chkU"> Überlagerung zeigen</label>
+          <p class="note">„Überlagerung“ zeigt, wo der Ball ohne Erdanziehung wäre (gleichförmige Bewegung), und den Fallweg ½·<i>g</i>·<i>t</i>², um den er davon abweicht.</p>
+        </div>
+        <div class="group">
+          <div class="group-title">Messwerte zum Zeitpunkt <i>t</i></div>
+          <table class="readout" id="readout"></table>
+          <button class="btn" id="copyScene" type="button">Bild kopieren (für OneNote)</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- DIAGRAMME -->
+    <section class="view" id="view-diag" role="tabpanel" aria-labelledby="tab-diag" hidden>
+      <div class="diaggrid">
+        <div class="stage"><canvas id="sceneMini" aria-label="Verkleinerte Ansicht des Versuchs"></canvas></div>
+        <div class="chartwrap"><canvas id="charts" aria-label="t-y-, t-v- und t-a-Diagramm"></canvas></div>
+      </div>
+      <aside class="side" aria-label="Bewegungsgleichungen">
+        <div class="group">
+          <h2>Bewegungsgleichungen</h2>
+          <div class="seg" role="group" aria-label="Ball wählen" id="ballSeg" hidden></div>
+          <dl class="given" id="given"></dl>
+          <div class="eqcard"><div class="lab">Zeit-Ort-Gesetz</div><div class="eq" id="eqY"></div><div class="eqnum" id="numY"></div></div>
+          <div class="eqcard"><div class="lab">Zeit-Geschwindigkeit-Gesetz</div><div class="eq" id="eqV"></div><div class="eqnum" id="numV"></div></div>
+          <div class="eqcard"><div class="lab">Beschleunigung</div><div class="eq" id="eqA"></div><div class="eqnum" id="numA"></div></div>
+          <p class="note">Die Zahlenwerte gelten für den eingestellten Zeitpunkt <i>t</i>. Verschieben Sie den Zeitregler und beobachten Sie, wie sich die einzelnen Terme ändern.</p>
+        </div>
+        <div class="group">
+          <details class="more" id="kenn"><summary>Kennwerte (für Schnelle)</summary><div id="kennBody"></div></details>
+          <button class="btn" id="copyChart" type="button">Diagramme kopieren (für OneNote)</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- AUFTRÄGE -->
+    <section class="taskview" id="view-auftrag" role="tabpanel" aria-labelledby="tab-auftrag">
+      <div class="tasks">
+        <div class="intro">
+          <h1>Der senkrechte Wurf</h1>
+          <p>Von einem Aussichtsturm wird ein Ball senkrecht nach oben oder nach unten geworfen. Beim waagerechten Wurf haben Sie gesehen, dass sich Bewegungen überlagern, ohne sich zu beeinflussen. Jetzt untersuchen Sie, was passiert, wenn Abwurf und Fallbewegung auf derselben Linie liegen.</p>
+          <p style="margin-top:8px">Bearbeiten Sie die Aufträge der Reihe nach. Mit den Knöpfen oben wechseln Sie zu <span class="ui">Versuch</span> und <span class="ui">Diagramme &amp; Gleichungen</span>.</p>
+        </div>
+
+        <div class="tcard">
+          <div class="thead"><div class="tnum">1</div><div><h2>Die Simulation kennenlernen</h2><div class="sub">ca. 5 Minuten</div></div></div>
+          <ol>
+            <li><span class="op">Beschreiben Sie</span> den Aufbau der Simulation: Was ist dargestellt, welche Größen können Sie einstellen und was zeigen die Anzeigen?</li>
+            <li><span class="op">Beschreiben Sie</span>, wie das Koordinatensystem festgelegt ist (Ursprung und positive Richtung).</li>
+          </ol>
+          <div class="doc"><b>In OneNote:</b> kurze Beschreibung in Stichpunkten</div>
+        </div>
+
+        <div class="tcard">
+          <div class="thead"><div class="tnum">2</div><div><h2>Wurf nach oben beschreiben</h2><div class="sub">ca. 20 Minuten · Einstellung: <span class="ui">nach oben</span>, <i>v</i><sub>0</sub> = 10 m/s, <i>h</i> = 10 m</div></div></div>
+          <ol>
+            <li><span class="op">Beobachten Sie</span> den Wurf in Zeitlupe. Schalten Sie <span class="ui">Geschwindigkeitspfeil</span>, <span class="ui">Beschleunigungspfeil</span> und <span class="ui">Stroboskop</span> ein. Halten Sie die Bewegung mit <span class="ui">Pause</span> und den Schritt-Knöpfen an verschiedenen Stellen an.</li>
+            <li><span class="op">Beschreiben Sie</span> die Bewegung des Balls ausführlich in drei Abschnitten: <b>Aufwärtsbewegung</b>, <b>höchster Punkt</b> und <b>Abwärtsbewegung</b>. Gehen Sie jeweils auf den Ort, den Betrag und die Richtung der Geschwindigkeit sowie auf die Beschleunigung ein.</li>
+            <li>Schalten Sie <span class="ui">Besondere Punkte markieren</span> ein. <span class="op">Beschreiben Sie</span>, wo sich der Ball am Umkehrpunkt befindet, wie groß dort seine Geschwindigkeit ist und mit welcher Geschwindigkeit er die Abwurfhöhe wieder erreicht.</li>
+            <li>Bereich <span class="ui">Diagramme &amp; Gleichungen</span>: <span class="op">Beschreiben Sie</span> den Verlauf des <i>t</i>-<i>y</i>-, des <i>t</i>-<i>v</i>- und des <i>t</i>-<i>a</i>-Diagramms und ordnen Sie die drei Bewegungsabschnitte zu.</li>
+          </ol>
+          <div class="doc"><b>In OneNote:</b> ausführliche Beschreibung der drei Abschnitte · Bild mit Pfeilen und Stroboskop · die drei Diagramme</div>
+        </div>
+
+        <div class="tcard">
+          <div class="thead"><div class="tnum">3</div><div><h2>Die Bewegungsgleichungen erläutern</h2><div class="sub">ca. 20 Minuten</div></div></div>
+          <p>Für den senkrechten Wurf mit der Achse nach oben gelten:</p>
+          <div class="eqbox">
+            <div><small>Zeit-Ort-Gesetz</small><span><i>y</i>(<i>t</i>) = <i>y</i><sub>0</sub> + <i>v</i><sub>y,0</sub>·<i>t</i> − ½·<i>g</i>·<i>t</i>²</span></div>
+            <div><small>Zeit-Geschwindigkeit-Gesetz</small><span><i>v</i><sub>y</sub>(<i>t</i>) = <i>v</i><sub>y,0</sub> − <i>g</i>·<i>t</i></span></div>
+            <div><small>Beschleunigung</small><span><i>a</i><sub>y</sub> = −<i>g</i></span></div>
+          </div>
+          <ol>
+            <li><span class="op">Erläutern Sie</span> die Bedeutung jedes Terms der beiden Gleichungen. Nutzen Sie dazu die Zahlenwerte, die die Simulation unter <span class="ui">Diagramme &amp; Gleichungen</span> für den eingestellten Zeitpunkt anzeigt.</li>
+            <li><span class="op">Erläutern Sie</span> die Vorzeichen: Warum steht vor ½·<i>g</i>·<i>t</i>² ein Minus? Warum wird <i>v</i><sub>y</sub> negativ?</li>
+            <li>Schalten Sie <span class="ui">Überlagerung zeigen</span> ein. <span class="op">Erläutern Sie</span> mithilfe der Darstellung, dass sich der senkrechte Wurf aus einer gleichförmigen Bewegung und einem freien Fall zusammensetzt, und ordnen Sie beide Anteile den Termen der Gleichung zu. <span class="op">Vergleichen Sie</span> mit dem waagerechten Wurf.</li>
+            <li><span class="op">Erläutern Sie</span> am <i>t</i>-<i>y</i>- und am <i>t</i>-<i>v</i>-Diagramm, woran man <i>y</i><sub>0</sub>, <i>v</i><sub>y,0</sub> und <i>g</i> erkennt.</li>
+          </ol>
+          <div class="doc"><b>In OneNote:</b> Gleichungen mit Erläuterung jedes Terms · Bild der Überlagerung</div>
+        </div>
+
+        <div class="tcard">
+          <div class="thead"><div class="tnum">4</div><div><h2>Wurf nach unten</h2><div class="sub">ca. 10 Minuten · Einstellung: <span class="ui">nach unten</span></div></div></div>
+          <ol>
+            <li><span class="op">Beschreiben Sie</span> die Bewegung beim Wurf nach unten ausführlich (Ort, Geschwindigkeit, Beschleunigung) und die drei Diagramme.</li>
+            <li>Stellen Sie <i>v</i><sub>0</sub> = 0 ein. <span class="op">Beschreiben Sie</span>, welche Bewegung jetzt vorliegt.</li>
+            <li>Stellen Sie die positive Richtung auf <span class="ui">↓ nach unten</span>. <span class="op">Erläutern Sie</span> die Gleichungen <i>y</i>(<i>t</i>) = <i>v</i><sub>y,0</sub>·<i>t</i> + ½·<i>g</i>·<i>t</i>² und <i>v</i><sub>y</sub>(<i>t</i>) = <i>v</i><sub>y,0</sub> + <i>g</i>·<i>t</i>. Warum steht hier ein Plus?</li>
+          </ol>
+          <div class="doc"><b>In OneNote:</b> Beschreibung · Gleichungen mit Erläuterung</div>
+        </div>
+
+        <div class="tcard">
+          <div class="thead"><div class="tnum">5</div><div><h2>Drei Bälle im Vergleich</h2><div class="sub">ca. 10 Minuten · Einstellung: <span class="ui">Vergleich</span></div></div></div>
+          <p>Drei Bälle starten gleichzeitig aus derselben Höhe: einer wird mit <i>v</i><sub>0</sub> nach oben geworfen, einer fallen gelassen und einer mit <i>v</i><sub>0</sub> nach unten geworfen.</p>
+          <ol>
+            <li><span class="op">Stellen Sie</span> vor dem Start <span class="op">eine Vermutung auf</span>: In welcher Reihenfolge kommen die Bälle unten an, und welcher ist beim Aufprall am schnellsten?</li>
+            <li><span class="op">Vergleichen Sie</span> die drei Bewegungen anhand der Simulation und der Diagramme.</li>
+            <li><span class="op">Erklären Sie</span>, warum der nach oben und der nach unten geworfene Ball mit gleich großer Geschwindigkeit aufprallen.</li>
+          </ol>
+          <div class="doc"><b>In OneNote:</b> Vermutung · Vergleich · Erklärung</div>
+        </div>
+      </div>
+    </section>
+    <!-- ERWARTUNGSHORIZONT -->
+    <section class="taskview" id="view-ewh" role="tabpanel" aria-labelledby="tab-ewh" hidden>
+      <div class="lock" id="lock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <h1>Erwartungshorizont</h1>
+        <p>Dieser Bereich wird von Ihrer Lehrkraft freigeschaltet.</p>
+        <form class="lockrow" id="lockForm" autocomplete="off">
+          <input type="password" id="pw" placeholder="Passwort" aria-label="Passwort">
+          <button class="tbtn primary" type="submit">Freischalten</button>
+        </form>
+        <p class="lockmsg" id="lockMsg" role="status"></p>
+      </div>
+      <div class="tasks" id="ewhContent" hidden>
+        <div class="intro">
+          <h1>Erwartungshorizont</h1>
+          <p>Die Arbeitsaufträge mit den erwarteten Ergebnissen zur gemeinsamen Besprechung.</p>
+        </div>
+
+        <div class="tcard">
+          <div class="thead"><div class="tnum">1</div><div><h2>Die Simulation kennenlernen</h2><div class="sub">ca. 5 Minuten</div></div></div>
+          <ol>
+            <li><span class="op">Beschreiben Sie</span> den Aufbau der Simulation: Was ist dargestellt, welche Größen können Sie einstellen und was zeigen die Anzeigen?</li>
+            <li><span class="op">Beschreiben Sie</span>, wie das Koordinatensystem festgelegt ist (Ursprung und positive Richtung).</li>
+          </ol>
+          <div class="doc"><b>In OneNote:</b> kurze Beschreibung in Stichpunkten</div>
+          <div class="ewh"><div class="ewh-lab">Erwartungshorizont</div>
+            <p>Dargestellt ist ein Aussichtsturm, von dem eine Person einen Ball senkrecht wirft. Einstellbar sind die Wurfart (nach oben, nach unten, Vergleich), die Abwurfgeschwindigkeit <i>v</i><sub>0</sub>, die Abwurfhöhe <i>h</i> und die Richtung der Koordinatenachse. Angezeigt werden die Zeit <i>t</i>, der Ort <i>y</i>, die Geschwindigkeit <i>v</i><sub>y</sub> und die Beschleunigung <i>a</i><sub>y</sub>; zuschaltbar sind Pfeile für <i>v</i> und <i>a</i>, ein Stroboskopbild, besondere Punkte und die Überlagerung.</p>
+            <p>Standardmäßig liegt der Ursprung am Boden unter dem Abwurfpunkt, und die y-Achse zeigt nach oben. Alternativ liegt der Ursprung im Abwurfpunkt und die Achse zeigt nach unten.</p></div>
+        </div>
+
+        <div class="tcard">
+          <div class="thead"><div class="tnum">2</div><div><h2>Wurf nach oben beschreiben</h2><div class="sub">ca. 20 Minuten · Einstellung: <span class="ui">nach oben</span>, <i>v</i><sub>0</sub> = 10 m/s, <i>h</i> = 10 m</div></div></div>
+          <ol>
+            <li><span class="op">Beobachten Sie</span> den Wurf in Zeitlupe. Schalten Sie <span class="ui">Geschwindigkeitspfeil</span>, <span class="ui">Beschleunigungspfeil</span> und <span class="ui">Stroboskop</span> ein. Halten Sie die Bewegung mit <span class="ui">Pause</span> und den Schritt-Knöpfen an verschiedenen Stellen an.</li>
+            <li><span class="op">Beschreiben Sie</span> die Bewegung des Balls ausführlich in drei Abschnitten: <b>Aufwärtsbewegung</b>, <b>höchster Punkt</b> und <b>Abwärtsbewegung</b>. Gehen Sie jeweils auf den Ort, den Betrag und die Richtung der Geschwindigkeit sowie auf die Beschleunigung ein.</li>
+            <li>Schalten Sie <span class="ui">Besondere Punkte markieren</span> ein. <span class="op">Beschreiben Sie</span>, wo sich der Ball am Umkehrpunkt befindet, wie groß dort seine Geschwindigkeit ist und mit welcher Geschwindigkeit er die Abwurfhöhe wieder erreicht.</li>
+            <li>Bereich <span class="ui">Diagramme &amp; Gleichungen</span>: <span class="op">Beschreiben Sie</span> den Verlauf des <i>t</i>-<i>y</i>-, des <i>t</i>-<i>v</i>- und des <i>t</i>-<i>a</i>-Diagramms und ordnen Sie die drei Bewegungsabschnitte zu.</li>
+          </ol>
+          <div class="doc"><b>In OneNote:</b> ausführliche Beschreibung der drei Abschnitte · Bild mit Pfeilen und Stroboskop · die drei Diagramme</div>
+          <div class="ewh"><div class="ewh-lab">Erwartungshorizont</div>
+            <p><b>Aufwärtsbewegung:</b> Der Ball bewegt sich nach oben. Die Geschwindigkeit zeigt nach oben, ihr Betrag nimmt gleichmäßig ab; die Abstände im Stroboskopbild werden kleiner. Die Beschleunigung zeigt nach unten und ist konstant (<i>g</i>).</p>
+            <p><b>Höchster Punkt (Umkehrpunkt):</b> Die Geschwindigkeit ist null, die Bewegungsrichtung kehrt sich um. Die Beschleunigung ist auch hier <i>g</i> nach unten, der Ball ist also nicht in Ruhe im Sinne von „unbeschleunigt“.</p>
+            <p><b>Abwärtsbewegung:</b> Der Ball fällt, die Geschwindigkeit zeigt nach unten, ihr Betrag nimmt gleichmäßig zu; die Abstände werden größer. Auf Höhe des Abwurfpunkts hat er wieder den Betrag <i>v</i><sub>0</sub>, nur nach unten gerichtet. Auf- und Abwärtsbewegung bis zur Abwurfhöhe dauern gleich lang.</p>
+            <p><b>Diagramme</b> (Achse nach oben): <i>t</i>-<i>y</i>: nach unten geöffnete Parabel mit dem Scheitel im Umkehrpunkt. <i>t</i>-<i>v</i>: fallende Gerade, Nulldurchgang im Umkehrpunkt, danach negativ. <i>t</i>-<i>a</i>: waagerechte Linie bei −9,81 m/s².</p>
+          </div>
+        </div>
+
+        <div class="tcard">
+          <div class="thead"><div class="tnum">3</div><div><h2>Die Bewegungsgleichungen erläutern</h2><div class="sub">ca. 20 Minuten</div></div></div>
+          <p>Für den senkrechten Wurf mit der Achse nach oben gelten:</p>
+          <div class="eqbox">
+            <div><small>Zeit-Ort-Gesetz</small><span><i>y</i>(<i>t</i>) = <i>y</i><sub>0</sub> + <i>v</i><sub>y,0</sub>·<i>t</i> − ½·<i>g</i>·<i>t</i>²</span></div>
+            <div><small>Zeit-Geschwindigkeit-Gesetz</small><span><i>v</i><sub>y</sub>(<i>t</i>) = <i>v</i><sub>y,0</sub> − <i>g</i>·<i>t</i></span></div>
+            <div><small>Beschleunigung</small><span><i>a</i><sub>y</sub> = −<i>g</i></span></div>
+          </div>
+          <ol>
+            <li><span class="op">Erläutern Sie</span> die Bedeutung jedes Terms der beiden Gleichungen. Nutzen Sie dazu die Zahlenwerte, die die Simulation unter <span class="ui">Diagramme &amp; Gleichungen</span> für den eingestellten Zeitpunkt anzeigt.</li>
+            <li><span class="op">Erläutern Sie</span> die Vorzeichen: Warum steht vor ½·<i>g</i>·<i>t</i>² ein Minus? Warum wird <i>v</i><sub>y</sub> negativ?</li>
+            <li>Schalten Sie <span class="ui">Überlagerung zeigen</span> ein. <span class="op">Erläutern Sie</span> mithilfe der Darstellung, dass sich der senkrechte Wurf aus einer gleichförmigen Bewegung und einem freien Fall zusammensetzt, und ordnen Sie beide Anteile den Termen der Gleichung zu. <span class="op">Vergleichen Sie</span> mit dem waagerechten Wurf.</li>
+            <li><span class="op">Erläutern Sie</span> am <i>t</i>-<i>y</i>- und am <i>t</i>-<i>v</i>-Diagramm, woran man <i>y</i><sub>0</sub>, <i>v</i><sub>y,0</sub> und <i>g</i> erkennt.</li>
+          </ol>
+          <div class="doc"><b>In OneNote:</b> Gleichungen mit Erläuterung jedes Terms · Bild der Überlagerung</div>
+          <div class="ewh"><div class="ewh-lab">Erwartungshorizont</div>
+            <p><i>y</i><sub>0</sub> ist die Abwurfhöhe (Ort bei <i>t</i> = 0). <i>v</i><sub>y,0</sub>·<i>t</i> ist der Weg, den der Ball mit der Abwurfgeschwindigkeit ohne Erdanziehung gleichförmig zurücklegen würde. −½·<i>g</i>·<i>t</i>² ist der Fallweg des freien Falls, um den der Ball zurückbleibt. Das Minus kommt daher, dass die Fallbeschleunigung entgegen der positiven Achsenrichtung zeigt.</p>
+            <p>In <i>v</i><sub>y</sub>(<i>t</i>) = <i>v</i><sub>y,0</sub> − <i>g</i>·<i>t</i> nimmt die Geschwindigkeit pro Sekunde um 9,81 m/s ab. Bei <i>t</i> = <i>v</i><sub>0</sub>/<i>g</i> ist sie null (Umkehrpunkt), danach negativ: Der Ball bewegt sich entgegen der Achsenrichtung, also nach unten.</p>
+            <p><b>Überlagerung:</b> Der senkrechte Wurf ist eine gleichförmige Bewegung mit <i>v</i><sub>0</sub>, der ein freier Fall überlagert ist. Wie beim waagerechten Wurf beeinflussen sich beide nicht; hier liegen sie nur auf derselben Linie, deshalb werden die Wege einfach (mit Vorzeichen) addiert.</p>
+            <p><b>Diagramme:</b> <i>y</i><sub>0</sub> ist der Achsenabschnitt im <i>t</i>-<i>y</i>-Diagramm, <i>v</i><sub>y,0</sub> der Achsenabschnitt im <i>t</i>-<i>v</i>-Diagramm, und −<i>g</i> ist die Steigung der Geraden im <i>t</i>-<i>v</i>-Diagramm.</p>
+          </div>
+        </div>
+
+        <div class="tcard">
+          <div class="thead"><div class="tnum">4</div><div><h2>Wurf nach unten</h2><div class="sub">ca. 10 Minuten · Einstellung: <span class="ui">nach unten</span></div></div></div>
+          <ol>
+            <li><span class="op">Beschreiben Sie</span> die Bewegung beim Wurf nach unten ausführlich (Ort, Geschwindigkeit, Beschleunigung) und die drei Diagramme.</li>
+            <li>Stellen Sie <i>v</i><sub>0</sub> = 0 ein. <span class="op">Beschreiben Sie</span>, welche Bewegung jetzt vorliegt.</li>
+            <li>Stellen Sie die positive Richtung auf <span class="ui">↓ nach unten</span>. <span class="op">Erläutern Sie</span> die Gleichungen <i>y</i>(<i>t</i>) = <i>v</i><sub>y,0</sub>·<i>t</i> + ½·<i>g</i>·<i>t</i>² und <i>v</i><sub>y</sub>(<i>t</i>) = <i>v</i><sub>y,0</sub> + <i>g</i>·<i>t</i>. Warum steht hier ein Plus?</li>
+          </ol>
+          <div class="doc"><b>In OneNote:</b> Beschreibung · Gleichungen mit Erläuterung</div>
+          <div class="ewh"><div class="ewh-lab">Erwartungshorizont</div>
+            <p>Der Ball bewegt sich die ganze Zeit nach unten, der Betrag der Geschwindigkeit nimmt gleichmäßig zu, die Beschleunigung ist konstant <i>g</i> nach unten. Es gibt keinen Umkehrpunkt. Mit <i>v</i><sub>0</sub> = 0 ist es der freie Fall aus Kapitel 1.4.</p>
+            <p>Zeigt die Achse nach unten (Ursprung im Abwurfpunkt), zeigen Abwurfgeschwindigkeit und Fallbeschleunigung in die positive Richtung. Beide Terme sind deshalb positiv, und <i>y</i><sub>0</sub> = 0. Die Physik ist dieselbe; nur die Beschreibung (Vorzeichen) hängt vom gewählten Koordinatensystem ab.</p>
+          </div>
+        </div>
+
+        <div class="tcard">
+          <div class="thead"><div class="tnum">5</div><div><h2>Drei Bälle im Vergleich</h2><div class="sub">ca. 10 Minuten · Einstellung: <span class="ui">Vergleich</span></div></div></div>
+          <p>Drei Bälle starten gleichzeitig aus derselben Höhe: einer wird mit <i>v</i><sub>0</sub> nach oben geworfen, einer fallen gelassen und einer mit <i>v</i><sub>0</sub> nach unten geworfen.</p>
+          <ol>
+            <li><span class="op">Stellen Sie</span> vor dem Start <span class="op">eine Vermutung auf</span>: In welcher Reihenfolge kommen die Bälle unten an, und welcher ist beim Aufprall am schnellsten?</li>
+            <li><span class="op">Vergleichen Sie</span> die drei Bewegungen anhand der Simulation und der Diagramme.</li>
+            <li><span class="op">Erklären Sie</span>, warum der nach oben und der nach unten geworfene Ball mit gleich großer Geschwindigkeit aufprallen.</li>
+          </ol>
+          <div class="doc"><b>In OneNote:</b> Vermutung · Vergleich · Erklärung</div>
+          <div class="ewh"><div class="ewh-lab">Erwartungshorizont</div>
+            <p>Reihenfolge: nach unten geworfen, dann fallen gelassen, zuletzt nach oben geworfen. Im <i>t</i>-<i>v</i>-Diagramm sind alle drei Geraden parallel (gleiche Steigung −<i>g</i>); sie unterscheiden sich nur im Startwert.</p>
+            <p>Der nach oben geworfene Ball kommt auf Abwurfhöhe mit der Geschwindigkeit <i>v</i><sub>0</sub> nach unten wieder an. Ab dort bewegt er sich genau wie der Ball, der direkt mit <i>v</i><sub>0</sub> nach unten geworfen wurde, nur später. Deshalb prallen beide mit gleich großer Geschwindigkeit auf.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+const G = 9.81;
+const $ = id => document.getElementById(id);
+const $$ = s => [...document.querySelectorAll(s)];
+const fmt = (v,d) => { const r = (Math.abs(v) < 0.5*Math.pow(10,-d) ? 0 : v).toFixed(d).replace('.', ','); return r.replace(/^-/, '−'); };
+const sgn = (v,d) => (v > 0 && Math.abs(v) >= 0.5*Math.pow(10,-d) ? '+' : '') + fmt(v,d);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),3200); }
+
+/* ---------- Zustand ---------- */
+const S = { mode:'oben', v0:10, h:10, axis:'up', t:0, playing:false, speed:0.25,
+  showV:true, showA:false, strobe:true, marks:false, overlay:false, eqBall:0, view:'auftrag' };
+const BALLCOL = {up:'#e0601f', fall:'#2a64c9', down:'#8a3fc4'};
+function balls(){
+  if (S.mode === 'oben') return [{k:'up', name:'Ball', d:1, col:BALLCOL.up}];
+  if (S.mode === 'unten') return [{k:'down', name:'Ball', d:-1, col:BALLCOL.down}];
+  return [{k:'up', name:'nach oben', d:1, col:BALLCOL.up},{k:'fall', name:'fallen gelassen', d:0, col:BALLCOL.fall},{k:'down', name:'nach unten', d:-1, col:BALLCOL.down}];
+}
+const v0d = b => b.d * S.v0;                                   // Anfangsgeschwindigkeit nach oben (vorzeichenbehaftet)
+const tW = b => (v0d(b) + Math.sqrt(v0d(b)*v0d(b) + 2*G*S.h)) / G;
+function phys(b, t){                                           // physikalische Höhe z über dem Boden, vz nach oben
+  const T = tW(b);
+  if (t >= T) return {z:0, vz:0, az:0, landed:true, tc:T};
+  return {z:S.h + v0d(b)*t - 0.5*G*t*t, vz:v0d(b) - G*t, az:-G, landed:false, tc:t};
+}
+function ax(p){ return S.axis === 'up' ? {y:p.z, v:p.vz, a:p.az} : {y:S.h - p.z, v:-p.vz, a:-p.az}; }
+function tEnd(){ return Math.max(0.05, ...balls().map(tW)); }
+function zTop(){ return Math.max(S.h, ...balls().map(b => b.d > 0 ? S.h + S.v0*S.v0/(2*G) : S.h)); }
+
+/* ---------- Ansicht ---------- */
+function showView(name){
+  S.view = name;
+  $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.view === name)));
+  ['versuch','diag','auftrag','ewh'].forEach(v => $('view-' + v).hidden = name !== v);
+  $('transport').hidden = name === 'auftrag' || name === 'ewh';
+  draw();
+}
+$$('.tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
+
+function bindSeg(el, cb){ el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [...el.querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', String(x===b))); cb(b.dataset.v); }); }
+function setSeg(el, v){ [...el.querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v))); }
+
+const NOTES = {
+  oben:'Der Ball wird mit v₀ senkrecht nach oben geworfen.',
+  unten:'Der Ball wird mit v₀ senkrecht nach unten geworfen.',
+  vergleich:'Drei Bälle starten gleichzeitig: nach oben geworfen, fallen gelassen und nach unten geworfen – alle mit demselben Betrag v₀.'
+};
+$('modes').addEventListener('click', e => {
+  const b = e.target.closest('.mode'); if (!b) return;
+  S.mode = b.dataset.v; $$('.mode').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  S.axis = S.mode === 'unten' ? 'down' : 'up'; setSeg($('axisSeg'), S.axis);
+  S.eqBall = 0; paramsChanged();
+});
+$('vRange').addEventListener('input', e => { S.v0 = Number(e.target.value); paramsChanged(); });
+$('hRange').addEventListener('input', e => { S.h = Number(e.target.value); paramsChanged(); });
+bindSeg($('axisSeg'), v => { S.axis = v; draw(); });
+bindSeg($('speedSeg'), v => S.speed = Number(v));
+$('chkV').addEventListener('change', e => { S.showV = e.target.checked; draw(); });
+$('chkA').addEventListener('change', e => { S.showA = e.target.checked; draw(); });
+$('chkS').addEventListener('change', e => { S.strobe = e.target.checked; draw(); });
+$('chkM').addEventListener('change', e => { S.marks = e.target.checked; draw(); });
+$('chkU').addEventListener('change', e => { S.overlay = e.target.checked; draw(); });
+
+function paramsChanged(){
+  const minH = balls().some(b => b.d < 0) ? 1 : 0;
+  $('hRange').min = String(minH);
+  if (S.h < minH){ S.h = minH; $('hRange').value = String(minH); }
+  $('vOut').textContent = fmt(S.v0,1) + ' m/s'; $('hOut').textContent = fmt(S.h,1) + ' m';
+  $('modeNote').textContent = NOTES[S.mode];
+  stop(); S.t = 0; renderBallSeg(); draw();
+}
+
+/* ---------- Wiedergabe ---------- */
+let last = null;
+function setPlayLabel(){
+  const done = S.t >= tEnd() - 1e-9;
+  $('playBtn').innerHTML = S.playing
+    ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Pause'
+    : (done ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Nochmal' : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>' + (S.t > 0 ? 'Weiter' : 'Werfen'));
+}
+function stop(){ S.playing = false; last = null; setPlayLabel(); }
+$('playBtn').addEventListener('click', () => {
+  if (S.playing){ stop(); return; }
+  if (S.t >= tEnd() - 1e-9) S.t = 0;
+  S.playing = true; last = null; setPlayLabel(); requestAnimationFrame(loop);
+});
+$('resetBtn').addEventListener('click', () => { stop(); S.t = 0; draw(); });
+$('backBtn').addEventListener('click', () => { stop(); S.t = Math.max(0, Math.round((S.t - 0.1)*100)/100); draw(); });
+$('fwdBtn').addEventListener('click', () => { stop(); S.t = Math.min(tEnd(), Math.round((S.t + 0.1)*100)/100); draw(); });
+$('tSlider').addEventListener('input', e => { stop(); S.t = Number(e.target.value)/1000 * tEnd(); draw(); });
+function loop(ts){
+  if (!S.playing) return;
+  if (last == null) last = ts;
+  const dt = Math.min(0.05, (ts - last)/1000); last = ts;
+  S.t = Math.min(tEnd(), S.t + dt*S.speed);
+  if (S.t >= tEnd()){ S.playing = false; setPlayLabel(); }
+  draw();
+  if (S.playing) requestAnimationFrame(loop);
+}
+
+/* ---------- Canvas-Helfer ---------- */
+function prep(cv){
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const W = Math.max(10, Math.round(r.width*dpr)), H = Math.max(10, Math.round(r.height*dpr));
+  if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+  return {ctx:cv.getContext('2d'), W, H, dpr};
+}
+function niceStep(range, target){ const raw = range/target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/p; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p; }
+function arrow(ctx, x1, y1, x2, y2, col, w, head){
+  const L = Math.hypot(x2-x1, y2-y1); if (L < 2) return;
+  const ux = (x2-x1)/L, uy = (y2-y1)/L, hh = Math.min(head, L*0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux*hh*0.8, y2 - uy*hh*0.8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ux*hh - uy*hh*0.55, y2 - uy*hh + ux*hh*0.55); ctx.lineTo(x2 - ux*hh + uy*hh*0.55, y2 - uy*hh - ux*hh*0.55); ctx.closePath(); ctx.fill();
+}
+function label(ctx, txt, x, y, opts){
+  opts = opts || {}; const fs = opts.fs || 14;
+  ctx.font = `${opts.bold===false?400:700} ${fs}px "Atkinson Hyperlegible", sans-serif`;
+  const w = ctx.measureText(txt).width, pad = fs*0.4;
+  let bx = opts.align === 'right' ? x - w - pad*2 : (opts.align === 'center' ? x - w/2 - pad : x);
+  const by = y - fs*0.75 - pad*0.6;
+  ctx.fillStyle = opts.bg || 'rgba(255,255,255,0.9)';
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, w + pad*2, fs*1.5, 6) : ctx.rect(bx, by, w+pad*2, fs*1.5); ctx.fill();
+  if (opts.border){ ctx.strokeStyle = opts.border; ctx.lineWidth = 1.5; ctx.stroke(); }
+  ctx.fillStyle = opts.col || '#0f2a2c'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText(txt, bx + pad, by + fs*0.75);
+}
+
+/* ---------- Szene ---------- */
+function drawScene(cv, compact){
+  const {ctx, W, H, dpr} = prep(cv);
+  const k = dpr;
+  const top = Math.max(zTop()*1.08 + 1.5, S.h + 3, 6);
+  const groundPx = H*0.9, topPx = H*0.05;
+  const sc = (groundPx - topPx)/top;
+  const Y = z => groundPx - z*sc;
+  // Himmel
+  const sky = ctx.createLinearGradient(0,0,0,groundPx);
+  sky.addColorStop(0,'#8cc5ea'); sky.addColorStop(1,'#e4f3fb');
+  ctx.fillStyle = sky; ctx.fillRect(0,0,W,H);
+  // Wolken
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  [[0.72,0.12,1],[0.18,0.3,0.8],[0.85,0.45,0.6]].forEach(([cx,cy,s]) => { const r = Math.min(W,H)*0.035*s; [[0,0,1.2],[1.1,0.2,1],[-1.1,0.25,0.9],[0.5,-0.5,0.9]].forEach(([dx,dy,f]) => { ctx.beginPath(); ctx.arc(W*cx + dx*r*1.3, H*cy + dy*r, r*f, 0, 2*Math.PI); ctx.fill(); }); });
+  // Hügel
+  ctx.fillStyle = '#a8d3a0'; ctx.beginPath(); ctx.moveTo(0, groundPx); ctx.quadraticCurveTo(W*0.3, groundPx - H*0.08, W*0.6, groundPx); ctx.fill();
+  ctx.fillStyle = '#9ccb92'; ctx.beginPath(); ctx.moveTo(W*0.4, groundPx); ctx.quadraticCurveTo(W*0.8, groundPx - H*0.11, W*1.1, groundPx); ctx.fill();
+  // Boden
+  ctx.fillStyle = '#6fae5a'; ctx.fillRect(0, groundPx, W, H - groundPx);
+  ctx.fillStyle = '#5a9a47'; ctx.fillRect(0, groundPx, W, Math.max(3, 4*k));
+
+  const bs = balls();
+  const lane = compact ? W*0.10 : Math.min(W*0.075, 46*k);
+  const towerR = W*(compact ? 0.42 : 0.40);       // rechte Kante der Plattform
+  const towerL = towerR - Math.min(W*0.2, 130*k);
+  const x0 = towerR + lane*0.9;
+  const bx = i => x0 + i*lane;
+  // Turm
+  const platY = Y(S.h);
+  ctx.fillStyle = '#9b6b43';
+  const legW = Math.max(5*k, (towerR-towerL)*0.08);
+  ctx.fillRect(towerL + legW*0.5, platY, legW, groundPx - platY);
+  ctx.fillRect(towerR - legW*1.5, platY, legW, groundPx - platY);
+  ctx.strokeStyle = '#7d5434'; ctx.lineWidth = Math.max(2, 2.5*k);
+  const nCross = Math.max(1, Math.floor((groundPx - platY)/ (towerR-towerL)));
+  for (let i=0; i<nCross; i++){
+    const y1 = platY + i*(groundPx-platY)/nCross, y2 = platY + (i+1)*(groundPx-platY)/nCross;
+    ctx.beginPath(); ctx.moveTo(towerL + legW, y1); ctx.lineTo(towerR - legW, y2); ctx.moveTo(towerR - legW, y1); ctx.lineTo(towerL + legW, y2); ctx.stroke();
+  }
+  ctx.fillStyle = '#7d5434'; ctx.fillRect(towerL - 6*k, platY - 4*k, towerR - towerL + 12*k, 9*k);
+  // Geländer
+  ctx.strokeStyle = '#5c3d24'; ctx.lineWidth = Math.max(2, 2*k);
+  const railH = 1.0*sc > 34*k ? 1.0*sc : 34*k;
+  ctx.beginPath(); ctx.moveTo(towerL - 4*k, platY - railH); ctx.lineTo(towerR + 4*k - 30*k, platY - railH);
+  for (let x = towerL - 4*k; x <= towerR - 26*k; x += 14*k){ ctx.moveTo(x, platY - 4*k); ctx.lineTo(x, platY - railH); }
+  ctx.stroke();
+  // Person
+  const pH = Math.max(52*k, Math.min(1.75*sc, 110*k));
+  const px = towerR - pH*0.18;
+  ctx.fillStyle = '#1f4e79'; ctx.fillRect(px - pH*0.09, platY - pH*0.48, pH*0.07, pH*0.48); ctx.fillRect(px + pH*0.02, platY - pH*0.48, pH*0.07, pH*0.48);
+  ctx.fillStyle = '#0d7472'; roundR(ctx, px - pH*0.13, platY - pH*0.86, pH*0.26, pH*0.42, pH*0.06); ctx.fill();
+  ctx.fillStyle = '#f2c49b'; ctx.beginPath(); ctx.arc(px, platY - pH*0.95, pH*0.1, 0, 2*Math.PI); ctx.fill();
+  ctx.fillStyle = '#3b2a1a'; ctx.beginPath(); ctx.arc(px, platY - pH*0.98, pH*0.1, Math.PI*1.05, Math.PI*1.95); ctx.fill();
+  ctx.strokeStyle = '#0d7472'; ctx.lineWidth = pH*0.06; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(px + pH*0.1, platY - pH*0.78); ctx.lineTo(bx(0) - lane*0.25, platY - pH*0.62); ctx.stroke();
+
+  // Messlatte (Achse)
+  const axX = W - (compact ? 34 : 56)*k;
+  ctx.strokeStyle = '#0d5f5c'; ctx.fillStyle = '#0d5f5c'; ctx.lineWidth = Math.max(1.5, 2*k);
+  const zMinAx = S.axis === 'up' ? 0 : -0.0, zMaxAx = top - 0.6;
+  ctx.beginPath(); ctx.moveTo(axX, Y(S.axis==='up'?0:Math.min(S.h,top))); ctx.lineTo(axX, S.axis==='up' ? Y(zMaxAx) : groundPx); ctx.stroke();
+  if (S.axis === 'up'){ ctx.beginPath(); ctx.moveTo(axX, Y(top-0.2)); ctx.lineTo(axX - 6*k, Y(top-0.2) + 12*k); ctx.lineTo(axX + 6*k, Y(top-0.2) + 12*k); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(axX, Y(zMaxAx)); ctx.lineTo(axX, Y(top-0.2)); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.moveTo(axX, Y(top-0.6)); ctx.lineTo(axX, groundPx + 2*k); ctx.stroke(); ctx.beginPath(); ctx.moveTo(axX, groundPx + 14*k); ctx.lineTo(axX - 6*k, groundPx + 2*k); ctx.lineTo(axX + 6*k, groundPx + 2*k); ctx.closePath(); ctx.fill(); }
+  const st = niceStep(top, compact ? 5 : 8);
+  ctx.font = `600 ${(compact?10:12)*k}px "JetBrains Mono", monospace`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  if (S.axis === 'up'){
+    for (let z = 0; z <= top - 0.8; z += st){ ctx.fillRect(axX - 6*k, Y(z) - k*0.75, 12*k, 1.5*k); ctx.fillText(fmt(z, st < 1 ? 1 : 0), axX - 9*k, Y(z)); }
+  } else {
+    const sMin = Math.ceil(-(top - 0.8 - S.h)/st)*st;
+    for (let s = sMin; s <= S.h + 1e-9; s += st){ const z = S.h - s; ctx.fillRect(axX - 6*k, Y(z) - k*0.75, 12*k, 1.5*k); ctx.fillText(fmt(s, st < 1 ? 1 : 0), axX - 9*k, Y(z)); }
+  }
+  ctx.font = `700 ${(compact?12:15)*k}px "Atkinson Hyperlegible", sans-serif`; ctx.textAlign = 'right';
+  ctx.fillText('y in m', axX - 12*k, S.axis === 'up' ? Y(top - 0.2) + 6*k : groundPx + 22*k);
+  // Ursprung
+  const oz = S.axis === 'up' ? 0 : S.h;
+  ctx.beginPath(); ctx.arc(axX, Y(oz), 4.5*k, 0, 2*Math.PI); ctx.fill();
+  if (!compact) label(ctx, 'Ursprung', axX - 14*k, Y(oz) + (S.axis==='up' ? 24*k : -16*k), {align:'right', fs:11*k, col:'#0d5f5c'});
+  // gestrichelte Abwurfhöhe
+  ctx.setLineDash([6*k, 6*k]); ctx.strokeStyle = 'rgba(15,42,44,0.35)'; ctx.lineWidth = 1.2*k;
+  ctx.beginPath(); ctx.moveTo(towerR, platY); ctx.lineTo(axX, platY); ctx.stroke(); ctx.setLineDash([]);
+
+  const R = Math.max(7*k, Math.min(0.45*sc, 14*k));
+  // Stroboskop
+  if (S.strobe){
+    bs.forEach((b, i) => {
+      for (let tt = 0; tt <= S.t + 1e-9; tt += 0.1){
+        const p = phys(b, tt); if (p.landed && tt > tW(b) + 0.05) break;
+        ctx.strokeStyle = b.col; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.6*k;
+        ctx.beginPath(); ctx.arc(bx(i), Y(p.z) - R*0.0, R*0.8, 0, 2*Math.PI); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+    });
+  }
+  // Besondere Punkte
+  if (S.marks){
+    bs.forEach((b, i) => {
+      if (b.d > 0){
+        const tS = S.v0/G, zS = S.h + S.v0*S.v0/(2*G);
+        if (S.t >= tS - 1e-9){
+          ctx.setLineDash([4*k,4*k]); ctx.strokeStyle = b.col; ctx.lineWidth = 1.5*k; ctx.beginPath(); ctx.moveTo(bx(i) - lane*0.4, Y(zS)); ctx.lineTo(axX, Y(zS)); ctx.stroke(); ctx.setLineDash([]);
+          if (!compact) label(ctx, `Umkehrpunkt: v = 0 · t = ${fmt(tS,2)} s`, axX - 16*k, Y(zS) - 16*k, {fs:12*k, border:b.col, align:'right'});
+        }
+        const t2 = 2*S.v0/G;
+        if (S.v0 > 0 && t2 < tW(b) && S.t >= t2 - 1e-9 && !compact){
+          label(ctx, `wieder auf Abwurfhöhe: |v| = ${fmt(S.v0,1)} m/s`, axX - 16*k, platY + 22*k, {fs:12*k, border:b.col, align:'right'});
+        }
+      }
+      if (S.t >= tW(b) - 1e-9 && !compact){
+        const vI = Math.sqrt(S.v0*S.v0 + 2*G*S.h);
+        label(ctx, `Aufprall: t = ${fmt(tW(b),2)} s, |v| = ${fmt(vI,1)} m/s`, axX - 16*k, groundPx - 46*k - i*26*k, {fs:12*k, border:b.col, align:'right'});
+      }
+    });
+  }
+  // Überlagerung
+  if (S.overlay){
+    bs.forEach((b, i) => {
+      const t = Math.min(S.t, tW(b));
+      const zg = S.h + v0d(b)*t, zr = phys(b, t).z;
+      const gx = bx(i) - lane*0.42;
+      const clampY = z => Math.max(topPx*0.3, Math.min(H - 4*k, Y(z)));
+      // Geisterball (ohne Erdanziehung)
+      ctx.setLineDash([4*k, 3*k]); ctx.strokeStyle = b.col; ctx.lineWidth = 2*k;
+      if (Y(zg) > 0 && Y(zg) < H){ ctx.beginPath(); ctx.arc(bx(i), Y(zg), R, 0, 2*Math.PI); ctx.stroke(); }
+      ctx.setLineDash([]);
+      // gleichförmiger Anteil
+      if (Math.abs(zg - S.h) > 0.05) arrow(ctx, gx, Y(S.h), gx, clampY(zg), 'rgba(15,42,44,0.75)', 2.2*k, 9*k);
+      // Fallweg ½gt²
+      const fall = 0.5*G*t*t;
+      if (fall > 0.05){
+        ctx.strokeStyle = '#d0342c'; ctx.lineWidth = 2.4*k;
+        const xb = bx(i) + lane*0.42, y1 = clampY(zg), y2 = Y(zr);
+        ctx.beginPath(); ctx.moveTo(xb - 5*k, y1); ctx.lineTo(xb + 5*k, y1); ctx.moveTo(xb, y1); ctx.lineTo(xb, y2); ctx.moveTo(xb - 5*k, y2); ctx.lineTo(xb + 5*k, y2); ctx.stroke();
+        if (!compact && i === bs.length - 1) label(ctx, `½·g·t² = ${fmt(fall,2)} m`, xb + 8*k, (y1 + y2)/2, {fs:12*k, border:'#d0342c', col:'#a0201a'});
+      }
+      if (!compact && i === 0 && Math.abs(zg - S.h) > 0.3) label(ctx, `v₀·t = ${fmt(Math.abs(v0d(b)*t),2)} m`, gx - 8*k, Y(S.h) + (v0d(b) > 0 ? -16*k : 16*k), {fs:12*k, align:'right'});
+    });
+  }
+  // Bälle + Pfeile
+  const vMax = Math.max(1, Math.sqrt(S.v0*S.v0 + 2*G*S.h));
+  const vScale = (H*0.22)/vMax;
+  bs.forEach((b, i) => {
+    const p = phys(b, S.t), x = bx(i), y = Y(p.z) - (p.landed ? R : 0);
+    const g = ctx.createRadialGradient(x - R*0.35, y - R*0.4, R*0.1, x, y, R);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, b.col); g.addColorStop(1, shade(b.col));
+    ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.beginPath(); ctx.ellipse(x, groundPx + 2*k, R*0.9, R*0.3, 0, 0, 2*Math.PI); ctx.fill();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 2*Math.PI); ctx.fill();
+    if (S.showV && !p.landed && Math.abs(p.vz) > 0.05){
+      const len = p.vz*vScale;
+      arrow(ctx, x, y, x, y - len, css('--vcol') || '#15935a', 4*k, 13*k);
+      if (!compact) label(ctx, `v = ${fmt(Math.abs(p.vz),1)} m/s`, x + R + 6*k, y - len*0.6, {fs:12*k, col:'#0f6b3f'});
+    }
+    if (S.showA && !p.landed){
+      const len = G*vScale*0.6;
+      arrow(ctx, x + (S.showV ? -R*1.6 : 0), y, x + (S.showV ? -R*1.6 : 0), y + len, '#d0342c', 4*k, 13*k);
+      if (!compact && i === 0) label(ctx, 'a = g', x + (S.showV ? -R*1.6 : 0), y + len + 16*k, {fs:12*k, col:'#a0201a', align:'center'});
+    }
+  });
+  if (compact){
+    ctx.font = `700 ${12*k}px "JetBrains Mono", monospace`; ctx.fillStyle = '#0f2a2c'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('t = ' + fmt(S.t,2) + ' s', 8*k, 8*k);
+  }
+  return {W, H};
+}
+function roundR(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function shade(hex){ const n = parseInt(hex.slice(1),16); const f = 0.45; return `rgb(${Math.round((n>>16&255)*f)},${Math.round((n>>8&255)*f)},${Math.round((n&255)*f)})`; }
+
+/* ---------- Diagramme ---------- */
+function drawCharts(cv){
+  const {ctx, W, H, dpr} = prep(cv); const k = dpr;
+  const ink = css('--ink'), muted = css('--muted'), line = css('--line');
+  ctx.fillStyle = css('--surface'); ctx.fillRect(0,0,W,H);
+  const bs = balls(), T = tEnd(), N = 160;
+  const panels = [
+    {key:'y', title:'t-y-Diagramm', unit:'y in m', f:(b,t)=>ax(phys(b,t)).y},
+    {key:'v', title:'t-v-Diagramm', unit:'v_y in m/s', f:(b,t)=>ax(phys(b,t)).v},
+    {key:'a', title:'t-a-Diagramm', unit:'a_y in m/s²', f:(b,t)=>ax(phys(b,t)).a}
+  ];
+  const ml = 64*k, mr = 18*k, gap = 14*k, mt = 10*k, mb = 34*k;
+  const ph = (H - mt - mb - gap*2)/3;
+  const X = t => ml + t/T*(W - ml - mr);
+  const tStep = niceStep(T, 6);
+  panels.forEach((P, pi) => {
+    const top = mt + pi*(ph + gap), bot = top + ph;
+    let lo = 0, hi = 0;
+    bs.forEach(b => { for (let i=0;i<=N;i++){ const t = i/N*T; const v = P.key === 'a' ? ax({z:0,vz:0,az:-G}).a : P.f(b, Math.min(t, tW(b) - 1e-9)); lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+    if (P.key === 'a'){ lo = Math.min(lo, -11); hi = Math.max(hi, 11); }
+    const st = niceStep((hi - lo) || 1, 4);
+    lo = Math.floor(lo/st - 1e-9)*st; hi = Math.ceil(hi/st + 1e-9)*st; if (hi === lo) hi = lo + st;
+    const Y = v => bot - (v - lo)/(hi - lo)*ph;
+    ctx.strokeStyle = line; ctx.lineWidth = k; ctx.beginPath();
+    for (let v = lo; v <= hi + 1e-9; v += st){ ctx.moveTo(ml, Math.round(Y(v))+0.5); ctx.lineTo(W - mr, Math.round(Y(v))+0.5); }
+    for (let t = 0; t <= T + 1e-9; t += tStep){ ctx.moveTo(Math.round(X(t))+0.5, top); ctx.lineTo(Math.round(X(t))+0.5, bot); }
+    ctx.stroke();
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.5*k; ctx.beginPath(); ctx.moveTo(ml, top); ctx.lineTo(ml, bot); ctx.moveTo(ml, Y(0)); ctx.lineTo(W - mr, Y(0)); ctx.stroke();
+    ctx.fillStyle = muted; ctx.font = `${11*k}px "JetBrains Mono", monospace`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    const dec = st < 1 ? 1 : 0;
+    for (let v = lo; v <= hi + 1e-9; v += st) ctx.fillText(fmt(v, dec), ml - 6*k, Y(v));
+    ctx.save(); ctx.translate(16*k, (top+bot)/2); ctx.rotate(-Math.PI/2); ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.font = `700 ${12.5*k}px "Atkinson Hyperlegible", sans-serif`;
+    ctx.fillText(P.unit.replace('_y', 'ᵧ'), 0, 0); ctx.restore();
+    // Kurven bis t
+    bs.forEach(b => {
+      ctx.strokeStyle = b.col; ctx.lineWidth = 2.8*k; ctx.lineJoin = 'round'; ctx.beginPath();
+      const tEndB = Math.min(S.t, T);
+      const lim = P.key === 'y' ? tEndB : Math.min(tEndB, tW(b) - 1e-9);
+      for (let i=0;i<=N;i++){
+        const t = i/N*lim;
+        const val = t >= tW(b) ? ax({z:0,vz:0,az:0}).y : P.f(b, t);
+        if (i===0) ctx.moveTo(X(t), Y(val)); else ctx.lineTo(X(t), Y(val));
+      }
+      if (P.key === 'y' && tEndB > tW(b)) ctx.lineTo(X(tEndB), Y(ax({z:0,vz:0,az:0}).y));
+      ctx.stroke();
+      if (S.t <= tW(b) + 1e-9){ const v = P.f(b, Math.min(S.t, tW(b) - 1e-9)); ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(X(Math.min(S.t,T)), Y(v), 5*k, 0, 2*Math.PI); ctx.fill(); }
+      if (S.marks && b.d > 0 && S.v0 > 0){
+        const tS = S.v0/G; if (S.t >= tS){ const v = P.f(b, tS); ctx.strokeStyle = b.col; ctx.lineWidth = 2*k; ctx.beginPath(); ctx.arc(X(tS), Y(v), 7*k, 0, 2*Math.PI); ctx.stroke(); }
+      }
+    });
+    // Zeitcursor
+    ctx.strokeStyle = 'rgba(13,116,114,0.6)'; ctx.lineWidth = 1.5*k; ctx.setLineDash([5*k,4*k]); ctx.beginPath(); ctx.moveTo(X(Math.min(S.t,T)), top); ctx.lineTo(X(Math.min(S.t,T)), bot); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = ink; ctx.font = `700 ${12*k}px "Space Grotesk", sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillText(P.title, W - mr - 4*k, top + 4*k);
+  });
+  ctx.fillStyle = muted; ctx.font = `${11*k}px "JetBrains Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  const bot3 = mt + 3*ph + 2*gap;
+  for (let t = 0; t <= T + 1e-9; t += tStep) ctx.fillText(fmt(t, tStep < 1 ? 1 : 0), X(t), bot3 + 6*k);
+  ctx.fillStyle = ink; ctx.font = `700 ${12.5*k}px "Atkinson Hyperlegible", sans-serif`; ctx.textAlign = 'right';
+  ctx.fillText('t in s', W - mr, bot3 + 20*k);
+}
+
+/* ---------- Seitenleisten ---------- */
+function renderBallSeg(){
+  const bs = balls(), seg = $('ballSeg');
+  seg.hidden = bs.length < 2; seg.innerHTML = '';
+  bs.forEach((b, i) => { const x = document.createElement('button'); x.type='button'; x.dataset.v = String(i); x.setAttribute('aria-pressed', String(i === S.eqBall)); x.innerHTML = `<span class="dot" style="background:${b.col}"></span>${b.name}`; seg.appendChild(x); });
+}
+bindSeg($('ballSeg'), v => { S.eqBall = Number(v); updatePanels(); });
+function updateReadout(){
+  const bs = balls();
+  let h = `<tr><th>${bs.length>1?'Ball':''}</th><th><i>y</i> in m</th><th><i>v</i><sub>y</sub> in m/s</th><th><i>a</i><sub>y</sub> in m/s²</th></tr>`;
+  bs.forEach(b => { const p = phys(b, S.t), q = ax(p);
+    h += `<tr><td><span class="dot" style="background:${b.col}"></span>${bs.length>1?b.name.replace('fallen gelassen','fallen gel.'):'Ball'}</td><td>${fmt(q.y,2)}</td><td>${fmt(q.v,2)}</td><td>${p.landed ? '0' : fmt(q.a,2)}</td></tr>`; });
+  $('readout').innerHTML = h;
+}
+function updateEquations(){
+  const bs = balls(), b = bs[Math.min(S.eqBall, bs.length-1)];
+  const up = S.axis === 'up';
+  const y0 = up ? S.h : 0, vy0 = up ? v0d(b) : -v0d(b);
+  const sg = up ? '−' : '+';
+  $('given').innerHTML = `<dt>Achse</dt><dd>${up ? 'nach oben positiv, Ursprung am Boden' : 'nach unten positiv, Ursprung im Abwurfpunkt'}</dd>
+    <dt><i>y</i><sub>0</sub></dt><dd>${fmt(y0,1)} m</dd><dt><i>v</i><sub>y,0</sub></dt><dd>${sgn(vy0,1)} m/s</dd><dt><i>g</i></dt><dd>9,81 m/s²</dd>`;
+  $('eqY').innerHTML = `<i>y</i>(<i>t</i>) = <i>y</i><sub>0</sub> + <i>v</i><sub>y,0</sub>·<i>t</i> ${sg} ½·<i>g</i>·<i>t</i>²`;
+  $('eqV').innerHTML = `<i>v</i><sub>y</sub>(<i>t</i>) = <i>v</i><sub>y,0</sub> ${sg} <i>g</i>·<i>t</i>`;
+  $('eqA').innerHTML = `<i>a</i><sub>y</sub> = ${up ? '−' : '+'}<i>g</i>`;
+  const T = tW(b), t = Math.min(S.t, T), landed = S.t >= T - 1e-9;
+  const tt = fmt(t,2);
+  const term1 = vy0*t, term2 = 0.5*G*t*t, y = y0 + term1 + (up ? -term2 : term2), v = vy0 + (up ? -G*t : G*t);
+  $('numY').innerHTML = `<i>y</i>(${tt} s) = ${fmt(y0,2)} m ${term1 < 0 ? '−' : '+'} ${fmt(Math.abs(term1),2)} m ${sg} ${fmt(term2,2)} m <br>= <span class="res">${fmt(y,2)} m</span>`;
+  $('numV').innerHTML = `<i>v</i><sub>y</sub>(${tt} s) = ${sgn(vy0,2)} m/s ${sg} ${fmt(G*t,2)} m/s <br>= <span class="res">${fmt(v,2)} m/s</span>`;
+  $('numA').innerHTML = `<i>a</i><sub>y</sub> = <span class="res">${up?'−':'+'}9,81 m/s²</span> (konstant)${landed ? '<br><span style="color:var(--muted)">Der Ball liegt am Boden; die Gleichungen gelten nur bis zum Aufprall.</span>' : ''}`;
+  const vI = Math.sqrt(S.v0*S.v0 + 2*G*S.h);
+  let kh = '';
+  if (b.d > 0) kh += `<p><b>Steigzeit</b> <i>t</i><sub>S</sub> = <i>v</i><sub>0</sub> / <i>g</i> = ${fmt(S.v0/G,2)} s</p><p><b>Steighöhe</b> über dem Abwurfpunkt: <i>v</i><sub>0</sub>² / (2<i>g</i>) = ${fmt(S.v0*S.v0/(2*G),2)} m</p>`;
+  kh += `<p><b>Wurfzeit</b> bis zum Aufprall: ${fmt(T,2)} s</p><p><b>Aufprallgeschwindigkeit</b>: |<i>v</i>| = √(<i>v</i><sub>0</sub>² + 2<i>gh</i>) = ${fmt(vI,2)} m/s</p>`;
+  $('kennBody').innerHTML = kh;
+}
+function updatePanels(){
+  $('clock').textContent = 't = ' + fmt(S.t,2) + ' s';
+  $('tEnd').textContent = fmt(tEnd(),1) + ' s';
+  $('tSlider').value = String(Math.round(S.t/tEnd()*1000));
+  updateReadout(); updateEquations(); setPlayLabel();
+}
+
+/* ---------- Erwartungshorizont (Passwort, nur für diese Sitzung) ---------- */
+$('lockForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if ($('pw').value.trim().toUpperCase() === 'PHYSIK'){ $('lock').hidden = true; $('ewhContent').hidden = false; $('pw').value = ''; $('view-ewh').scrollTop = 0; }
+  else { $('lockMsg').textContent = 'Das Passwort stimmt nicht.'; $('pw').select(); }
+});
+
+/* ---------- Kopieren ---------- */
+function copyCanvas(cv){
+  try{
+    if (!navigator.clipboard || !window.ClipboardItem) throw 0;
+    const p = new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(), 'image/png'));
+    navigator.clipboard.write([new ClipboardItem({'image/png': p})]).then(() => toast('Bild kopiert. In OneNote einfügen.')).catch(() => toast('Kopieren wurde blockiert. Nutzen Sie ein Bildschirmfoto.'));
+  }catch(e){ toast('Kopieren wird hier nicht unterstützt. Nutzen Sie ein Bildschirmfoto.'); }
+}
+$('copyScene').addEventListener('click', () => copyCanvas($('scene')));
+$('copyChart').addEventListener('click', () => copyCanvas($('charts')));
+
+/* ---------- Zeichnen ---------- */
+function draw(){
+  updatePanels();
+  if (S.view === 'versuch') drawScene($('scene'), false);
+  if (S.view === 'diag'){ drawScene($('sceneMini'), true); drawCharts($('charts')); }
+}
+new ResizeObserver(() => draw()).observe(document.querySelector('.views'));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+new MutationObserver(draw).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+paramsChanged();
+})();
+</script>
+
+</body>
+</html>
