@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
+<title>Übung Wurfbewegungen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'none' },
+  options: { enableMenu: false, enableAssistiveMml: false, menuOptions: { settings: { assistiveMml: false } } }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+/* Layout: teal header, sticky section nav (Grundlagen · Beispielaufgaben · Training), then stacked cards in the style of the 1.3 exercise page; single light look like the other EP pages */
+:root{
+  --teal:#0f6e56; --teal-dark:#085041; --teal-soft:#e3f3ec;
+  --blue:#2c5f8a; --blue-dark:#1a3d5c;
+  --green:#1a9e5c; --orange:#d4760a; --purple:#7b3fb5;
+  --border:#dde1e7; --bg:#f4f5f7; --surface:#ffffff; --text:#1c1f26; --muted:#5c6472;
+  --ballA:#c2511e; --ballB:#2a64c9;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.55;font-size:16px}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:64px}
+sub,sup{font-size:.72em}
+i.v{font-style:italic}
+
+header.top{background:var(--teal);border-bottom:4px solid var(--teal-dark);color:#fff}
+header.top .inner{max-width:960px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+header.top .kap{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.92}
+header.top h1{margin:6px 0 4px;font-size:1.7rem;line-height:1.2;text-wrap:balance}
+header.top .sub{font-size:.92rem;opacity:.95}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+
+.backnav{margin:18px 0 4px}
+.backnav a{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;font-weight:600;color:var(--muted);text-decoration:none;border:1px solid var(--border);border-radius:20px;padding:7px 14px;background:#fff;min-height:40px}
+
+.secnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;margin-top:6px;border-bottom:1px solid var(--border)}
+.secnav .row{display:flex;gap:8px;overflow-x:auto}
+.secnav a{flex:none;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:20px;padding:6px 14px 6px 6px;font-weight:600;font-size:.9rem;min-height:40px}
+.secnav a b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-size:.85rem}
+
+.part-head{margin:34px 0 14px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;scroll-margin-top:70px}
+.part-head .t{display:flex;align-items:center;gap:12px}
+.part-head .letter{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--teal);color:#fff;font-weight:800;font-size:1.2rem}
+.part-head h2{margin:0;font-size:1.4rem}
+.part-head p{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+
+.copybtn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--teal);background:#fff;color:var(--teal);border-radius:8px;padding:6px 12px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;min-height:38px;white-space:nowrap}
+.copybtn:hover{background:var(--teal-soft)}
+.copybtn svg{width:16px;height:16px}
+.copybtn.big{background:var(--teal);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* Grundlagen */
+.copyarea{background:#fff}
+.grund{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.merk{background:var(--teal-dark);color:#fff;border-radius:10px;padding:12px 16px}
+.merk small{display:block;font-size:.72rem;letter-spacing:.08em;font-weight:700;color:#9fd8c3;margin-bottom:4px}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.fbox{border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.fbox h3{margin:0;padding:8px 12px;font-size:.98rem;color:#fff}
+.fbox.w h3{background:var(--ballA)} .fbox.o h3{background:var(--teal)} .fbox.u h3{background:var(--purple)}
+.fbox .fb{padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:.95rem}
+.fbox svg.fig{width:100%;height:auto;display:block;background:#f7faf9;border-radius:8px}
+.fl{display:flex;flex-direction:column;gap:3px}
+.fl .lab{font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.eq{font-size:1.02rem;font-weight:600}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 2px;font-size:.92em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px}
+.frac>span:last-child{padding:0 3px}
+.sqrt{white-space:nowrap}
+.sqrt>span{border-top:1.3px solid currentColor;padding:1px 2px 0}
+.strat{border:1px solid var(--border);border-radius:10px;padding:12px 16px;background:#fbfcfd}
+.strat h3{margin:0 0 6px;font-size:1rem;color:var(--teal-dark)}
+.strat ol{margin:0;padding-left:1.3em;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}
+@media(max-width:640px){.strat ol{grid-template-columns:minmax(0,1fr)}}
+
+/* Karten */
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.card.ex{border-top:4px solid var(--blue)}
+.card.s1{border-top:4px solid var(--green)} .card.s2{border-top:4px solid var(--orange)} .card.s3{border-top:4px solid var(--purple)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;cursor:pointer;user-select:none}
+.card-head:hover{background:#fafbfc}
+.card-head h3{margin:0;font-size:1.03rem;font-weight:700}
+.chev{color:var(--muted);font-size:1.1rem;transition:transform .18s}
+.card.open .chev{transform:rotate(180deg)}
+.card-body{display:none;padding:0 18px 18px}
+.card.open .card-body{display:block}
+.toolrow{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.task{background:#fbfcfd;border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:6px;padding:12px 15px;margin-bottom:14px}
+.task p{margin:.5em 0} .task p:first-child{margin-top:0} .task p:last-child{margin-bottom:0}
+.task ol{margin:.4em 0 0;padding-left:1.4em}
+.task svg.fig{display:block;margin:10px auto;max-width:100%;height:auto}
+.task table,.sb table{border-collapse:collapse;margin:10px auto}
+.task td,.task th,.sb td,.sb th{border:1px solid var(--border);padding:5px 10px;font-size:.92rem;text-align:center}
+.task th,.sb th{background:#f4f6f8}
+.copytitle{font-weight:700;font-size:1.02rem;margin:0 0 8px;color:var(--text)}
+.copyarea .copytitle{display:none}
+.copyarea.rendering .copytitle{display:block}
+
+/* Lösungsweg Beispielaufgaben */
+.steps{display:flex;flex-direction:column;gap:10px}
+.stepbox{border:1px solid var(--border);border-radius:8px;padding:10px 14px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:640px){.stepbox{grid-template-columns:minmax(0,1fr);gap:4px}}
+.stepbox .k{font-weight:700;color:var(--blue-dark);font-size:.9rem}
+.stepbox .k small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.stepbox p{margin:.25em 0}
+.calc{font-family:inherit;line-height:1.9}
+.res{display:inline-block;background:var(--teal-soft);border:1px solid #b9dfcf;border-radius:6px;padding:0 8px;font-weight:700}
+.answer{background:#eaf4f0;border-left:3px solid var(--teal);border-radius:6px;padding:8px 12px;font-weight:600}
+.tip{background:#fdf5ec;border-left:3px solid var(--orange);border-radius:6px;padding:8px 12px;font-size:.92rem;color:#5a3a12}
+
+/* Training */
+.controls{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.unlock{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.unlock label{font-size:.9rem;color:var(--muted)}
+.unlock input{border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:.95rem;width:150px;font-family:inherit;min-height:38px}
+.unlock button{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:.9rem;font-weight:600;cursor:pointer;font-family:inherit;min-height:38px}
+.unlock .msg{font-size:.85rem;font-weight:600}
+.unlock .msg.ok{color:var(--green)} .unlock .msg.bad{color:#c0392b}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{background:#fff;border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:.85rem;cursor:pointer;color:var(--muted);font-family:inherit;font-weight:600;min-height:36px}
+.filters button.on{background:var(--text);border-color:var(--text);color:#fff}
+.stufe-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:26px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--border)}
+.stufe-badge{color:#fff;border-radius:6px;padding:4px 12px;font-weight:700;font-size:.9rem}
+.s1 .stufe-badge{background:var(--green)} .s2 .stufe-badge{background:var(--orange)} .s3 .stufe-badge{background:var(--purple)}
+.stufe-head .desc{color:var(--muted);font-size:.9rem}
+.assess{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.assess .lab{font-size:.83rem;color:var(--muted);margin-right:2px}
+.assess button{border:1px solid var(--border);background:#fff;border-radius:16px;padding:5px 12px;font-size:.8rem;cursor:pointer;color:var(--muted);font-family:inherit;min-height:32px}
+.assess button.on[data-v="ok"]{background:var(--green);border-color:var(--green);color:#fff}
+.assess button.on[data-v="mid"]{background:var(--orange);border-color:var(--orange);color:#fff}
+.assess button.on[data-v="ask"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.hints{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.hints .htitle{background:#f7f8fa;padding:7px 14px;font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+.htabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;background:#fdfdfe}
+.htabs button{border:1px solid var(--border);background:#fff;border-radius:6px;padding:6px 12px;font-size:.84rem;cursor:pointer;color:var(--text);font-family:inherit;min-height:36px}
+.htabs button:disabled{opacity:.45;cursor:not-allowed}
+.htabs button.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.hpanel{display:none;padding:12px 15px;border-top:1px solid var(--border);font-size:.95rem}
+.hpanel.on{display:block}
+.hpanel p{margin:.4em 0}
+.sol-lock{background:#f7f8fa;border:1px dashed var(--border);border-radius:8px;padding:12px 15px;font-size:.9rem;color:var(--muted);text-align:center}
+.sol{display:none;border:1px solid var(--green);border-radius:8px;overflow:hidden}
+.sol .sh{background:var(--green);color:#fff;padding:7px 15px;font-weight:700;font-size:.88rem}
+.sol .sb{padding:13px 15px;font-size:.95rem}
+.sol .sb p{margin:.5em 0}
+body.unlocked .sol{display:block}
+body.unlocked .sol-lock{display:none}
+
+/* Kopier-Overlay */
+.overlay{position:fixed;inset:0;background:rgba(15,25,30,.72);z-index:40;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.overlay[hidden]{display:none!important}
+.overlay .box{background:#fff;border-radius:12px;max-width:760px;width:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.overlay .bh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.overlay .bh p{margin:0;font-size:.9rem;color:var(--muted)}
+.overlay .bb{overflow:auto;padding:12px;background:#f4f5f7}
+.overlay img{max-width:100%;display:block;margin:0 auto;border:1px solid var(--border)}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 16px;border-radius:10px;font-size:.94rem;max-width:min(92vw,520px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast.show{opacity:1}
+footer.bot{text-align:center;color:var(--muted);font-size:.82rem;padding:26px 16px;border-top:1px solid var(--border);margin-top:34px}
+footer.bot a{color:var(--blue)}
+@media(max-width:600px){header.top h1{font-size:1.32rem}.controls{flex-direction:column;align-items:stretch}.card-head h3{font-size:.95rem}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.chev{transition:none}#toast{transition:none}}
+
+mjx-container{font-size:105%!important}
+mjx-container[display="true"]{margin:.5em 0!important;overflow-x:auto;overflow-y:hidden;max-width:100%}
+.fl mjx-container{font-size:112%!important}
+.res mjx-container{font-size:100%!important}
+.vec{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.vec svg.fig{width:190px;height:auto;flex:none;background:#fbfcfd;border:1px solid var(--border);border-radius:8px}
+</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="inner">
+    <div class="kap">Kapitel 1.6 · Wurfbewegungen · Physik EP</div>
+    <h1>Übung: Waagerechter und senkrechter Wurf</h1>
+    <div class="sub">Grundlagen wiederholen · Beispielaufgaben nachvollziehen · mit Hilfen trainieren</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="backnav"><a href="index.html">← Zurück zu Kapitel 1.6</a></div>
+  <nav class="secnav" aria-label="Abschnitte"><div class="row">
+    <a href="#teilA"><b>A</b>Grundlagen</a>
+    <a href="#teilB"><b>B</b>Beispielaufgaben</a>
+    <a href="#teilC"><b>C</b>Trainingsaufgaben</a>
+  </div></nav>
+
+  <div class="part-head" id="teilA">
+    <div class="t"><div class="letter">A</div><div><h2>Grundlagen</h2><p>Die wichtigsten Gleichungen auf einen Blick</p></div></div>
+    <button class="copybtn" type="button" data-copy="grund"><svg class="fig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>In OneNote kopieren</button>
+  </div>
+
+  <div class="grund copyarea" id="grund">
+    <p class="copytitle">Grundlagen: Wurfbewegungen</p>
+    <div class="merk"><small>UNABHÄNGIGKEITSPRINZIP</small>Jede Wurfbewegung setzt sich aus einer <b>gleichförmigen Bewegung</b> mit der Abwurfgeschwindigkeit v₀ und einem <b>freien Fall</b> zusammen. Die beiden Bewegungen überlagern sich, ohne sich gegenseitig zu beeinflussen. Fallbeschleunigung: g = 9,81 m/s².</div>
+    <div class="fgrid">
+      <div class="fbox w"><h3>Waagerechter Wurf</h3><div class="fb">
+        <svg class="fig" viewBox="0 0 220 130" role="img" aria-label="Skizze waagerechter Wurf"><rect x="6" y="28" width="44" height="96" fill="#cfd8dc"/><path d="M50 28 Q120 34 170 120" fill="none" stroke="#c2511e" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="52" cy="24" r="5" fill="#c2511e"/><path d="M58 24 h34" stroke="#15935a" stroke-width="2.5"/><path d="M96 24 l-8 -4 v8z" fill="#15935a"/><text x="74" y="16" font-size="12" font-style="italic" fill="#15935a">v₀</text><path d="M50 28 H210" stroke="#0f6e56" stroke-width="1.4"/><path d="M212 28 l-8 -4 v8z" fill="#0f6e56"/><path d="M50 28 V124" stroke="#0f6e56" stroke-width="1.4"/><path d="M50 127 l-4 -8 h8z" fill="#0f6e56"/><text x="200" y="22" font-size="12" font-style="italic" fill="#0f6e56">x</text><text x="56" y="120" font-size="12" font-style="italic" fill="#0f6e56">y</text><text x="20" y="80" font-size="12" font-style="italic" fill="#33454f">h</text></svg>
+        <div class="fl"><span class="lab">Koordinaten</span><span>Ursprung im Abwurfpunkt, y nach unten</span></div>
+        <div class="fl"><span class="lab">x-Richtung (gleichförmig)</span><span class="eq">\(s_x = v_0\cdot t \qquad v_x = v_0\)</span></div>
+        <div class="fl"><span class="lab">y-Richtung (freier Fall)</span><span class="eq">\(s_y = \tfrac{1}{2}\,g\,t^2 \qquad v_y = g\cdot t\)</span></div>
+        <div class="fl"><span class="lab">Bahngleichung</span><span class="eq">\(s_y = \dfrac{g}{2\,v_0^2}\cdot s_x^2\)</span></div>
+        <div class="fl"><span class="lab">Fallzeit · Wurfweite</span><span class="eq">\(t_F = \sqrt{\dfrac{2h}{g}} \qquad s_W = v_0\cdot t_F\)</span></div>
+        <div class="fl"><span class="lab">Geschwindigkeit (Vektoraddition)</span>
+          <div class="vec" style="gap:10px"><svg class="fig" viewBox="0 0 178 188" role="img" aria-label="Zerlegung der Geschwindigkeit in x- und y-Komponente"><circle cx="24" cy="22" r="6" fill="#c2511e"/><path d="M24.0 22.0 L132.7 22.0" stroke="#2c5f8a" stroke-width="3"/><path d="M140.7 22.0 L130.7 27.0 L130.7 17.0Z" fill="#2c5f8a"/><path d="M140.7 22 V162.0" stroke="#2c5f8a" stroke-width="1.2" stroke-dasharray="4 3"/><path d="M140.7 22.0 L140.7 154.0" stroke="#7b3fb5" stroke-width="3"/><path d="M140.7 162.0 L135.7 152.0 L145.7 152.0Z" fill="#7b3fb5"/><path d="M24.0 22.0 L135.5 155.9" stroke="#15935a" stroke-width="3.4"/><path d="M140.7 162.0 L130.4 157.5 L138.1 151.1Z" fill="#15935a"/><path d="M131.7 22 v9 h9" fill="none" stroke="#5c6472" stroke-width="1"/><text x="82.3" y="15" text-anchor="middle" font-size="13" fill="#2c5f8a">vₓ</text><text x="148.7" y="92.0" font-size="13" fill="#7b3fb5">vᵧ</text><text x="68.3" y="106.0" text-anchor="end" font-size="13" fill="#15935a" font-weight="700">v</text><path d="M50 22 A26 26 0 0 1 40.6 42.0" fill="none" stroke="#5c6472"/><text x="54" y="42" font-size="12" fill="#5c6472">α</text></svg>
+          <span class="eq">\(v = \sqrt{v_x^2 + v_y^2}\)<br>\(\tan\alpha = \dfrac{v_y}{v_x}\)</span></div></div>
+      </div></div>
+      <div class="fbox o"><h3>Senkrechter Wurf nach oben</h3><div class="fb">
+        <svg class="fig" viewBox="0 0 220 130" role="img" aria-label="Skizze senkrechter Wurf nach oben"><rect x="0" y="118" width="220" height="12" fill="#cfd8dc"/><path d="M110 112 V22" stroke="#0f6e56" stroke-width="1.4" stroke-dasharray="4 4"/><circle cx="110" cy="96" r="5" fill="#0f6e56"/><path d="M118 96 V62" stroke="#15935a" stroke-width="2.5"/><path d="M118 56 l-4 8 h8z" fill="#15935a"/><text x="124" y="74" font-size="12" font-style="italic" fill="#15935a">v₀</text><circle cx="110" cy="22" r="4" fill="none" stroke="#0f6e56" stroke-width="1.5"/><text x="120" y="20" font-size="11" fill="#33454f">Umkehrpunkt</text><text x="120" y="34" font-size="11" fill="#33454f">v = 0</text><path d="M40 118 V14" stroke="#0f6e56" stroke-width="1.4"/><path d="M40 10 l-4 8 h8z" fill="#0f6e56"/><text x="46" y="18" font-size="12" font-style="italic" fill="#0f6e56">y</text><text x="46" y="112" font-size="11" fill="#33454f">0</text></svg>
+        <div class="fl"><span class="lab">Koordinaten</span><span>Ursprung am Boden, y nach oben, Abwurfhöhe y₀</span></div>
+        <div class="fl"><span class="lab">Zeit-Ort-Gesetz</span><span class="eq">\(y(t) = y_0 + v_0\, t - \tfrac{1}{2}\,g\,t^2\)</span></div>
+        <div class="fl"><span class="lab">Zeit-Geschwindigkeit-Gesetz</span><span class="eq">\(v(t) = v_0 - g\cdot t\)</span></div>
+        <div class="fl"><span class="lab">Steigzeit (v = 0)</span><span class="eq">\(t_S = \dfrac{v_0}{g}\)</span></div>
+        <div class="fl"><span class="lab">Steighöhe über dem Abwurfpunkt</span><span class="eq">\(h_S = \dfrac{v_0^2}{2g}\)</span></div>
+        <div class="fl"><span class="lab">Merke</span><span>Nach \(2\,t_S\) ist der Ball wieder auf Abwurfhöhe und hat dort den Betrag \(v_0\), nur nach unten gerichtet.</span></div>
+      </div></div>
+      <div class="fbox u"><h3>Senkrechter Wurf nach unten</h3><div class="fb">
+        <svg class="fig" viewBox="0 0 220 130" role="img" aria-label="Skizze senkrechter Wurf nach unten"><rect x="0" y="118" width="220" height="12" fill="#cfd8dc"/><rect x="60" y="14" width="40" height="8" fill="#9aa5ab"/><circle cx="110" cy="22" r="5" fill="#7b3fb5"/><path d="M118 22 V56" stroke="#15935a" stroke-width="2.5"/><path d="M118 62 l-4 -8 h8z" fill="#15935a"/><text x="124" y="46" font-size="12" font-style="italic" fill="#15935a">v₀</text><path d="M110 30 V112" stroke="#7b3fb5" stroke-width="1.4" stroke-dasharray="4 4"/><path d="M170 22 V112" stroke="#0f6e56" stroke-width="1.4"/><path d="M170 117 l-4 -8 h8z" fill="#0f6e56"/><text x="176" y="112" font-size="12" font-style="italic" fill="#0f6e56">y</text><text x="176" y="26" font-size="11" fill="#33454f">0</text></svg>
+        <div class="fl"><span class="lab">Koordinaten</span><span>Ursprung im Abwurfpunkt, y nach unten</span></div>
+        <div class="fl"><span class="lab">Zeit-Ort-Gesetz</span><span class="eq">\(y(t) = v_0\, t + \tfrac{1}{2}\,g\,t^2\)</span></div>
+        <div class="fl"><span class="lab">Zeit-Geschwindigkeit-Gesetz</span><span class="eq">\(v(t) = v_0 + g\cdot t\)</span></div>
+        <div class="fl"><span class="lab">Auftreffgeschwindigkeit (Höhe h)</span><span class="eq">\(v = \sqrt{v_0^2 + 2gh}\)</span></div>
+        <div class="fl"><span class="lab">Sonderfall</span><span>\(v_0 = 0\): freier Fall aus Kapitel 1.4</span></div>
+      </div></div>
+    </div>
+    <div class="strat"><h3>So gehe ich vor</h3><ol>
+      <li>Skizze zeichnen, Koordinatensystem festlegen</li>
+      <li>Gegeben und gesucht notieren, Einheiten in SI umrechnen</li>
+      <li>Bewegung in x- und y-Richtung getrennt betrachten</li>
+      <li>Meist zuerst die Zeit bestimmen (Fallzeit, Steigzeit)</li>
+      <li>Zeit in die andere Gleichung einsetzen</li>
+      <li>Ergebnis prüfen (Einheit, Größenordnung) und Antwortsatz</li>
+    </ol></div>
+  </div>
+
+  <div class="part-head" id="teilB">
+    <div class="t"><div class="letter">B</div><div><h2>Beispielaufgaben</h2><p>Vollständig gelöst · als Vorlage für die Trainingsaufgaben</p></div></div>
+  </div>
+
+  <article class="card ex open">
+    <div class="card-head"><h3>Beispiel 1 · Ball rollt über die Tischkante (waagerechter Wurf)</h3><span class="chev">▾</span></div>
+    <div class="card-body">
+      <div class="toolrow"><button class="copybtn" type="button" data-copy="bsp1"><svg class="fig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Mit Lösung in OneNote kopieren</button></div>
+      <div class="copyarea" id="bsp1">
+        <p class="copytitle">Beispiel 1 · Ball rollt über die Tischkante</p>
+        <div class="task">
+          <p>Ein Ball rollt mit der Geschwindigkeit 4,0 m/s über einen 1,25 m hohen Tisch und fliegt über die Tischkante hinaus. Der Luftwiderstand wird vernachlässigt.</p>
+          <ol type="a"><li>Berechnen Sie die Flugzeit des Balls.</li><li>Berechnen Sie, in welcher Entfernung von der Tischkante der Ball auf dem Boden auftrifft.</li><li>Berechnen Sie den Betrag der Geschwindigkeit, mit der der Ball auftrifft.</li></ol>
+          <svg class="fig" viewBox="0 0 380 170" width="380" role="img" aria-label="Skizze: Ball fliegt von einer 1,25 m hohen Tischkante"><rect x="20" y="40" width="110" height="8" fill="#8d6e63"/><rect x="30" y="48" width="8" height="110" fill="#8d6e63"/><rect x="112" y="48" width="8" height="110" fill="#8d6e63"/><rect x="0" y="158" width="380" height="12" fill="#cfd8dc"/><path d="M130 34 Q215 40 262 156" fill="none" stroke="#c2511e" stroke-width="2.4" stroke-dasharray="6 4"/><circle cx="124" cy="33" r="7" fill="#c2511e"/><path d="M134 33 h40" stroke="#15935a" stroke-width="2.5"/><path d="M180 33 l-9 -5 v10z" fill="#15935a"/><text x="146" y="24" font-size="13" fill="#15935a">4,0 m/s</text><path d="M150 44 V156" stroke="#5c6472" stroke-dasharray="3 3"/><text x="156" y="104" font-size="13" fill="#33454f">1,25 m</text><path d="M130 164 H262" stroke="#0f6e56" stroke-width="1.6"/><text x="176" y="152" font-size="13" fill="#0f6e56">s<tspan font-size="10" dy="3">W</tspan><tspan dy="-3"> = ?</tspan></text></svg>
+        </div>
+        <div class="steps"><div class="stepbox"><div class="k">1 · Skizze und Koordinaten</div><div class="calc"><p>Ursprung an der Tischkante, x-Achse waagerecht, y-Achse nach unten. Dann gilt \(s_x = v_0\cdot t\) und \(s_y = \tfrac12\,g\,t^2\).</p></div></div><div class="stepbox"><div class="k">2 · Gegeben / gesucht</div><div class="calc"><p>Gegeben: \(v_0 = 4{,}0\,\mathrm{m/s}\); \(h = 1{,}25\,\mathrm{m}\); \(g = 9{,}81\,\mathrm{m/s^2}\)</p><p>Gesucht: Flugzeit \(t_F\), Wurfweite \(s_W\), Auftreffgeschwindigkeit \(v\)</p></div></div><div class="stepbox"><div class="k">3 · a) Flugzeit<small>nur y-Richtung</small></div><div class="calc"><p>Der Ball fällt in y-Richtung frei um \(h\). Aus \(h = \tfrac12\,g\,t_F^2\) folgt:</p>\[t_F = \sqrt{\frac{2h}{g}} = \sqrt{\frac{2\cdot 1{,}25\,\mathrm{m}}{9{,}81\,\mathrm{m/s^2}}} \approx 0{,}505\,\mathrm{s}\]<p>Ergebnis: <span class="res">\(t_F \approx 0{,}50\,\mathrm{s}\)</span></p><div class="tip">Die Flugzeit hängt nur von der Höhe ab, nicht von \(v_0\).</div></div></div><div class="stepbox"><div class="k">4 · b) Wurfweite<small>x-Richtung</small></div><div class="calc"><p>In dieser Zeit bewegt sich der Ball in x-Richtung gleichförmig:</p>\[s_W = v_0\cdot t_F = 4{,}0\,\mathrm{m/s}\cdot 0{,}505\,\mathrm{s} \approx 2{,}0\,\mathrm{m}\]<p>Ergebnis: <span class="res">\(s_W \approx 2{,}0\,\mathrm{m}\)</span></p></div></div><div class="stepbox"><div class="k">5 · c) Auftreffgeschwindigkeit<small>Vektoraddition</small></div><div class="calc"><div class="vec"><svg class="fig" viewBox="0 0 247 188" role="img" aria-label="Zerlegung der Geschwindigkeit in x- und y-Komponente"><circle cx="24" cy="22" r="6" fill="#c2511e"/><path d="M24.0 22.0 L129.1 22.0" stroke="#2c5f8a" stroke-width="3"/><path d="M137.1 22.0 L127.1 27.0 L127.1 17.0Z" fill="#2c5f8a"/><path d="M137.1 22 V162.0" stroke="#2c5f8a" stroke-width="1.2" stroke-dasharray="4 3"/><path d="M137.1 22.0 L137.1 154.0" stroke="#7b3fb5" stroke-width="3"/><path d="M137.1 162.0 L132.1 152.0 L142.1 152.0Z" fill="#7b3fb5"/><path d="M24.0 22.0 L132.1 155.8" stroke="#15935a" stroke-width="3.4"/><path d="M137.1 162.0 L127.0 157.4 L134.7 151.1Z" fill="#15935a"/><path d="M128.1 22 v9 h9" fill="none" stroke="#5c6472" stroke-width="1"/><text x="80.6" y="15" text-anchor="middle" font-size="13" fill="#2c5f8a">vₓ = 4,0 m/s</text><text x="145.1" y="92.0" font-size="13" fill="#7b3fb5">vᵧ = 4,95 m/s</text><text x="66.6" y="106.0" text-anchor="end" font-size="13" fill="#15935a" font-weight="700">v</text><path d="M50 22 A26 26 0 0 1 40.3 42.2" fill="none" stroke="#5c6472"/><text x="54" y="42" font-size="12" fill="#5c6472">α</text></svg><div><p>Die Geschwindigkeit setzt sich aus zwei Komponenten zusammen, die senkrecht aufeinander stehen:</p><p>\(v_x = v_0 = 4{,}0\,\mathrm{m/s}\) (bleibt konstant)</p><p>\(v_y = g\cdot t_F = 9{,}81\,\mathrm{m/s^2}\cdot 0{,}505\,\mathrm{s} \approx 4{,}95\,\mathrm{m/s}\)</p></div></div><p>Satz des Pythagoras im Geschwindigkeitsdreieck:</p>\[v = \sqrt{v_x^2 + v_y^2} = \sqrt{\left(4{,}0\,\mathrm{m/s}\right)^2 + \left(4{,}95\,\mathrm{m/s}\right)^2} \approx 6{,}4\,\mathrm{m/s}\]<p>Ergebnis: <span class="res">\(v \approx 6{,}4\,\mathrm{m/s}\)</span></p></div></div><div class="answer">Der Ball fliegt 0,50 s lang und trifft 2,0 m hinter der Tischkante mit einer Geschwindigkeit von 6,4 m/s auf den Boden.</div>
+        </div>
+      </div>
+    </div>
+  </article>
+  <article class="card ex open">
+    <div class="card-head"><h3>Beispiel 2 · Ball wird senkrecht nach oben geworfen</h3><span class="chev">▾</span></div>
+    <div class="card-body">
+      <div class="toolrow"><button class="copybtn" type="button" data-copy="bsp2"><svg class="fig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Mit Lösung in OneNote kopieren</button></div>
+      <div class="copyarea" id="bsp2">
+        <p class="copytitle">Beispiel 2 · Ball wird senkrecht nach oben geworfen</p>
+        <div class="task">
+          <p>Ein Ball wird in 1,5 m Höhe über dem Boden mit 12 m/s senkrecht nach oben geworfen.</p>
+          <ol type="a"><li>Berechnen Sie die Steigzeit und die maximale Höhe über dem Boden.</li><li>Berechnen Sie, wann der Ball auf dem Boden auftrifft und mit welcher Geschwindigkeit.</li></ol>
+        </div>
+        <div class="steps"><div class="stepbox"><div class="k">1 · Koordinaten</div><div class="calc"><p>Ursprung am Boden, y-Achse nach oben. Dann ist \(y_0 = 1{,}5\,\mathrm{m}\) und \(v_0 = +12\,\mathrm{m/s}\):</p>\[y(t) = 1{,}5\,\mathrm{m} + 12\,\mathrm{m/s}\cdot t - \tfrac12\cdot 9{,}81\,\mathrm{m/s^2}\cdot t^2\]\[v(t) = 12\,\mathrm{m/s} - 9{,}81\,\mathrm{m/s^2}\cdot t\]</div></div><div class="stepbox"><div class="k">2 · a) Steigzeit<small>Umkehrpunkt: v = 0</small></div><div class="calc">\[0 = v_0 - g\cdot t_S \;\Rightarrow\; t_S = \frac{v_0}{g} = \frac{12\,\mathrm{m/s}}{9{,}81\,\mathrm{m/s^2}} \approx 1{,}22\,\mathrm{s}\]<p>Ergebnis: <span class="res">\(t_S \approx 1{,}2\,\mathrm{s}\)</span></p></div></div><div class="stepbox"><div class="k">3 · a) Maximale Höhe<small>Steigzeit einsetzen</small></div><div class="calc">\[y(t_S) = 1{,}5\,\mathrm{m} + 12\,\mathrm{m/s}\cdot 1{,}22\,\mathrm{s} - \tfrac12\cdot 9{,}81\,\mathrm{m/s^2}\cdot (1{,}22\,\mathrm{s})^2 \approx 8{,}8\,\mathrm{m}\]<p>Ergebnis: <span class="res">\(y_{\max} \approx 8{,}8\,\mathrm{m}\)</span></p><div class="tip">Kürzer mit der Steighöhe: \(h_S = \dfrac{v_0^2}{2g} = \dfrac{(12\,\mathrm{m/s})^2}{2\cdot 9{,}81\,\mathrm{m/s^2}} \approx 7{,}34\,\mathrm{m}\) über dem Abwurfpunkt, also \(1{,}5\,\mathrm{m} + 7{,}34\,\mathrm{m} \approx 8{,}8\,\mathrm{m}\).</div></div></div><div class="stepbox"><div class="k">4 · b) Aufprallzeit<small>Boden: y = 0</small></div><div class="calc">\[0 = 1{,}5 + 12\,t - 4{,}905\,t^2 \qquad \text{(Einheiten weggelassen)}\]<p>Quadratische Gleichung, z. B. mit der pq-Formel oder dem CAS (<code>solve</code>):</p><p><span class="res">\(t_1 \approx 2{,}6\,\mathrm{s}\)</span> &nbsp; (\(t_2 \approx -0{,}12\,\mathrm{s}\) ist physikalisch nicht sinnvoll)</p></div></div><div class="stepbox"><div class="k">5 · b) Aufprallgeschwindigkeit</div><div class="calc">\[v(2{,}57\,\mathrm{s}) = 12\,\mathrm{m/s} - 9{,}81\,\mathrm{m/s^2}\cdot 2{,}57\,\mathrm{s} \approx -13{,}2\,\mathrm{m/s}\]<p>Das Minus bedeutet: Der Ball bewegt sich entgegen der Achsenrichtung, also nach unten. Betrag: <span class="res">\(|v| \approx 13\,\mathrm{m/s}\)</span></p></div></div><div class="answer">Der Ball steigt 1,2 s lang bis auf 8,8 m über dem Boden. Nach 2,6 s trifft er mit 13 m/s auf dem Boden auf.</div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <div class="part-head" id="teilC">
+    <div class="t"><div class="letter">C</div><div><h2>Trainingsaufgaben</h2><p>Wähle deine Stufe · nutze die Hilfen schrittweise · Musterlösungen nach Freigabe</p></div></div>
+  </div>
+  <div class="controls">
+    <form class="unlock" id="unlockForm" autocomplete="off">
+      <label for="code">🔒 Musterlösungen freischalten:</label>
+      <input id="code" type="password" placeholder="Passwort">
+      <button type="submit">Bestätigen</button>
+      <span class="msg" id="msg" role="status"></span>
+    </form>
+    <div class="filters" id="filters">
+      <button class="on" data-f="all" type="button">Alle Stufen</button>
+      <button data-f="1" type="button">Stufe 1</button>
+      <button data-f="2" type="button">Stufe 2</button>
+      <button data-f="3" type="button">Stufe 3</button>
+    </div>
+  </div>
+  <div id="training"><section class="s1" data-stufe="1"><div class="stufe-head"><span class="stufe-badge">Stufe 1</span><span class="desc">Grundaufgaben · eine Gleichung auswählen und anwenden</span></div><article class="card s1" data-stufe="1">
+        <div class="card-head"><h3>Aufgabe 1 · Sprung vom Steg</h3><span class="chev">▾</span></div>
+        <div class="card-body">
+          <div class="toolrow"><button class="copybtn" type="button" data-copy="auf1"><svg class="fig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Aufgabe in OneNote kopieren</button></div>
+          <div class="copyarea" id="auf1"><p class="copytitle">Aufgabe 1 · Sprung vom Steg</p><div class="task"><p>Ein Kind läuft über einen 2,0 m hohen Steg und springt mit 3,0 m/s waagerecht ab.</p><ol type="a"><li>Berechnen Sie, wie lange das Kind in der Luft ist.</li><li>Berechnen Sie, wie weit vom Steg entfernt es ins Wasser eintaucht.</li></ol></div></div>
+          <div class="assess" data-key="auf1"><span class="lab">Wie lief es?</span><button type="button" data-v="ok">Habe ich allein gelöst</button><button type="button" data-v="mid">Mit Hilfen gelöst</button><button type="button" data-v="ask">Ich brauche noch Hilfe</button></div>
+          <div class="hints"><div class="htitle">Hilfen – nacheinander öffnen</div><div class="htabs"><button type="button" data-h="0">Hilfe 1</button><button type="button" data-h="1" disabled>Hilfe 2</button><button type="button" data-h="2" disabled>Hilfe 3</button></div><div class="hpanel" data-h="0"><p>Es handelt sich um einen waagerechten Wurf. Legen Sie den Ursprung an die Stegkante und betrachten Sie die beiden Richtungen getrennt.</p></div><div class="hpanel" data-h="1"><p>Die Flugzeit ergibt sich nur aus der Fallbewegung: \(h = \tfrac12\,g\,t_F^2\). Für die Weite gilt \(s_W = v_0\cdot t_F\).</p></div><div class="hpanel" data-h="2"><p>Zwischenergebnis: \(t_F \approx 0{,}64\,\mathrm{s}\)</p></div></div>
+          <div class="sol-lock">🔒 Die Musterlösung wird von Ihrer Lehrkraft freigeschaltet.</div>
+          <div class="sol"><div class="sh">Musterlösung</div><div class="sb">\[\text{a)}\quad t_F = \sqrt{\frac{2h}{g}} = \sqrt{\frac{2\cdot 2{,}0\,\mathrm{m}}{9{,}81\,\mathrm{m/s^2}}} \approx \mathbf{0{,}64\,\mathrm{s}}\]\[\text{b)}\quad s_W = v_0\cdot t_F = 3{,}0\,\mathrm{m/s}\cdot 0{,}639\,\mathrm{s} \approx \mathbf{1{,}9\,\mathrm{m}}\]<p>Das Kind ist 0,64 s in der Luft und taucht 1,9 m vom Steg entfernt ein.</p></div></div>
+        </div></article><article class="card s1" data-stufe="1">
+        <div class="card-head"><h3>Aufgabe 2 · Ball senkrecht nach oben</h3><span class="chev">▾</span></div>
+        <div class="card-body">
+          <div class="toolrow"><button class="copybtn" type="button" data-copy="auf2"><svg class="fig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Aufgabe in OneNote kopieren</button></div>
+          <div class="copyarea" id="auf2"><p class="copytitle">Aufgabe 2 · Ball senkrecht nach oben</p><div class="task"><p>Ein Ball wird vom Boden aus mit 15 m/s senkrecht nach oben geworfen.</p><ol type="a"><li>Berechnen Sie die Steigzeit und die Steighöhe.</li><li>Berechnen Sie die Geschwindigkeit des Balls nach 2,0 s und geben Sie die Bewegungsrichtung an.</li></ol></div></div>
+          <div class="assess" data-key="auf2"><span class="lab">Wie lief es?</span><button type="button" data-v="ok">Habe ich allein gelöst</button><button type="button" data-v="mid">Mit Hilfen gelöst</button><button type="button" data-v="ask">Ich brauche noch Hilfe</button></div>
+          <div class="hints"><div class="htitle">Hilfen – nacheinander öffnen</div><div class="htabs"><button type="button" data-h="0">Hilfe 1</button><button type="button" data-h="1" disabled>Hilfe 2</button><button type="button" data-h="2" disabled>Hilfe 3</button></div><div class="hpanel" data-h="0"><p>Wählen Sie die y-Achse nach oben, Ursprung am Boden (\(y_0 = 0\)). Im höchsten Punkt ist \(v = 0\).</p></div><div class="hpanel" data-h="1"><p>Steigzeit \(t_S = \dfrac{v_0}{g}\), Steighöhe \(h_S = \dfrac{v_0^2}{2g}\), Geschwindigkeit \(v(t) = v_0 - g\cdot t\).</p></div><div class="hpanel" data-h="2"><p>Vergleichen Sie 2,0 s mit der Steigzeit. Ist der Ball dann noch auf dem Weg nach oben? Achten Sie auf das Vorzeichen von \(v\).</p></div></div>
+          <div class="sol-lock">🔒 Die Musterlösung wird von Ihrer Lehrkraft freigeschaltet.</div>
+          <div class="sol"><div class="sh">Musterlösung</div><div class="sb">\[\text{a)}\quad t_S = \frac{15\,\mathrm{m/s}}{9{,}81\,\mathrm{m/s^2}} \approx \mathbf{1{,}5\,\mathrm{s}} \qquad h_S = \frac{(15\,\mathrm{m/s})^2}{2\cdot 9{,}81\,\mathrm{m/s^2}} \approx \mathbf{11\,\mathrm{m}}\]\[\text{b)}\quad v(2{,}0\,\mathrm{s}) = 15\,\mathrm{m/s} - 9{,}81\,\mathrm{m/s^2}\cdot 2{,}0\,\mathrm{s} \approx \mathbf{-4{,}6\,\mathrm{m/s}}\]<p>Das Minuszeichen zeigt: Der Ball hat den Umkehrpunkt (bei 1,5 s) schon überschritten und fällt mit 4,6 m/s nach unten.</p></div></div>
+        </div></article><article class="card s1" data-stufe="1">
+        <div class="card-head"><h3>Aufgabe 3 · Stein von der Brücke</h3><span class="chev">▾</span></div>
+        <div class="card-body">
+          <div class="toolrow"><button class="copybtn" type="button" data-copy="auf3"><svg class="fig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Aufgabe in OneNote kopieren</button></div>
+          <div class="copyarea" id="auf3"><p class="copytitle">Aufgabe 3 · Stein von der Brücke</p><div class="task"><p>Von einer 20 m hohen Brücke wird ein Stein mit 5,0 m/s senkrecht nach unten ins Wasser geworfen.</p><ol type="a"><li>Berechnen Sie, mit welcher Geschwindigkeit der Stein auf das Wasser trifft.</li><li>Berechnen Sie, wie lange der Stein bis zum Wasser braucht.</li></ol></div></div>
+          <div class="assess" data-key="auf3"><span class="lab">Wie lief es?</span><button type="button" data-v="ok">Habe ich allein gelöst</button><button type="button" data-v="mid">Mit Hilfen gelöst</button><button type="button" data-v="ask">Ich brauche noch Hilfe</button></div>
+          <div class="hints"><div class="htitle">Hilfen – nacheinander öffnen</div><div class="htabs"><button type="button" data-h="0">Hilfe 1</button><button type="button" data-h="1" disabled>Hilfe 2</button><button type="button" data-h="2" disabled>Hilfe 3</button></div><div class="hpanel" data-h="0"><p>Senkrechter Wurf nach unten: y-Achse nach unten, Ursprung an der Brücke. Dann gilt \(y(t) = v_0\,t + \tfrac12\,g\,t^2\) und \(v(t) = v_0 + g\cdot t\).</p></div><div class="hpanel" data-h="1"><p>Für a) ohne Zeit: \(v = \sqrt{v_0^2 + 2gh}\). Für b) können Sie dann \(v = v_0 + g\cdot t\) nach \(t\) umstellen.</p></div><div class="hpanel" data-h="2"><p>Zwischenergebnis: \(v \approx 20{,}4\,\mathrm{m/s}\)</p></div></div>
+          <div class="sol-lock">🔒 Die Musterlösung wird von Ihrer Lehrkraft freigeschaltet.</div>
+          <div class="sol"><div class="sh">Musterlösung</div><div class="sb">\[\text{a)}\quad v = \sqrt{(5{,}0\,\mathrm{m/s})^2 + 2\cdot 9{,}81\,\mathrm{m/s^2}\cdot 20\,\mathrm{m}} \approx \mathbf{20\,\mathrm{m/s}}\;(20{,}4\,\mathrm{m/s})\]\[\text{b)}\quad t = \frac{v - v_0}{g} = \frac{20{,}4\,\mathrm{m/s} - 5{,}0\,\mathrm{m/s}}{9{,}81\,\mathrm{m/s^2}} \approx \mathbf{1{,}6\,\mathrm{s}}\]<p>Alternativ: \(20 = 5{,}0\,t + 4{,}905\,t^2\) mit der pq-Formel oder dem CAS lösen ⇒ \(t \approx 1{,}57\,\mathrm{s}\).</p></div></div>
+        </div></article></section><section class="s2" data-stufe="2"><div class="stufe-head"><span class="stufe-badge">Stufe 2</span><span class="desc">Anwenden · Gleichungen kombinieren, Größen rückwärts bestimmen</span></div><article class="card s2" data-stufe="2">
+        <div class="card-head"><h3>Aufgabe 4 · Gartenschlauch</h3><span class="chev">▾</span></div>
+        <div class="card-body">
+          <div class="toolrow"><button class="copybtn" type="button" data-copy="auf4"><svg class="fig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Aufgabe in OneNote kopieren</button></div>
+          <div class="copyarea" id="auf4"><p class="copytitle">Aufgabe 4 · Gartenschlauch</p><div class="task"><p>Ein Gartenschlauch wird in 0,80 m Höhe waagerecht gehalten. Der Wasserstrahl trifft 2,4 m entfernt auf den Boden.</p><p>Berechnen Sie die Geschwindigkeit, mit der das Wasser aus dem Schlauch austritt.</p></div></div>
+          <div class="assess" data-key="auf4"><span class="lab">Wie lief es?</span><button type="button" data-v="ok">Habe ich allein gelöst</button><button type="button" data-v="mid">Mit Hilfen gelöst</button><button type="button" data-v="ask">Ich brauche noch Hilfe</button></div>
+          <div class="hints"><div class="htitle">Hilfen – nacheinander öffnen</div><div class="htabs"><button type="button" data-h="0">Hilfe 1</button><button type="button" data-h="1" disabled>Hilfe 2</button><button type="button" data-h="2" disabled>Hilfe 3</button></div><div class="hpanel" data-h="0"><p>Diesmal ist die Wurfweite gegeben und \(v_0\) gesucht. Welche Größe können Sie zuerst aus der Höhe berechnen?</p></div><div class="hpanel" data-h="1"><p>Erst die Fallzeit \(t_F = \sqrt{\dfrac{2h}{g}}\), dann \(s_W = v_0\cdot t_F\) nach \(v_0\) umstellen.</p></div><div class="hpanel" data-h="2"><p>Zwischenergebnis: \(t_F \approx 0{,}40\,\mathrm{s}\)</p></div></div>
+          <div class="sol-lock">🔒 Die Musterlösung wird von Ihrer Lehrkraft freigeschaltet.</div>
+          <div class="sol"><div class="sh">Musterlösung</div><div class="sb">\[t_F = \sqrt{\frac{2\cdot 0{,}80\,\mathrm{m}}{9{,}81\,\mathrm{m/s^2}}} \approx 0{,}404\,\mathrm{s} \qquad v_0 = \frac{s_W}{t_F} = \frac{2{,}4\,\mathrm{m}}{0{,}404\,\mathrm{s}} \approx \mathbf{5{,}9\,\mathrm{m/s}}\]<p>Das Wasser tritt mit etwa 5,9 m/s aus.</p></div></div>
+        </div></article><article class="card s2" data-stufe="2">
+        <div class="card-head"><h3>Aufgabe 5 · Sprung vom 10-m-Turm</h3><span class="chev">▾</span></div>
+        <div class="card-body">
+          <div class="toolrow"><button class="copybtn" type="button" data-copy="auf5"><svg class="fig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Aufgabe in OneNote kopieren</button></div>
+          <div class="copyarea" id="auf5"><p class="copytitle">Aufgabe 5 · Sprung vom 10-m-Turm</p><div class="task"><p>Ein Springer läuft auf dem 10-m-Turm an und verlässt die Plattform waagerecht mit 4,5 m/s.</p><ol type="a"><li>Berechnen Sie, wie weit von der Plattformkante entfernt er ins Wasser eintaucht.</li><li>Stellen Sie die Gleichung seiner Bahnkurve auf.</li></ol></div></div>
+          <div class="assess" data-key="auf5"><span class="lab">Wie lief es?</span><button type="button" data-v="ok">Habe ich allein gelöst</button><button type="button" data-v="mid">Mit Hilfen gelöst</button><button type="button" data-v="ask">Ich brauche noch Hilfe</button></div>
+          <div class="hints"><div class="htitle">Hilfen – nacheinander öffnen</div><div class="htabs"><button type="button" data-h="0">Hilfe 1</button><button type="button" data-h="1" disabled>Hilfe 2</button><button type="button" data-h="2" disabled>Hilfe 3</button></div><div class="hpanel" data-h="0"><p>Vorgehen wie in Beispiel 1: erst die Fallzeit aus der Höhe, dann die Weite.</p></div><div class="hpanel" data-h="1"><p>Bahngleichung: \(s_y = \dfrac{g}{2\,v_0^2}\cdot s_x^2\). Setzen Sie \(g\) und \(v_0\) ein und berechnen Sie den Faktor vor \(s_x^2\).</p></div><div class="hpanel" data-h="2"><p>Zwischenergebnis: \(t_F \approx 1{,}43\,\mathrm{s}\)</p></div></div>
+          <div class="sol-lock">🔒 Die Musterlösung wird von Ihrer Lehrkraft freigeschaltet.</div>
+          <div class="sol"><div class="sh">Musterlösung</div><div class="sb">\[\text{a)}\quad t_F = \sqrt{\frac{2\cdot 10\,\mathrm{m}}{9{,}81\,\mathrm{m/s^2}}} \approx 1{,}43\,\mathrm{s} \qquad s_W = 4{,}5\,\mathrm{m/s}\cdot 1{,}43\,\mathrm{s} \approx \mathbf{6{,}4\,\mathrm{m}}\]\[\text{b)}\quad s_y = \frac{9{,}81\,\mathrm{m/s^2}}{2\cdot (4{,}5\,\mathrm{m/s})^2}\cdot s_x^2 \approx \mathbf{0{,}24\,\mathrm{\tfrac{1}{m}}\cdot s_x^2}\]</div></div>
+        </div></article><article class="card s2" data-stufe="2">
+        <div class="card-head"><h3>Aufgabe 6 · Paketdrohne</h3><span class="chev">▾</span></div>
+        <div class="card-body">
+          <div class="toolrow"><button class="copybtn" type="button" data-copy="auf6"><svg class="fig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Aufgabe in OneNote kopieren</button></div>
+          <div class="copyarea" id="auf6"><p class="copytitle">Aufgabe 6 · Paketdrohne</p><div class="task"><p>Eine Drohne fliegt in 45 m Höhe mit 12 m/s waagerecht über ein Feld und lässt dabei ein Hilfspaket fallen. Der Luftwiderstand wird vernachlässigt.</p><svg class="fig" viewBox="0 0 400 200" width="400" role="img" aria-label="Skizze: Drohne fliegt in 45 m Höhe waagerecht und lässt ein Paket fallen"><rect x="0" y="186" width="400" height="14" fill="#a7c99a"/><g transform="translate(40 30)"><rect x="-22" y="-5" width="44" height="10" rx="4" fill="#37474f"/><path d="M-30 -9 h18 M12 -9 h18" stroke="#37474f" stroke-width="3"/><path d="M-21 -9 v4 M21 -9 v4" stroke="#37474f" stroke-width="2"/></g><rect x="33" y="40" width="14" height="12" fill="#c2511e"/><path d="M47 46 Q170 52 250 184" fill="none" stroke="#c2511e" stroke-width="2.4" stroke-dasharray="6 4"/><path d="M70 30 h46" stroke="#15935a" stroke-width="2.5"/><path d="M122 30 l-9 -5 v10z" fill="#15935a"/><text x="76" y="22" font-size="13" fill="#15935a">12 m/s</text><path d="M20 50 V184" stroke="#5c6472" stroke-dasharray="3 3"/><text x="26" y="124" font-size="13" fill="#33454f">45 m</text></svg><ol type="a"><li>Berechnen Sie die Fallzeit des Pakets.</li><li>Berechnen Sie, wie weit vor dem Zielpunkt das Paket ausgeklinkt werden muss.</li><li>Bestimmen Sie die Geschwindigkeitskomponenten \(v_x\) und \(v_y\) beim Aufprall. Zeichnen Sie die Zerlegung der Geschwindigkeit als Skizze und berechnen Sie daraus den Betrag der Aufprallgeschwindigkeit.</li><li>Für Schnelle: Berechnen Sie den Winkel, unter dem das Paket auf den Boden trifft.</li></ol></div></div>
+          <div class="assess" data-key="auf6"><span class="lab">Wie lief es?</span><button type="button" data-v="ok">Habe ich allein gelöst</button><button type="button" data-v="mid">Mit Hilfen gelöst</button><button type="button" data-v="ask">Ich brauche noch Hilfe</button></div>
+          <div class="hints"><div class="htitle">Hilfen – nacheinander öffnen</div><div class="htabs"><button type="button" data-h="0">Hilfe 1</button><button type="button" data-h="1" disabled>Hilfe 2</button><button type="button" data-h="2" disabled>Hilfe 3</button></div><div class="hpanel" data-h="0"><p>Das Paket hat beim Ausklinken die Geschwindigkeit der Drohne: \(v_0 = 12\,\mathrm{m/s}\) waagerecht. Danach ist es ein waagerechter Wurf aus 45 m Höhe.</p></div><div class="hpanel" data-h="1"><p>Für c): Die x-Komponente bleibt konstant, \(v_x = v_0\). Die y-Komponente wächst wie beim freien Fall, \(v_y = g\cdot t_F\). Beide stehen senkrecht aufeinander und bilden mit \(v\) ein rechtwinkliges Dreieck.</p><svg class="fig" viewBox="0 0 111 188" role="img" aria-label="Zerlegung der Geschwindigkeit in x- und y-Komponente"><circle cx="24" cy="22" r="6" fill="#c2511e"/><path d="M24.0 22.0 L72.6 22.0" stroke="#2c5f8a" stroke-width="3"/><path d="M80.6 22.0 L70.6 27.0 L70.6 17.0Z" fill="#2c5f8a"/><path d="M80.6 22 V162.0" stroke="#2c5f8a" stroke-width="1.2" stroke-dasharray="4 3"/><path d="M80.6 22.0 L80.6 154.0" stroke="#7b3fb5" stroke-width="3"/><path d="M80.6 162.0 L75.6 152.0 L85.6 152.0Z" fill="#7b3fb5"/><path d="M24.0 22.0 L77.6 154.6" stroke="#15935a" stroke-width="3.4"/><path d="M80.6 162.0 L72.2 154.6 L81.5 150.9Z" fill="#15935a"/><path d="M71.6 22 v9 h9" fill="none" stroke="#5c6472" stroke-width="1"/><text x="52.3" y="15" text-anchor="middle" font-size="13" fill="#2c5f8a">vₓ</text><text x="88.6" y="92.0" font-size="13" fill="#7b3fb5">vᵧ</text><text x="38.3" y="106.0" text-anchor="end" font-size="13" fill="#15935a" font-weight="700">v</text><path d="M50 22 A26 26 0 0 1 33.7 46.1" fill="none" stroke="#5c6472"/><text x="54" y="42" font-size="12" fill="#5c6472">α</text></svg></div><div class="hpanel" data-h="2"><p>Im rechtwinkligen Dreieck ist \(v\) die Hypotenuse: \(v = \sqrt{v_x^2 + v_y^2}\). Zwischenergebnisse: \(t_F \approx 3{,}0\,\mathrm{s}\), \(v_y \approx 29{,}7\,\mathrm{m/s}\). Für d): \(\tan\alpha = \dfrac{v_y}{v_x}\).</p></div></div>
+          <div class="sol-lock">🔒 Die Musterlösung wird von Ihrer Lehrkraft freigeschaltet.</div>
+          <div class="sol"><div class="sh">Musterlösung</div><div class="sb">\[\text{a)}\quad t_F = \sqrt{\frac{2\cdot 45\,\mathrm{m}}{9{,}81\,\mathrm{m/s^2}}} \approx \mathbf{3{,}0\,\mathrm{s}}\;(3{,}03\,\mathrm{s})\]\[\text{b)}\quad s_W = v_0\cdot t_F = 12\,\mathrm{m/s}\cdot 3{,}03\,\mathrm{s} \approx \mathbf{36\,\mathrm{m}}\]<div class="vec"><svg class="fig" viewBox="0 0 190 188" role="img" aria-label="Zerlegung der Geschwindigkeit in x- und y-Komponente"><circle cx="24" cy="22" r="6" fill="#c2511e"/><path d="M24.0 22.0 L72.6 22.0" stroke="#2c5f8a" stroke-width="3"/><path d="M80.6 22.0 L70.6 27.0 L70.6 17.0Z" fill="#2c5f8a"/><path d="M80.6 22 V162.0" stroke="#2c5f8a" stroke-width="1.2" stroke-dasharray="4 3"/><path d="M80.6 22.0 L80.6 154.0" stroke="#7b3fb5" stroke-width="3"/><path d="M80.6 162.0 L75.6 152.0 L85.6 152.0Z" fill="#7b3fb5"/><path d="M24.0 22.0 L77.6 154.6" stroke="#15935a" stroke-width="3.4"/><path d="M80.6 162.0 L72.2 154.6 L81.5 150.9Z" fill="#15935a"/><path d="M71.6 22 v9 h9" fill="none" stroke="#5c6472" stroke-width="1"/><text x="52.3" y="15" text-anchor="middle" font-size="13" fill="#2c5f8a">vₓ = 12 m/s</text><text x="88.6" y="92.0" font-size="13" fill="#7b3fb5">vᵧ = 29,7 m/s</text><text x="38.3" y="106.0" text-anchor="end" font-size="13" fill="#15935a" font-weight="700">v</text><path d="M50 22 A26 26 0 0 1 33.7 46.1" fill="none" stroke="#5c6472"/><text x="54" y="42" font-size="12" fill="#5c6472">α</text></svg><div><p>c) \(v_x = v_0 = 12\,\mathrm{m/s}\)</p><p>\(v_y = g\cdot t_F = 9{,}81\,\mathrm{m/s^2}\cdot 3{,}03\,\mathrm{s} \approx 29{,}7\,\mathrm{m/s}\)</p></div></div>\[v = \sqrt{v_x^2 + v_y^2} = \sqrt{(12\,\mathrm{m/s})^2 + (29{,}7\,\mathrm{m/s})^2} \approx \mathbf{32\,\mathrm{m/s}}\]\[\text{d)}\quad \tan\alpha = \frac{v_y}{v_x} = \frac{29{,}7\,\mathrm{m/s}}{12\,\mathrm{m/s}} \approx 2{,}48 \;\Rightarrow\; \alpha \approx \mathbf{68^\circ}\]<p>Das Paket muss 36 m vor dem Ziel ausgeklinkt werden und trifft mit 32 m/s unter einem Winkel von etwa 68° zum Boden auf.</p></div></div>
+        </div></article><article class="card s2" data-stufe="2">
+        <div class="card-head"><h3>Aufgabe 7 · Jonglieren</h3><span class="chev">▾</span></div>
+        <div class="card-body">
+          <div class="toolrow"><button class="copybtn" type="button" data-copy="auf7"><svg class="fig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Aufgabe in OneNote kopieren</button></div>
+          <div class="copyarea" id="auf7"><p class="copytitle">Aufgabe 7 · Jonglieren</p><div class="task"><p>Beim Jonglieren soll ein Ball 2,5 m über die Hand steigen.</p><ol type="a"><li>Berechnen Sie, mit welcher Geschwindigkeit der Ball senkrecht nach oben geworfen werden muss.</li><li>Berechnen Sie, wie lange der Ball unterwegs ist, bis er wieder die Hand erreicht.</li></ol></div></div>
+          <div class="assess" data-key="auf7"><span class="lab">Wie lief es?</span><button type="button" data-v="ok">Habe ich allein gelöst</button><button type="button" data-v="mid">Mit Hilfen gelöst</button><button type="button" data-v="ask">Ich brauche noch Hilfe</button></div>
+          <div class="hints"><div class="htitle">Hilfen – nacheinander öffnen</div><div class="htabs"><button type="button" data-h="0">Hilfe 1</button><button type="button" data-h="1" disabled>Hilfe 2</button><button type="button" data-h="2" disabled>Hilfe 3</button></div><div class="hpanel" data-h="0"><p>Die Steighöhe ist gegeben, gesucht ist \(v_0\). Welche Gleichung verbindet Steighöhe und Abwurfgeschwindigkeit?</p></div><div class="hpanel" data-h="1"><p>\(h_S = \dfrac{v_0^2}{2g}\) nach \(v_0\) umstellen. Auf- und Abwärtsbewegung bis zur Hand dauern gleich lang.</p></div><div class="hpanel" data-h="2"><p>Zwischenergebnis: \(v_0 \approx 7{,}0\,\mathrm{m/s}\); Gesamtzeit \(= 2\,t_S\)</p></div></div>
+          <div class="sol-lock">🔒 Die Musterlösung wird von Ihrer Lehrkraft freigeschaltet.</div>
+          <div class="sol"><div class="sh">Musterlösung</div><div class="sb">\[\text{a)}\quad v_0 = \sqrt{2\,g\,h_S} = \sqrt{2\cdot 9{,}81\,\mathrm{m/s^2}\cdot 2{,}5\,\mathrm{m}} \approx \mathbf{7{,}0\,\mathrm{m/s}}\]\[\text{b)}\quad t_S = \frac{7{,}0\,\mathrm{m/s}}{9{,}81\,\mathrm{m/s^2}} \approx 0{,}71\,\mathrm{s} \qquad t_{\text{ges}} = 2\,t_S \approx \mathbf{1{,}4\,\mathrm{s}}\]</div></div>
+        </div></article></section><section class="s3" data-stufe="3"><div class="stufe-head"><span class="stufe-badge">Stufe 3</span><span class="desc">Vertiefen · vergleichen, beurteilen, aus Messwerten auswerten</span></div><article class="card s3" data-stufe="3">
+        <div class="card-head"><h3>Aufgabe 8 · Zwei Bälle vom Turm</h3><span class="chev">▾</span></div>
+        <div class="card-body">
+          <div class="toolrow"><button class="copybtn" type="button" data-copy="auf8"><svg class="fig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Aufgabe in OneNote kopieren</button></div>
+          <div class="copyarea" id="auf8"><p class="copytitle">Aufgabe 8 · Zwei Bälle vom Turm</p><div class="task"><p>Von einem 25 m hohen Turm werden gleichzeitig zwei Bälle mit jeweils 8,0 m/s geworfen: Ball A senkrecht nach oben, Ball B senkrecht nach unten.</p><ol type="a"><li>Berechnen Sie den zeitlichen Abstand, mit dem die beiden Bälle unten ankommen.</li><li>Vergleichen Sie die Aufprallgeschwindigkeiten und erklären Sie das Ergebnis.</li></ol></div></div>
+          <div class="assess" data-key="auf8"><span class="lab">Wie lief es?</span><button type="button" data-v="ok">Habe ich allein gelöst</button><button type="button" data-v="mid">Mit Hilfen gelöst</button><button type="button" data-v="ask">Ich brauche noch Hilfe</button></div>
+          <div class="hints"><div class="htitle">Hilfen – nacheinander öffnen</div><div class="htabs"><button type="button" data-h="0">Hilfe 1</button><button type="button" data-h="1" disabled>Hilfe 2</button><button type="button" data-h="2" disabled>Hilfe 3</button></div><div class="hpanel" data-h="0"><p>Nutzen Sie für beide Bälle dasselbe Koordinatensystem, z. B. Ursprung am Boden und y-Achse nach oben. Dann hat Ball B die Anfangsgeschwindigkeit \(-8{,}0\,\mathrm{m/s}\).</p></div><div class="hpanel" data-h="1"><p>Setzen Sie \(y(t) = 0\):</p>\[0 = 25 + 8{,}0\,t - 4{,}905\,t^2 \;\text{(A)} \qquad 0 = 25 - 8{,}0\,t - 4{,}905\,t^2 \;\text{(B)}\]<p>Lösen Sie mit der pq-Formel oder dem CAS.</p></div><div class="hpanel" data-h="2"><p>Denken Sie an die Simulation: Mit welcher Geschwindigkeit kommt Ball A wieder auf Turmhöhe an?</p></div></div>
+          <div class="sol-lock">🔒 Die Musterlösung wird von Ihrer Lehrkraft freigeschaltet.</div>
+          <div class="sol"><div class="sh">Musterlösung</div><div class="sb"><p>a) Ball A: \(t_A \approx 3{,}22\,\mathrm{s}\); Ball B: \(t_B \approx 1{,}58\,\mathrm{s}\); Abstand \(\Delta t \approx \mathbf{1{,}6\,\mathrm{s}}\)</p>\[\text{b)}\quad v = \sqrt{v_0^2 + 2gh} = \sqrt{(8{,}0\,\mathrm{m/s})^2 + 2\cdot 9{,}81\,\mathrm{m/s^2}\cdot 25\,\mathrm{m}} \approx \mathbf{24\,\mathrm{m/s}}\;\text{für beide Bälle}\]<p>Erklärung: Ball A ist nach \(2v_0/g \approx 1{,}6\,\mathrm{s}\) wieder auf Turmhöhe und hat dort die Geschwindigkeit 8,0 m/s nach unten. Ab da bewegt er sich genau wie Ball B, nur 1,6 s später. Deshalb ist der zeitliche Abstand \(2v_0/g\) und die Aufprallgeschwindigkeit gleich.</p></div></div>
+        </div></article><article class="card s3" data-stufe="3">
+        <div class="card-head"><h3>Aufgabe 9 · Doppelt so schnell?</h3><span class="chev">▾</span></div>
+        <div class="card-body">
+          <div class="toolrow"><button class="copybtn" type="button" data-copy="auf9"><svg class="fig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Aufgabe in OneNote kopieren</button></div>
+          <div class="copyarea" id="auf9"><p class="copytitle">Aufgabe 9 · Doppelt so schnell?</p><div class="task"><p>Lena wirft einen Ball vom Balkon waagerecht ab. Ihr Freund behauptet:</p><p><i>„Wenn du den Ball doppelt so schnell wirfst, ist er doppelt so lange in der Luft und fliegt deshalb viermal so weit.“</i></p><p>Beurteilen Sie diese Aussage.</p></div></div>
+          <div class="assess" data-key="auf9"><span class="lab">Wie lief es?</span><button type="button" data-v="ok">Habe ich allein gelöst</button><button type="button" data-v="mid">Mit Hilfen gelöst</button><button type="button" data-v="ask">Ich brauche noch Hilfe</button></div>
+          <div class="hints"><div class="htitle">Hilfen – nacheinander öffnen</div><div class="htabs"><button type="button" data-h="0">Hilfe 1</button><button type="button" data-h="1" disabled>Hilfe 2</button><button type="button" data-h="2" disabled>Hilfe 3</button></div><div class="hpanel" data-h="0"><p>Prüfen Sie die beiden Teilaussagen getrennt: Wovon hängt die Flugzeit ab? Wovon hängt die Wurfweite ab?</p></div><div class="hpanel" data-h="1"><p>\(t_F = \sqrt{\dfrac{2h}{g}}\) enthält \(v_0\) nicht. \(s_W = v_0\cdot t_F\).</p></div><div class="hpanel" data-h="2"><p>Begründen Sie mit dem Unabhängigkeitsprinzip, warum die waagerechte Geschwindigkeit die Fallbewegung nicht verändert.</p></div></div>
+          <div class="sol-lock">🔒 Die Musterlösung wird von Ihrer Lehrkraft freigeschaltet.</div>
+          <div class="sol"><div class="sh">Musterlösung</div><div class="sb"><p>Die Aussage ist <b>falsch</b>. Nach dem Unabhängigkeitsprinzip beeinflusst die waagerechte Bewegung die Fallbewegung nicht. Die Flugzeit \(t_F = \sqrt{2h/g}\) hängt nur von der Höhe ab und bleibt gleich.</p><p>Da \(s_W = v_0\cdot t_F\) gilt und \(t_F\) gleich bleibt, verdoppelt sich die Wurfweite nur, sie vervierfacht sich nicht.</p></div></div>
+        </div></article><article class="card s3" data-stufe="3">
+        <div class="card-head"><h3>Aufgabe 10 · Auswertung einer Stroboskopaufnahme</h3><span class="chev">▾</span></div>
+        <div class="card-body">
+          <div class="toolrow"><button class="copybtn" type="button" data-copy="auf10"><svg class="fig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Aufgabe in OneNote kopieren</button></div>
+          <div class="copyarea" id="auf10"><p class="copytitle">Aufgabe 10 · Auswertung einer Stroboskopaufnahme</p><div class="task"><p>Aus der Stroboskopaufnahme eines waagerecht geworfenen Balls wurden folgende Positionen abgelesen (Ursprung im Abwurfpunkt, \(s_y\) nach unten):</p><table><tr><th>\(s_x\) in m</th><td>0</td><td>0,10</td><td>0,20</td><td>0,30</td><td>0,40</td></tr><tr><th>\(s_y\) in m</th><td>0</td><td>0,020</td><td>0,080</td><td>0,180</td><td>0,320</td></tr></table><ol type="a"><li>Zeigen Sie, dass die Messwerte zur Bahngleichung des waagerechten Wurfs passen.</li><li>Bestimmen Sie daraus die Abwurfgeschwindigkeit \(v_0\).</li></ol></div></div>
+          <div class="assess" data-key="auf10"><span class="lab">Wie lief es?</span><button type="button" data-v="ok">Habe ich allein gelöst</button><button type="button" data-v="mid">Mit Hilfen gelöst</button><button type="button" data-v="ask">Ich brauche noch Hilfe</button></div>
+          <div class="hints"><div class="htitle">Hilfen – nacheinander öffnen</div><div class="htabs"><button type="button" data-h="0">Hilfe 1</button><button type="button" data-h="1" disabled>Hilfe 2</button><button type="button" data-h="2" disabled>Hilfe 3</button></div><div class="hpanel" data-h="0"><p>Nach der Bahngleichung gilt \(s_y \sim s_x^2\). Berechnen Sie für jeden Messpunkt den Quotienten \(\dfrac{s_y}{s_x^2}\) oder zeichnen Sie ein \(s_x^2\)-\(s_y\)-Diagramm.</p></div><div class="hpanel" data-h="1"><p>Der Proportionalitätsfaktor ist \(k = \dfrac{g}{2\,v_0^2}\). Stellen Sie nach \(v_0\) um.</p></div><div class="hpanel" data-h="2"><p>Zwischenergebnis: \(k = 2{,}0\,\mathrm{\tfrac{1}{m}}\)</p></div></div>
+          <div class="sol-lock">🔒 Die Musterlösung wird von Ihrer Lehrkraft freigeschaltet.</div>
+          <div class="sol"><div class="sh">Musterlösung</div><div class="sb"><p>a) Quotienten \(s_y/s_x^2\): 0,020/0,010 = 2,0; 0,080/0,040 = 2,0; 0,180/0,090 = 2,0; 0,320/0,160 = 2,0 (jeweils in 1/m). Der Quotient ist konstant, also \(s_y \sim s_x^2\): Die Bahn ist eine Wurfparabel.</p>\[\text{b)}\quad k = \frac{g}{2\,v_0^2} \;\Rightarrow\; v_0 = \sqrt{\frac{g}{2k}} = \sqrt{\frac{9{,}81\,\mathrm{m/s^2}}{2\cdot 2{,}0\,\mathrm{\tfrac{1}{m}}}} \approx \mathbf{1{,}6\,\mathrm{m/s}}\]</div></div>
+        </div></article></section></div>
+
+  <footer class="bot">Physik EP · Kapitel 1.6 Wurfbewegungen · <a href="index.html">Zurück zu Kapitel 1.6</a></footer>
+</div>
+
+<div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-label="Bild zum Kopieren">
+  <div class="box"><div class="bh"><p id="ovText">Bild lange gedrückt halten und „Kopieren“ wählen, dann in OneNote einfügen.</p><button class="copybtn" type="button" id="ovClose">Schließen</button></div><div class="bb"><img id="ovImg" alt="Kopiervorlage"></div></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+/* ---------- Aufklappen, Hilfen, Selbsteinschätzung ---------- */
+document.addEventListener('click', e => {
+  const head = e.target.closest('.card-head');
+  if (head){ head.parentElement.classList.toggle('open'); return; }
+  const hb = e.target.closest('.htabs button');
+  if (hb){
+    const box = hb.closest('.hints'), i = hb.dataset.h;
+    const on = hb.classList.contains('on');
+    box.querySelectorAll('.htabs button').forEach(b => b.classList.remove('on'));
+    box.querySelectorAll('.hpanel').forEach(p => p.classList.toggle('on', !on && p.dataset.h === i));
+    if (!on){ hb.classList.add('on'); const next = box.querySelector(`.htabs button[data-h="${Number(i)+1}"]`); if (next) next.disabled = false; }
+    return;
+  }
+  const ab = e.target.closest('.assess button');
+  if (ab){ ab.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === ab)); try{ localStorage.setItem('wuerfe_'+ab.parentElement.dataset.key, ab.dataset.v); }catch(_){} return; }
+  const fb = e.target.closest('#filters button');
+  if (fb){ document.querySelectorAll('#filters button').forEach(b => b.classList.toggle('on', b === fb)); const f = fb.dataset.f; document.querySelectorAll('#training section').forEach(s => s.hidden = !(f === 'all' || s.dataset.stufe === f)); }
+});
+document.querySelectorAll('.assess').forEach(a => { try{ const v = localStorage.getItem('wuerfe_'+a.dataset.key); if (v){ const b = a.querySelector(`[data-v="${v}"]`); if (b) b.classList.add('on'); } }catch(_){} });
+
+/* ---------- Musterlösungen freischalten (Passwort nur als SHA-256) ---------- */
+const PW_HASH = '87851f2be41c314aee0069410f9f2009fdbf8b27cdbc1273d61de4423c60e2c9';
+$('unlockForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const msg = $('msg'), val = $('code').value.trim().toUpperCase();
+  if (!(window.crypto && crypto.subtle)){ msg.textContent = 'Freischalten ist hier nicht möglich.'; msg.className = 'msg bad'; return; }
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode(val)).then(buf => {
+    const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+    if (hex === PW_HASH){ document.body.classList.add('unlocked'); msg.textContent = 'Musterlösungen freigeschaltet.'; msg.className = 'msg ok'; $('code').value = ''; }
+    else { msg.textContent = 'Das Passwort stimmt nicht.'; msg.className = 'msg bad'; }
+  });
+});
+
+/* ---------- In OneNote kopieren (als Bild) ---------- */
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 3200); }
+let h2cPromise = null;
+function loadH2C(){
+  if (window.html2canvas) return Promise.resolve(window.html2canvas);
+  if (!h2cPromise) h2cPromise = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; s.onload = () => res(window.html2canvas); s.onerror = rej; document.head.appendChild(s); });
+  return h2cPromise;
+}
+function render(el){
+  const ready = (window.MathJax && MathJax.startup && MathJax.startup.promise) ? MathJax.startup.promise : Promise.resolve();
+  return ready.then(loadH2C).then(h2c => {
+    const orig = [...el.querySelectorAll('svg')].filter(sv => !sv.parentElement.closest('svg'));
+    const info = orig.map(sv => { const r = sv.getBoundingClientRect(), cs = getComputedStyle(sv); return {w:r.width, h:r.height, color:cs.color, va:cs.verticalAlign, math: !!sv.closest('mjx-container'), bg:cs.backgroundColor}; });
+    return h2c(el, {scale:2, backgroundColor:'#ffffff', logging:false, windowWidth: Math.max(900, el.scrollWidth + 40), onclone: doc => {
+      const c = doc.getElementById(el.id); if (!c) return;
+      c.classList.add('rendering'); c.style.padding = '14px';
+      c.querySelectorAll('mjx-assistive-mml').forEach(n => n.remove());
+      const copies = [...c.querySelectorAll('svg')].filter(sv => !sv.parentElement.closest('svg'));
+      copies.forEach((sv, i) => {
+        const f = info[i]; if (!f) return;
+        const sc = sv.cloneNode(true);
+        sc.setAttribute('width', String(f.w)); sc.setAttribute('height', String(f.h));
+        sc.removeAttribute('style'); sc.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        const xml = new XMLSerializer().serializeToString(sc).replace(/currentColor/g, f.color);
+        const img = doc.createElement('img');
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+        img.width = Math.ceil(f.w); img.height = Math.ceil(f.h);
+        if (f.math){ img.style.display = 'inline-block'; img.style.verticalAlign = f.va; img.style.margin = '0'; }
+        else { img.style.display = 'block'; img.style.margin = '10px auto'; img.style.background = f.bg; }
+        sv.replaceWith(img);
+      });
+    }});
+  });
+}
+function showOverlay(canvas, text){
+  $('ovImg').src = canvas.toDataURL('image/png'); $('ovText').textContent = text; $('overlay').hidden = false; $('ovClose').focus();
+}
+$('ovClose').addEventListener('click', () => $('overlay').hidden = true);
+$('overlay').addEventListener('click', e => { if (e.target === $('overlay')) $('overlay').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').hidden = true; });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  const el = $(b.dataset.copy); if (!el) return;
+  const old = b.innerHTML; b.disabled = true; b.textContent = 'Wird erstellt …';
+  const canvasP = render(el);
+  const done = () => { b.disabled = false; b.innerHTML = old; };
+  const fallback = msg => canvasP.then(c => showOverlay(c, msg)).catch(() => toast('Das Bild konnte nicht erstellt werden.')).finally(done);
+  try{
+    if (!navigator.clipboard || !window.ClipboardItem) throw 0;
+    const blobP = canvasP.then(c => new Promise((res, rej) => c.toBlob(x => x ? res(x) : rej(), 'image/png')));
+    navigator.clipboard.write([new ClipboardItem({'image/png': blobP})])
+      .then(() => { toast('Kopiert. In OneNote einfügen.'); done(); })
+      .catch(() => fallback('Automatisches Kopieren ist hier gesperrt. Bild lange gedrückt halten (iPad) oder rechtsklicken und „Kopieren“ wählen.'));
+  }catch(_){ fallback('Bild lange gedrückt halten (iPad) oder rechtsklicken und „Kopieren“ wählen, dann in OneNote einfügen.'); }
+});
+})();
+</script>
+
+</body>
+</html>
