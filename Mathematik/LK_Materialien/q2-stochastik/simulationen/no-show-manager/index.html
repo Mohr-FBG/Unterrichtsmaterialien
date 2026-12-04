@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>No-Show-Manager · Simulation · LK Q2 Stochastik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+  :root {
+    --gold:#b87500; --gold-pale:#fdf3dc;
+    --bg:#f5f4f0; --surface:#ffffff; --surface-2:#faf9f6;
+    --border:#ddd8cc; --text:#1c1a16; --muted:#6b6456;
+    --link:#2c5f8a; --link-pale:#e5eef7;
+    --win:#1a7a4c; --win-pale:#e3f3ea;
+    --bad:#c0392b; --bad-pale:#fdecea;
+    --nail:#6b6456; --ball:#d4760a;
+    --hl:#e8a800;
+    --r:6px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --gold:#d4a030; --gold-pale:#2a2010;
+      --bg:#1a1814; --surface:#242018; --surface-2:#2a251c;
+      --border:#38332a; --text:#ede8de; --muted:#9e9482;
+      --link:#6a9fd8; --link-pale:#0f1e30;
+      --win:#3fbf82; --win-pale:#0f2a1c;
+      --bad:#ef6b5b; --bad-pale:#3d2420;
+      --nail:#b8ad98; --ball:#f0a050;
+      --hl:#e8b830;
+    }
+  }
+  :root[data-theme="dark"] {
+    --gold:#d4a030; --gold-pale:#2a2010;
+    --bg:#1a1814; --surface:#242018; --surface-2:#2a251c;
+    --border:#38332a; --text:#ede8de; --muted:#9e9482;
+    --link:#6a9fd8; --link-pale:#0f1e30;
+    --win:#3fbf82; --win-pale:#0f2a1c;
+    --bad:#ef6b5b; --bad-pale:#3d2420;
+    --nail:#b8ad98; --ball:#f0a050;
+    --hl:#e8b830;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.55;min-height:100vh}
+  button,select,input{font:inherit;color:inherit}
+
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px}
+  .topbar-inner{max-width:960px;margin:0 auto;min-height:46px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.82rem;color:var(--muted)}
+  .topbar-inner a{color:var(--link);text-decoration:none}
+  .topbar-inner a:hover{text-decoration:underline}
+  .sep{opacity:.45}
+  header.page-head{background:var(--surface);border-bottom:3px solid var(--link);padding:28px 20px 24px;margin-bottom:28px}
+  header.page-head .inner{max-width:960px;margin:0 auto}
+  .head-eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--link);margin-bottom:6px}
+  h1{font-family:"Crimson Pro",Georgia,serif;font-size:2.2rem;font-weight:600;line-height:1.15}
+  header.page-head p{font-size:.95rem;color:var(--muted);margin-top:6px;max-width:720px}
+
+  .wrap{max-width:960px;margin:0 auto;padding:0 16px 80px}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:24px}
+  .panel-head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+  .step{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--link);color:#fff;font-weight:700;font-size:.85rem;flex-shrink:0}
+  h2{font-family:"Crimson Pro",Georgia,serif;font-size:1.45rem;font-weight:600}
+  h3{font-size:1rem;margin-bottom:8px}
+  .panel-sub{color:var(--muted);font-size:.9rem;margin:0 0 16px 36px}
+  .muted{color:var(--muted)}
+  .hide{display:none!important}
+
+  .rules{display:flex;gap:14px;align-items:flex-start;background:var(--gold-pale);border-left:3px solid var(--gold);border-radius:var(--r);padding:14px 18px;margin-bottom:24px}
+  .rules .who{font-weight:700;color:var(--gold);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+  .task-box{background:var(--gold-pale);border-left:3px solid var(--gold);border-radius:var(--r);padding:12px 16px;font-size:.92rem;margin:16px 0 0}
+  .task-box b{color:var(--gold)}
+  .task-box ol{margin:6px 0 0 20px}
+  .task-box li{margin:3px 0}
+
+  .btn{border:1px solid var(--border);background:var(--surface);border-radius:var(--r);padding:8px 14px;cursor:pointer;font-weight:600;font-size:.9rem}
+  .btn:hover{background:var(--surface-2)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:var(--gold);border-color:var(--gold);color:#fff}
+  .btn-primary:hover{background:var(--gold);filter:brightness(1.07)}
+  .btn-blue{background:var(--link);border-color:var(--link);color:#fff}
+  .btn-blue:hover{background:var(--link);filter:brightness(1.1)}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .ctl{display:flex;align-items:center;gap:8px;font-size:.9rem}
+  .ctl label{color:var(--muted);font-weight:600}
+  select,input[type=password]{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:6px 9px}
+  input[type=range]{accent-color:var(--gold);width:150px}
+  .nval{display:inline-block;min-width:2.4em;text-align:center;font-weight:700;background:var(--gold-pale);color:var(--gold);border-radius:20px;padding:1px 8px}
+
+  .board-wrap{border:1px solid var(--border);border-radius:10px;background:var(--surface-2);overflow:hidden;margin-top:12px}
+  svg.board{display:block;width:100%;height:auto;max-height:640px}
+  svg.board text{font-family:inherit}
+  .stat-row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+  .stat{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);padding:8px 14px;min-width:120px}
+  .stat .k{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .stat .v{font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums}
+  .lastpath{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em}
+
+  table.mw{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:10px;font-variant-numeric:tabular-nums}
+  table.mw th,table.mw td{border-bottom:1px solid var(--border);padding:5px 6px;text-align:center}
+  table.mw th{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  table.mw td:first-child,table.mw th:first-child{text-align:left}
+  .scroll-x{overflow-x:auto}
+
+  .paths{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .paths span{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--win-pale);color:var(--win);border:1px solid var(--win);border-radius:5px;padding:2px 8px;font-weight:700;letter-spacing:.08em}
+  .msg{min-height:26px;font-size:.93rem;margin-top:8px}
+  .msg .ok{color:var(--win);font-weight:700} .msg .no{color:var(--bad);font-weight:700}
+  .bigbtn{font-size:1.05rem;padding:10px 22px}
+
+  .lock-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+  .merk{border:2px solid var(--link);border-radius:var(--r);padding:14px 18px;margin-top:14px;background:var(--link-pale);font-size:.95rem}
+  .merk b{color:var(--link)}
+  .merk p{margin:6px 0}
+  .formula{font-family:"Cambria Math","Times New Roman",serif;font-size:1.25rem;text-align:center;margin:10px 0}
+  .binom{display:inline-flex;align-items:center;vertical-align:middle}
+  .binom .br{font-size:2.1em;font-weight:200;line-height:1;transform:scaleX(.6)}
+  .binom .st{display:inline-flex;flex-direction:column;font-size:.8em;line-height:1.05;text-align:center}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 3px}
+  .frac span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+  .pascal{overflow-x:auto;margin-top:10px}
+  .prow{display:flex;justify-content:center;gap:4px;margin:3px 0}
+  .pc{min-width:42px;padding:4px 2px;text-align:center;border-radius:5px;background:var(--surface);border:1px solid var(--border);font-variant-numeric:tabular-nums;font-size:.85rem;cursor:pointer}
+  .pc.sel{background:var(--hl);border-color:var(--hl);color:#1c1a16;font-weight:800}
+  .pc.par{background:var(--gold-pale);border-color:var(--gold);font-weight:700}
+  .prow .ln{min-width:30px;color:var(--muted);font-size:.75rem;align-self:center;text-align:right;padding-right:4px}
+  .ti{border:2px solid var(--text);border-radius:10px;overflow:hidden;background:var(--surface);margin-top:10px;max-width:520px}
+  .ti .bar{background:var(--link);color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px}
+  .ti .ln{display:flex;justify-content:space-between;padding:6px 12px;border-bottom:1px solid var(--border);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem}
+  .ti .ln span:last-child{font-weight:700}
+
+  footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:48px;padding-top:20px;border-top:1px solid var(--border)}
+  @media (max-width:640px){
+    h1{font-size:1.8rem}
+    .panel{padding:14px}
+    .panel-sub{margin-left:0}
+    .pc{min-width:30px;font-size:.72rem}
+  }
+  .round-head{margin-top:12px;font-size:1.15rem;padding:10px 14px;border-radius:var(--r);background:var(--link-pale);border-left:3px solid var(--link)}
+  .chart-wrap{position:relative;margin-top:10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface-2)}
+  svg.chart{display:block;width:100%;height:auto}
+  svg.chart text{font-family:inherit}
+  details summary{margin-top:4px}
+  .bets{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:6px}
+  .bet{display:flex;align-items:center;gap:12px;border:2px solid var(--border);border-radius:10px;padding:10px 14px;background:var(--surface-2);transition:all .3s}
+  .bet .bl{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#fff;font-weight:800;flex-shrink:0}
+  .bet .bt{flex:1;font-weight:600}
+  .bet .bq{font-weight:800;font-size:1.15rem;color:var(--gold);white-space:nowrap}
+  .bet.win{border-color:var(--win);background:var(--win-pale)}
+  .bet.lose{opacity:.45}
+  .dice{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;min-height:10px}
+  .die{font-size:3rem;line-height:1;color:var(--muted)}
+  .die.done{color:var(--text)}
+  .die.six{color:var(--bad)}
+  .evt{overflow-wrap:anywhere;margin:12px 0 4px;font-size:1.05rem;padding:10px 14px;border-radius:var(--r);background:var(--gold-pale);border-left:3px solid var(--gold)}
+  .evt .ev{font-weight:800}
+  .evt .pv{font-weight:800;font-size:1.2rem}
+  .info{border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;background:var(--surface-2);margin-top:10px;min-height:42px;font-variant-numeric:tabular-nums}
+  @media (max-width:640px){ .die{font-size:2.2rem} }
+
+  table.mw th,.stat .k{text-transform:none;letter-spacing:.02em;font-size:.8rem}
+  .seats{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;max-width:520px}
+  .seat{aspect-ratio:1;border-radius:8px;border:2px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:1.2rem;transition:background .25s,border-color .25s}
+  .seat.on{background:var(--win-pale);border-color:var(--win)}
+  .seat.res{border-style:dashed}
+  .rest{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;margin-top:14px}
+  .queue{flex:1 1 220px;min-width:0}
+  .queue .ql{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+  .qbox{display:flex;flex-wrap:wrap;gap:4px;min-height:40px;border:2px dashed var(--bad);border-radius:8px;padding:6px;background:var(--bad-pale)}
+  .qbox span{font-size:1.4rem}
+  .eve{font-size:1.05rem;margin-top:12px;padding:10px 14px;border-radius:var(--r);background:var(--gold-pale);border-left:3px solid var(--gold);min-height:46px}
+  .eve b{font-variant-numeric:tabular-nums}
+  .qcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
+  .qc{border:2px solid var(--qc);border-radius:10px;padding:12px 14px;background:var(--surface-2)}
+  .qc .qt{font-weight:800;color:var(--qc);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+  .qc p{margin:6px 0;font-size:.95rem}
+  .qc .ans{border-top:1px solid var(--border);margin-top:8px;padding-top:8px;font-size:.92rem}
+  .qn{--qc:#0f7c8c} .qp{--qc:#b4442b} .qk{--qc:#5b4bb5}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:6px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  table.mw td.okc{background:var(--win-pale);color:var(--win);font-weight:700}
+  table.mw td.noc{color:var(--bad)}
+  table.mw tr.pick td{outline:2px solid var(--gold);outline-offset:-2px}
+  input[type=number]{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:6px 8px;width:90px}
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Breadcrumb">
+  <div class="topbar-inner">
+    <a href="../../../../../index.html">Unterrichtsmaterialien</a><span class="sep">›</span>
+    <a href="../../../../index.html">Mathematik</a><span class="sep">›</span>
+    <a href="../../../index.html">Leistungskurs</a><span class="sep">›</span>
+    <a href="../../index.html#simulationen">Stochastik</a><span class="sep">›</span>
+    <span>No-Show-Manager</span>
+    <a href="../../taschenrechner/" style="margin-left:auto;font-weight:700">🧮 TI-Nspire-Anleitung</a>
+  </div>
+</nav>
+
+<header class="page-head">
+  <div class="inner">
+    <div class="head-eyebrow">Simulation · Kapitel IX.6</div>
+    <h1>Der No-Show-Manager</h1>
+    <p>Nicht jeder Gast mit Reservierung erscheint. Wie viele Reservierungen darf ein Restaurant annehmen, ohne dass Gäste an der Tür abgewiesen werden müssen?</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="rules">
+    <div style="font-size:2rem">🍽️</div>
+    <div>
+      <div class="who">Das Restaurant „Ruhrblick“</div>
+      <div style="font-size:.98rem">Das (erfundene) Restaurant hat <b>40 Plätze</b>. Erfahrungsgemäß erscheint jeder Gast mit Reservierung mit einer Wahrscheinlichkeit von <b>80 %</b> – die anderen sagen nicht ab („No-Show“).
+      Jeder bediente Gast bringt <b>30 €</b> Gewinn. Muss ein Gast mit Reservierung abgewiesen werden, bekommt er einen Gutschein und das Restaurant einen schlechten Ruf: <b>−80 €</b>.</div>
+    </div>
+  </div>
+
+  <!-- 1 · Ein Abend -->
+  <section class="panel">
+    <div class="panel-head"><span class="step">1</span><h2>Ein Abend im Ruhrblick</h2></div>
+    <p class="panel-sub">Für den Beamer: Legt fest, wie viele Reservierungen angenommen werden, und spielt Abende durch.</p>
+    <div class="btn-row" style="gap:14px">
+      <div class="ctl"><label for="n">Reservierungen</label><input type="range" id="n" min="40" max="56" value="44"><span class="nval" id="nv">44</span></div>
+      <button class="btn btn-primary bigbtn" id="one">🍽️ Einen Abend spielen</button>
+      <button class="btn btn-blue" data-m="30">+ 30 Abende</button>
+      <button class="btn btn-blue" data-m="1000">+ 1 000 Abende</button>
+      <button class="btn" id="rs">↺</button>
+    </div>
+    <div class="rest">
+      <div class="seats" id="seats" aria-label="40 Plätze"></div>
+      <div class="queue">
+        <div class="ql">An der Tür abgewiesen</div>
+        <div class="qbox" id="queue"></div>
+      </div>
+    </div>
+    <div class="eve" id="eve">Noch kein Abend gespielt.</div>
+    <div class="stat-row">
+      <div class="stat"><div class="k">gespielte Abende</div><div class="v" id="sN">0</div></div>
+      <div class="stat"><div class="k">Ø Gewinn pro Abend</div><div class="v" id="sG">–</div></div>
+      <div class="stat"><div class="k">Abende mit Abweisung</div><div class="v" id="sA">–</div></div>
+      <div class="stat"><div class="k">Ø leere Plätze</div><div class="v" id="sL">–</div></div>
+    </div>
+    <div class="task-box">
+      <b>Abstimmung</b>
+      <ol>
+        <li>Wie viele Reservierungen würdet ihr als Manager annehmen? Jede und jeder legt sich vor dem Simulieren fest.</li>
+        <li>Spielt mehrere Strategien mit je 1 000 Abenden durch. Was ist wichtiger: viel Gewinn oder zufriedene Gäste?</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 2 · Strategien -->
+  <section class="panel">
+    <div class="panel-head"><span class="step">2</span><h2>Strategien vergleichen</h2></div>
+    <p class="panel-sub">Jede Strategie (40 bis 56 Reservierungen) wird an 2 000 simulierten Abenden getestet.</p>
+    <div class="btn-row"><button class="btn btn-primary" id="all">▶ Alle Strategien simulieren</button><span class="muted" style="font-size:.85rem">Die Simulation ist zufällig – ein zweiter Durchlauf liefert leicht andere Werte.</span></div>
+    <div class="chart-wrap"><svg class="chart" id="cG" viewBox="0 0 720 230" role="img" aria-label="Mittlerer Gewinn je Strategie"></svg></div>
+    <div class="chart-wrap"><svg class="chart" id="cA" viewBox="0 0 720 230" role="img" aria-label="Anteil der Abende mit Abweisung je Strategie"></svg></div>
+    <div class="legend"><span><i style="background:var(--win)"></i>Ø Gewinn pro Abend</span><span><i style="background:var(--bad)"></i>Anteil der Abende, an denen mindestens ein Gast abgewiesen wird</span><span><i style="background:var(--gold)"></i>5-%-Grenze</span></div>
+    <div class="task-box">
+      <b>Die Regel des Managers</b>
+      <ol>
+        <li>Mit welcher Strategie ist der mittlere Gewinn am größten? Wie oft müssen dann Gäste abgewiesen werden?</li>
+        <li>Der Manager beschließt: <b>An höchstens 5 % der Abende darf ein Gast abgewiesen werden.</b> Welche Strategien erfüllen diese Regel laut Simulation?</li>
+        <li>Die Simulation liefert nur Schätzwerte. Wie lässt sich die Frage exakt beantworten?</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 3 · Drei Fragen -->
+  <section class="panel">
+    <div class="panel-head"><span class="step">3</span><h2>Die drei Fragen des Managers</h2></div>
+    <p class="panel-sub">Je nachdem, was der Manager verändern kann, ist eine andere Größe gesucht. Jede Gruppe wird Expertin für eine der drei Fragen: <a href="../../ix-6-probleme-loesen/gruppenarbeit/">zur Gruppenarbeit</a>.</p>
+    <div class="qcards">
+      <div class="qc qn"><div class="qt">Gruppe A · n gesucht</div>
+        <p>Wie viele Reservierungen darf ich <b>höchstens</b> annehmen, damit mit mindestens 95 % Wahrscheinlichkeit alle erscheinenden Gäste einen Platz bekommen?</p>
+        <div class="ans hide" data-ans>höchstens <b>45</b> Reservierungen: P(X ≤ 40) ≈ 0,962 bei n = 45, aber ≈ 0,920 bei n = 46.</div></div>
+      <div class="qc qk"><div class="qt">Gruppe C · k gesucht</div>
+        <p>Ich möchte 48 Reservierungen annehmen. Wie viele Plätze bräuchte ich <b>mindestens</b>, damit es mit 95 % Wahrscheinlichkeit reicht?</p>
+        <div class="ans hide" data-ans>mindestens <b>43</b> Plätze: P(X ≤ 42) ≈ 0,938, P(X ≤ 43) ≈ 0,975.</div></div>
+      <div class="qc qp"><div class="qt">Gruppe B · p gesucht</div>
+        <p>Werktags erscheinen weniger Gäste. Wie groß darf die Erscheinens­wahrscheinlichkeit <b>höchstens</b> sein, damit 48 Reservierungen bei 40 Plätzen vertretbar sind?</p>
+        <div class="ans hide" data-ans>höchstens <b>74 %</b>: P(X ≤ 40) ≈ 0,955 bei p = 0,74, aber ≈ 0,939 bei p = 0,75.</div></div>
+    </div>
+    <div class="lock-row" id="lockRow">
+      <input type="password" id="code" placeholder="Code" autocomplete="off" style="width:110px">
+      <button class="btn" id="btnUnlock">🔒 Antworten und Labor freischalten</button>
+      <span class="muted" id="codeMsg" style="font-size:.85rem">Erst nach den Präsentationen der Gruppen.</span>
+    </div>
+  </section>
+
+  <!-- 4 · Labor -->
+  <section class="panel hide" id="labor">
+    <div class="panel-head"><span class="step">4</span><h2>Parameter-Labor</h2></div>
+    <p class="panel-sub">Zum Nachprüfen in der Präsentation: X zählt die erscheinenden Gäste. Gesucht ist eine Größe, sodass P(X ≤ Plätze) mindestens die geforderte Wahrscheinlichkeit erreicht.</p>
+    <div class="btn-row" style="gap:14px">
+      <div class="ctl"><label for="lg">gesucht</label><select id="lg"><option value="n">n · Reservierungen</option><option value="k">k · Plätze</option><option value="p">p · Erscheinen</option></select></div>
+      <div class="ctl" id="wn"><label for="ln">n</label><input type="number" id="ln" value="48" min="1" max="400"></div>
+      <div class="ctl" id="wk"><label for="lk">Plätze k</label><input type="number" id="lk" value="40" min="0" max="400"></div>
+      <div class="ctl" id="wp"><label for="lp">p</label><input type="number" id="lp" value="0.8" min="0.01" max="0.99" step="0.01"></div>
+      <div class="ctl"><label for="la">mindestens</label><input type="number" id="la" value="0.95" min="0.5" max="0.999" step="0.01"></div>
+    </div>
+    <div class="chart-wrap"><svg class="chart" id="cL" viewBox="0 0 720 230" role="img" aria-label="Wahrscheinlichkeit in Abhängigkeit vom gesuchten Parameter"></svg></div>
+    <div class="scroll-x"><table class="mw" id="lt"></table></div>
+    <div class="eve" id="lres"></div>
+    <div class="ti" style="margin-top:12px"><div class="bar">TI-Nspire · Graphs · Wertetabelle (ctrl T)</div><div class="ln"><span id="lti">f1(x)=binomCdf(x,0.8,0,40)</span><span></span></div></div>
+  </section>
+
+</div>
+
+<footer>Unterrichtsmaterialien · Friedrich-Bährens-Gymnasium Schwerte · Restaurant und Zahlen sind erfunden.</footer>
+
+<script>
+(() => {
+  const $=id=>document.getElementById(id);
+  const de=(x,d=2)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const fmt=x=>x.toLocaleString('de-DE');
+  const NS='http://www.w3.org/2000/svg';
+  function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+  function txt(p,a,s){const t=el('text',a,p);t.textContent=s;return t;}
+  const SEATS=40, PROB=0.8, WIN=30, LOSS=80;
+  const LG=[0]; function lg(m){ while(LG.length<=m) LG.push(LG[LG.length-1]+Math.log(LG.length)); return LG[m]; }
+  function pmf(n,p,k){ if(k<0||k>n) return 0; if(p<=0) return k===0?1:0; if(p>=1) return k===n?1:0; return Math.exp(lg(n)-lg(k)-lg(n-k)+k*Math.log(p)+(n-k)*Math.log(1-p)); }
+  function cdf(n,p,k){ if(k<0) return 0; if(k>=n) return 1; let s=0; for(let i=0;i<=k;i++) s+=pmf(n,p,i); return Math.min(1,s); }
+  const show=(n,p)=>{ let s=0; for(let i=0;i<n;i++) if(Math.random()<p) s++; return s; };
+
+  // ---------- 1 · Abend ----------
+  let n=44, stat={N:0,G:0,A:0,L:0};
+  const seats=$('seats'); for(let i=0;i<SEATS;i++){ const d=document.createElement('div'); d.className='seat'; seats.appendChild(d); }
+  function evening(x){ const served=Math.min(x,SEATS), out=Math.max(0,x-SEATS); return {served,out,g:WIN*served-LOSS*out,empty:SEATS-served}; }
+  function addStats(e){ stat.N++; stat.G+=e.g; stat.A+=e.out>0?1:0; stat.L+=e.empty; }
+  function renderStats(){
+    $('sN').textContent=fmt(stat.N);
+    $('sG').textContent=stat.N?de(stat.G/stat.N,0)+' €':'–';
+    $('sA').textContent=stat.N?de(100*stat.A/stat.N,1)+' %':'–';
+    $('sL').textContent=stat.N?de(stat.L/stat.N,1):'–';
+  }
+  function drawEvening(x,e){
+    [...seats.children].forEach((d,i)=>{ d.classList.toggle('on',i<e.served); d.classList.toggle('res',i>=e.served); d.textContent=i<e.served?'🙂':''; });
+    $('queue').innerHTML=e.out?Array.from({length:e.out},()=>'<span>😠</span>').join(''):'<span class="muted" style="font-size:.9rem">niemand</span>';
+    $('eve').innerHTML=`${n} Reservierungen · <b>${x}</b> Gäste erschienen · ${e.empty} Plätze leer · ${e.out} abgewiesen · Gewinn des Abends: <b>${e.g} €</b>`;
+  }
+  function reset(){ stat={N:0,G:0,A:0,L:0}; renderStats(); $('eve').textContent='Noch kein Abend gespielt.'; [...seats.children].forEach(d=>{d.className='seat';d.textContent='';}); $('queue').innerHTML=''; }
+  $('n').oninput=e=>{ n=+e.target.value; $('nv').textContent=n; reset(); };
+  $('one').onclick=()=>{ const x=show(n,PROB), e=evening(x); addStats(e); drawEvening(x,e); renderStats(); };
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ let x,e; for(let i=0;i<+b.dataset.m;i++){ x=show(n,PROB); e=evening(x); addStats(e); } drawEvening(x,e); renderStats(); });
+  $('rs').onclick=reset; reset();
+
+  // ---------- 2 · Strategien ----------
+  function chart(svg,xs,ys,opt){
+    svg.innerHTML=''; const W=720,H=230,m={l:56,r:14,t:24,b:32},iw=W-m.l-m.r,ih=H-m.t-m.b;
+    const lo=opt.min, hi=opt.max, y=v=>m.t+ih*(1-(v-lo)/(hi-lo)), bw=iw/xs.length, x=i=>m.l+bw*(i+.5);
+    for(let v=lo; v<=hi+1e-9; v+=opt.step){ el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:'var(--border)'},svg); txt(svg,{x:m.l-6,y:y(v)+4,'text-anchor':'end','font-size':11,fill:'var(--muted)'},opt.f(v)); }
+    txt(svg,{x:8,y:14,'font-size':11,fill:'var(--muted)'},opt.lab);
+    if(opt.limit!=null){ el('line',{x1:m.l,x2:W-m.r,y1:y(opt.limit),y2:y(opt.limit),stroke:'var(--gold)','stroke-width':2,'stroke-dasharray':'6 4'},svg); }
+    ys.forEach((v,i)=>{ if(v==null) return; const top=y(Math.max(v,lo)), base=y(Math.max(lo,0));
+      el('rect',{x:x(i)-bw*.36,y:Math.min(top,base),width:bw*.72,height:Math.abs(base-top),fill:opt.col(v,i),rx:2},svg);
+      if(opt.best===i) txt(svg,{x:x(i),y:top-5,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'var(--text)'},'★'); });
+    xs.forEach((v,i)=>txt(svg,{x:x(i),y:H-12,'text-anchor':'middle','font-size':11,fill:'var(--muted)'},v));
+    txt(svg,{x:W-m.r,y:14,'text-anchor':'end','font-size':11,fill:'var(--muted)'},'x-Achse: Reservierungen');
+  }
+  const XS=[]; for(let i=40;i<=56;i++) XS.push(i);
+  function drawEmpty(){ chart($('cG'),XS,XS.map(()=>null),{min:800,max:1200,step:100,f:v=>v+' €',lab:'Ø Gewinn pro Abend',col:()=>'var(--win)'}); chart($('cA'),XS,XS.map(()=>null),{min:0,max:1,step:0.2,f:v=>de(100*v,0)+' %',lab:'Abende mit Abweisung',limit:0.05,col:()=>'var(--bad)'}); }
+  drawEmpty();
+  $('all').onclick=()=>{
+    const G=[],A=[]; XS.forEach(nn=>{ let g=0,a=0; for(let i=0;i<2000;i++){ const e=evening(show(nn,PROB)); g+=e.g; a+=e.out>0?1:0; } G.push(g/2000); A.push(a/2000); });
+    const best=G.indexOf(Math.max(...G));
+    chart($('cG'),XS,G,{min:800,max:1200,step:100,f:v=>v+' €',lab:'Ø Gewinn pro Abend',best,col:()=>'var(--win)'});
+    chart($('cA'),XS,A,{min:0,max:1,step:0.2,f:v=>de(100*v,0)+' %',lab:'Abende mit Abweisung',limit:0.05,col:v=>v<=0.05?'var(--win)':'var(--bad)'});
+  };
+
+  // ---------- 4 · Labor ----------
+  function labor(){
+    const g=$('lg').value, N=+$('ln').value, K=+$('lk').value, P=+$('lp').value, A=+$('la').value;
+    $('wn').classList.toggle('hide',g==='n'); $('wk').classList.toggle('hide',g==='k'); $('wp').classList.toggle('hide',g==='p');
+    let xs=[], f, lab, fx, ti;
+    if(g==='n'){ for(let v=Math.max(K,1); v<=K+Math.max(20,Math.round(K*0.6)); v++) xs.push(v); f=v=>cdf(v,P,K); lab='n'; fx=v=>v; ti=`f1(x)=binomCdf(x,${P},0,${K})`; }
+    if(g==='k'){ const mu=N*P, sd=Math.sqrt(N*P*(1-P)); const a=Math.max(0,Math.floor(mu-sd)), b=Math.min(N,Math.ceil(mu+3.5*sd)); for(let v=a; v<=b; v++) xs.push(v); f=v=>cdf(N,P,v); lab='k'; fx=v=>v; ti=`f1(x)=binomCdf(${N},${P},0,x)`; }
+    if(g==='p'){ for(let v=1; v<=99; v++) xs.push(v/100); f=v=>cdf(N,v,K); lab='p'; fx=v=>de(v,2); ti=`f1(x)=binomCdf(${N},x,0,${K})`; }
+    const ys=xs.map(f);
+    // Graph
+    const svg=$('cL'); svg.innerHTML=''; const W=720,H=230,m={l:46,r:14,t:16,b:32},iw=W-m.l-m.r,ih=H-m.t-m.b;
+    const X=i=>m.l+iw*(xs.length>1?i/(xs.length-1):.5), Y=v=>m.t+ih*(1-v);
+    for(let v=0;v<=1.0001;v+=0.2){ el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:'var(--border)'},svg); txt(svg,{x:m.l-6,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:'var(--muted)'},de(v,1)); }
+    el('line',{x1:m.l,x2:W-m.r,y1:Y(A),y2:Y(A),stroke:'var(--gold)','stroke-width':2,'stroke-dasharray':'6 4'},svg);
+    el('polyline',{points:ys.map((v,i)=>X(i)+','+Y(v)).join(' '),fill:'none',stroke:'var(--link)','stroke-width':2.2},svg);
+    ys.forEach((v,i)=>{ if(g!=='p'||i%5===4) el('circle',{cx:X(i),cy:Y(v),r:g==='p'?2.5:3,fill:v>=A?'var(--win)':'var(--bad)'},svg); });
+    const ev=Math.max(1,Math.ceil(xs.length/14)); xs.forEach((v,i)=>{ if(i%ev===0) txt(svg,{x:X(i),y:H-12,'text-anchor':'middle','font-size':11,fill:'var(--muted)'},fx(v)); });
+    txt(svg,{x:W-m.r,y:H-1,'text-anchor':'end','font-size':11,'font-style':'italic',fill:'var(--muted)'},lab);
+    // Übergang
+    let res='', pick=-1;
+    const okIdx=ys.map((v,i)=>v>=A?i:-1).filter(i=>i>=0);
+    if(!okIdx.length) res='In diesem Bereich wird die Bedingung nie erfüllt.';
+    else if(g==='k'){ pick=okIdx[0]; res=`Kleinstes k: <b>${xs[pick]}</b> Plätze – P(X ≤ ${xs[pick]}) ≈ ${de(ys[pick],4)}${pick>0?`, aber P(X ≤ ${xs[pick-1]}) ≈ ${de(ys[pick-1],4)}`:''}.`; }
+    else { pick=okIdx[okIdx.length-1]; res=`Größtes ${lab}: <b>${fx(xs[pick])}</b> – P(X ≤ ${K}) ≈ ${de(ys[pick],4)}${pick<xs.length-1?`, aber ≈ ${de(ys[pick+1],4)} bei ${lab} = ${fx(xs[pick+1])}`:''}.`; }
+    $('lres').innerHTML=res; $('lti').textContent=ti;
+    // Tabelle um den Übergang
+    const c=pick<0?0:pick, from=Math.max(0,c-4), to=Math.min(xs.length-1,c+4);
+    let h=`<tr><th>${lab}</th>`+xs.slice(from,to+1).map((v,i)=>`<td class="${from+i===pick?'okc':''}">${fx(v)}</td>`).join('')+'</tr>';
+    h+=`<tr><th>P(X ≤ ${g==='k'?'k':K})</th>`+ys.slice(from,to+1).map(v=>`<td class="${v>=A?'okc':'noc'}">${de(v,4)}</td>`).join('')+'</tr>';
+    $('lt').innerHTML=h;
+  }
+  ['lg','ln','lk','lp','la'].forEach(id=>$(id).addEventListener('input',labor));
+  $('lg').addEventListener('change',()=>{ const g=$('lg').value; if(g==='n'){ $('lk').value=40; $('lp').value=0.8; } if(g==='k'){ $('ln').value=48; $('lp').value=0.8; } if(g==='p'){ $('ln').value=48; $('lk').value=40; } labor(); });
+
+  function unlock(){ if(($('code').value||'').trim().toUpperCase()==='MATHE'){ $('lockRow').classList.add('hide'); document.querySelectorAll('[data-ans]').forEach(a=>a.classList.remove('hide')); $('labor').classList.remove('hide'); labor(); }
+    else { $('codeMsg').textContent='Code nicht korrekt.'; $('codeMsg').style.color='var(--bad)'; } }
+  $('btnUnlock').onclick=unlock; $('code').addEventListener('keydown',e=>{ if(e.key==='Enter') unlock(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gruppenarbeit · Probleme lösen mit der Binomialverteilung</title>
+
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+
+<style>
+:root{
+  --gold:#e8a800; --gold-dark:#b58200;
+  --blue:#2c5f8a; --blue-dark:#1a3d5c;
+  --green:#1a9e5c; --orange:#d4760a; --purple:#7b3fb5;
+  --red:#c0392b;
+  --border:#dde1e7; --bg:#f4f5f7; --text:#1c1f26;
+  --muted:#5c6472;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.55; font-size:16px;
+}
+.wrap{max-width:960px; margin:0 auto; padding:0 16px 64px}
+
+/* ---------- Kopf ---------- */
+header.top{background:var(--gold); border-bottom:4px solid var(--gold-dark); color:#fff}
+header.top .inner{max-width:960px; margin:0 auto; padding:22px 16px 24px}
+header.top .kap{font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; opacity:.92}
+header.top h1{margin:6px 0 4px; font-size:1.7rem; line-height:1.2}
+header.top .sub{font-size:.92rem; opacity:.95}
+
+/* ---------- Steuerleiste ---------- */
+.controls{
+  background:#fff; border:1px solid var(--border); border-radius:10px;
+  padding:14px 16px; margin:18px 0 22px;
+  display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between;
+}
+.unlock{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.unlock label{font-size:.9rem; color:var(--muted)}
+.unlock input{border:1px solid var(--border); border-radius:6px; padding:6px 10px; font-size:.95rem; width:130px; font-family:inherit}
+.unlock button{background:var(--blue); color:#fff; border:0; border-radius:6px; padding:7px 14px; font-size:.9rem; font-weight:600; cursor:pointer; font-family:inherit}
+.unlock button:hover{background:var(--blue-dark)}
+.unlock .msg{font-size:.85rem; font-weight:600}
+.unlock .msg.ok{color:var(--green)}
+.unlock .msg.bad{color:#c0392b}
+
+.filters{display:flex; gap:6px; flex-wrap:wrap}
+.filters button{background:#fff; border:1px solid var(--border); border-radius:20px; padding:6px 14px; font-size:.85rem; cursor:pointer; color:var(--muted); font-family:inherit; font-weight:600}
+.filters button:hover{border-color:var(--muted)}
+.filters button.on{background:var(--text); border-color:var(--text); color:#fff}
+
+/* ---------- Abschnitte ---------- */
+.stufe-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin:30px 0 12px; padding-bottom:8px; border-bottom:2px solid var(--border)}
+.stufe-badge{color:#fff; border-radius:6px; padding:4px 12px; font-weight:700; font-size:.9rem; letter-spacing:.02em}
+.sA .stufe-badge{background:var(--blue)}
+.sG .stufe-badge{background:var(--text)}
+.s1 .stufe-badge{background:var(--green)}
+.s2 .stufe-badge{background:var(--orange)}
+.s3 .stufe-badge{background:var(--purple)}
+.stufe-head .desc{color:var(--muted); font-size:.9rem}
+
+/* ---------- Karten ---------- */
+.card{background:#fff; border:1px solid var(--border); border-radius:10px; margin-bottom:14px; overflow:hidden; position:relative}
+.tw,.tree-box,.katex-display{position:relative}
+.card.sA{border-top:4px solid var(--blue)}
+.card.sG{border-top:4px solid var(--text)}
+.card.s1{border-top:4px solid var(--green)}
+.card.s2{border-top:4px solid var(--orange)}
+.card.s3{border-top:4px solid var(--purple)}
+.card-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 18px; cursor:pointer; user-select:none}
+.card-head:hover{background:#fafbfc}
+.card-head h3{margin:0; font-size:1.03rem; font-weight:700}
+.chev{color:var(--muted); font-size:1.1rem; transition:transform .18s}
+.card.open .chev{transform:rotate(180deg)}
+.card-body{display:none; padding:0 18px 18px}
+.card.open .card-body{display:block}
+
+.task{background:#fbfcfd; border:1px solid var(--border); border-left:3px solid var(--blue); border-radius:6px; padding:12px 15px; margin-bottom:14px}
+.task p{margin:.5em 0}
+.task p:first-child{margin-top:0}
+.task p:last-child{margin-bottom:0}
+.task .sub-i{margin-left:1.6em}
+
+/* Merkkasten wie im Buch */
+.merk{border:2px solid var(--blue); border-radius:8px; padding:14px 18px; background:#f3f7fb}
+.merk h4{margin:0 0 6px; font-size:1rem}
+.merk p{margin:.45em 0}
+
+/* Beispiel-Lösung im Buchstil */
+.bsp{border-left:3px solid var(--blue); padding:2px 0 2px 16px}
+.bsp .lh{font-weight:700; color:var(--muted); margin:10px 0 4px}
+.bsp p{margin:.5em 0}
+
+/* Tafel-Hinweis */
+.board{border:1.5px dashed var(--text); border-radius:8px; padding:12px 15px; font-size:.92rem; color:var(--muted); display:flex; gap:10px; align-items:center}
+.board b{color:var(--text)}
+
+/* ---------- Selbsteinschätzung ---------- */
+.assess{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:14px}
+.assess .lab{font-size:.83rem; color:var(--muted); margin-right:2px}
+.assess button{border:1px solid var(--border); background:#fff; border-radius:16px; padding:4px 12px; font-size:.8rem; cursor:pointer; color:var(--muted); font-family:inherit}
+.assess button.on[data-v="ok"]{background:var(--green); border-color:var(--green); color:#fff}
+.assess button.on[data-v="mid"]{background:var(--orange); border-color:var(--orange); color:#fff}
+.assess button.on[data-v="ask"]{background:var(--blue); border-color:var(--blue); color:#fff}
+
+/* ---------- Hilfen ---------- */
+.hints{border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:14px}
+.hints .htitle{background:#f7f8fa; padding:7px 14px; font-size:.8rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid var(--border)}
+.htabs{display:flex; flex-wrap:wrap; gap:6px; padding:10px 14px; background:#fdfdfe}
+.htabs button{border:1px solid var(--border); background:#fff; border-radius:6px; padding:5px 11px; font-size:.82rem; cursor:pointer; color:var(--text); font-family:inherit}
+.htabs button:hover{border-color:var(--blue)}
+.htabs button.on{background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600}
+.hpanel{display:none; padding:12px 15px; border-top:1px solid var(--border); font-size:.95rem}
+.hpanel.on{display:block}
+.hpanel h4{margin:0 0 8px; font-size:.92rem; color:var(--blue-dark)}
+.hpanel p{margin:.5em 0}
+
+/* ---------- Musterlösung ---------- */
+.sol-lock{background:#f7f8fa; border:1px dashed var(--border); border-radius:8px; padding:12px 15px; font-size:.9rem; color:var(--muted); text-align:center}
+.sol-lock.active{cursor:pointer; background:#eef4f9; border:1px solid var(--blue); color:var(--blue-dark); font-weight:600}
+.sol-lock.active:hover{background:#e2ecf5}
+.sol{display:none; border:1px solid var(--green); border-radius:8px; overflow:hidden}
+.sol.shown{display:block}
+.sol .sh{background:var(--green); color:#fff; padding:7px 15px; font-weight:700; font-size:.88rem}
+.sol .sb{padding:13px 15px; font-size:.95rem}
+.sol .sb p{margin:.55em 0}
+.sol .sb p:first-child{margin-top:0}
+
+/* Alternativer Lösungsweg */
+.alt-btn{margin-top:10px; background:#fff; border:1px solid var(--purple); color:var(--purple); border-radius:6px; padding:6px 12px; font-size:.85rem; font-weight:600; cursor:pointer; font-family:inherit}
+.alt-btn:hover{background:#f6f0fb}
+.alt{display:none; margin-top:10px; border:1px solid var(--purple); border-left:4px solid var(--purple); border-radius:6px; padding:10px 14px; background:#faf6fd; font-size:.93rem}
+.alt.shown{display:block}
+.alt .ah{font-weight:700; color:var(--purple); font-size:.85rem; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px}
+
+/* Verteilungstabelle im Buchstil */
+.tw{overflow-x:auto; margin:.6em 0}
+table.vt{border-collapse:collapse; font-size:.92rem}
+table.vt th, table.vt td{border:1px solid var(--border); padding:5px 10px; text-align:center; white-space:nowrap}
+table.vt th{background:#eef0f3; font-weight:600}
+table.vt td.hl{background:#e6f5ec}
+
+/* Grafiken */
+.fig{display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start}
+.fig .txt{flex:1 1 320px; min-width:0}
+.fig .pic{flex:0 1 auto; overflow-x:auto; max-width:100%}
+.tree-box{overflow-x:auto; max-width:100%}
+.tree-box svg{display:block}
+.cap{font-size:.78rem; color:var(--muted); text-align:center; margin-top:2px}
+
+.res{color:#1a9e5c;font-weight:700}
+.note{background:#fdf6e3; border-left:3px solid var(--gold); border-radius:6px; padding:10px 14px; font-size:.9rem; margin:12px 0}
+.note a{color:var(--blue); font-weight:600}
+.katex{font-size:1.04em}
+.katex-display{margin:.6em 0; overflow-x:auto; overflow-y:hidden}
+footer.bot{text-align:center; color:var(--muted); font-size:.82rem; padding:26px 16px; border-top:1px solid var(--border); margin-top:34px}
+footer.bot a{color:var(--blue)}
+@media(max-width:600px){
+  header.top h1{font-size:1.32rem}
+  .controls{flex-direction:column; align-items:stretch}
+  .card-head h3{font-size:.95rem}
+  .card-body{padding:0 12px 14px}
+}
+/* ---------- Navigationszeile ---------- */
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 16px}
+.topbar-inner{max-width:960px;margin:0 auto;min-height:44px;padding:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.82rem;color:var(--muted)}
+.topbar-inner a{color:var(--blue);text-decoration:none}
+.topbar-inner a:hover{text-decoration:underline}
+.topbar-inner .sep{opacity:.45}
+.topbar-inner .ti-link{margin-left:auto;font-weight:700;white-space:nowrap}
+@media(max-width:600px){ .topbar-inner .ti-link{margin-left:0} }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Navigation">
+  <div class="topbar-inner">
+    <a href="../../../../../index.html">Unterrichtsmaterialien</a><span class="sep">›</span><a href="../../../../index.html">Mathematik</a><span class="sep">›</span><a href="../../../index.html">Leistungskurs</a><span class="sep">›</span><a href="../../index.html#kap-ix">Stochastik</a><span class="sep">›</span><a href="../">IX.6</a><span class="sep">›</span><span>Gruppenarbeit</span>
+    <a class="ti-link" href="../../taschenrechner/">🧮 TI-Nspire-Anleitung</a>
+  </div>
+</nav>
+
+<header class="top">
+  <div class="inner">
+    <div class="kap">Kapitel IX · Binomialverteilung · LK Mathematik Q2</div>
+    <h1>6 · Probleme lösen – Gruppenarbeit</h1>
+    <div class="sub">Drei Gruppen · drei gesuchte Größen (n, p, k) · Steckbrief erstellen · präsentieren</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <style>
+    code.ti{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86em;background:#eef1f5;border:1px solid #dde1e7;border-radius:4px;padding:1px 5px;white-space:nowrap}
+    .kbd{display:inline-block;font-size:.75rem;font-weight:700;border:1px solid #8a93a3;border-radius:4px;padding:0 5px;background:#f4f5f7;line-height:1.5}
+    .mpath{font-weight:700;color:var(--blue-dark)}
+    table.lst{border-collapse:collapse;font-size:.8rem;margin:8px 0;font-variant-numeric:tabular-nums}
+    table.lst th,table.lst td{border:1px solid #dde1e7;padding:2px 7px;text-align:center;white-space:nowrap}
+    table.lst tr.hd th{background:#e5eef7;color:#2c5f8a}
+    table.lst tr.fm td{background:#f4f5f7;color:#6b7280;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem}
+    table.lst td.rn{background:#f4f5f7;color:#6b7280}
+    .steps{margin:6px 0 6px 20px;padding:0}
+    .steps li{margin:4px 0}
+    .tool{display:grid;grid-template-columns:minmax(170px,auto) 1fr;gap:5px 14px;font-size:.92rem;margin-top:6px}
+    .tool div:nth-child(odd){font-weight:600}
+    .hist{display:inline-block;vertical-align:top;margin:4px 6px 4px 0}
+    .hist svg{display:block;max-width:100%;height:auto}
+    .hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0}
+    .hgrid .hist{margin:0;border:1px solid var(--border);border-radius:6px;background:#fff;padding:4px}
+    .stair{display:inline-block;vertical-align:top;margin:4px 6px 4px 0}
+    .stair svg{display:block;max-width:100%;height:auto}
+    .hgrid .stair{margin:0;border:1px solid var(--border);border-radius:6px;background:#fff;padding:4px}
+    .pcards{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+    .pcards > span{background:#fdf3d6;border:1px solid #e8c766;border-radius:6px;padding:4px 10px;font-weight:600;font-size:.92rem}
+    .pcards > span > b{display:inline-block;background:var(--gold);color:#fff;border-radius:4px;padding:0 6px;margin-right:6px}
+    .tf{list-style:none;padding:0;margin:6px 0}
+    .tf li{margin:4px 0;padding-left:1.6em;text-indent:-1.6em}
+    .tiscreen{border:2px solid var(--text);border-radius:10px;overflow:hidden;max-width:420px;background:#fff;margin:8px 0}
+    .tiscreen .bar{background:var(--blue);color:#fff;font-size:.72rem;font-weight:700;padding:2px 10px}
+    .tiscreen .body{padding:6px 8px}
+
+    /* ---------- OneNote-Export ---------- */
+    .card-head .tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+    .on-pick{display:flex;align-items:center;gap:4px;font-size:.78rem;color:var(--muted);font-weight:600;cursor:pointer;white-space:nowrap}
+    .on-pick input{width:16px;height:16px;accent-color:var(--purple);cursor:pointer}
+    .on-copy{border:1px solid var(--border);background:#fff;border-radius:6px;padding:3px 8px;font-size:.78rem;font-weight:700;cursor:pointer;color:var(--purple);font-family:inherit;white-space:nowrap}
+    .on-copy:hover{border-color:var(--purple);background:#faf6fd}
+    .card.picked{box-shadow:0 0 0 2px var(--purple)}
+    .onbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:12px;padding:10px 14px;display:none;align-items:center;gap:12px;flex-wrap:wrap;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px);font-size:.9rem}
+    .onbar.show{display:flex}
+    .onbar button{border:0;border-radius:6px;padding:7px 12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.86rem}
+    .onbar .go{background:var(--purple);color:#fff}
+    .onbar .clr{background:#3a3f4a;color:#fff}
+    .onbar label{display:flex;align-items:center;gap:5px;cursor:pointer}
+    .onbar label.dis{opacity:.45;cursor:not-allowed}
+    .ontoast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--green);color:#fff;border-radius:8px;padding:10px 16px;font-weight:700;z-index:60;display:none;max-width:calc(100% - 24px);font-size:.9rem}
+    .ontoast.bad{background:var(--red)}
+    .onmodal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:70;padding:16px}
+    .onmodal.show{display:flex}
+    .onmodal .box{background:#fff;border-radius:10px;max-width:900px;width:100%;max-height:90vh;overflow:auto;padding:14px}
+    .onmodal img{max-width:100%;border:1px solid var(--border)}
+    #on-stage{position:fixed;left:-12000px;top:0;width:860px;background:#fff;padding:22px 26px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1c1f26;line-height:1.55;font-size:16px}
+    #on-stage .katex,#on-stage .katex-html,#on-stage .pcards > span{white-space:nowrap}
+    #on-stage .ex-item{margin-bottom:20px}
+    #on-stage .ex-item:last-child{margin-bottom:0}
+    #on-stage .ex-title{font-weight:700;font-size:1.05rem;margin:0 0 6px;padding-bottom:4px;border-bottom:3px solid var(--blue)}
+    #on-stage .ex-title.s1{border-color:var(--green)} #on-stage .ex-title.s2{border-color:var(--orange)} #on-stage .ex-title.s3{border-color:var(--purple)} #on-stage .ex-title.sG{border-color:var(--text)}
+    #on-stage .ex-src{font-size:.75rem;color:var(--muted);text-align:right;margin-top:10px}
+    #on-stage .sol{display:block}
+    #on-stage .tw{overflow:visible}
+    #on-stage .board,#on-stage .assess,#on-stage .hints,#on-stage .sol-lock,#on-stage .alt-btn{display:none}
+
+    /* ---------- Gruppen (IX.6) ---------- */
+    .gn{--gc:#0f7c8c} .gp{--gc:#b4442b} .gk{--gc:#5b4bb5}
+    .gn .stufe-badge,.gp .stufe-badge,.gk .stufe-badge{background:var(--gc)}
+    .card.gn,.card.gp,.card.gk{border-top:4px solid var(--gc)}
+    .gn .task,.gp .task,.gk .task{border-left-color:var(--gc)}
+    #on-stage .ex-title.gn{border-color:#0f7c8c} #on-stage .ex-title.gp{border-color:#b4442b} #on-stage .ex-title.gk{border-color:#5b4bb5}
+    #on-stage .task{border-left-color:#8a93a3}
+    .grp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+    .grp{border:2px solid var(--gc);border-radius:8px;padding:9px 12px;background:#fff;font-size:.93rem}
+    .grp b{color:var(--gc)}
+    .sbt{font-size:1rem}
+    .sbf{border:1.5px solid #b9c0cc;border-radius:7px;margin:8px 0;overflow:hidden;background:#fff}
+    .sbl{background:#eef0f3;font-weight:700;font-size:.85rem;padding:4px 10px;border-bottom:1px solid #d6dbe3}
+    .sbh{padding:6px 10px;font-size:.9rem;color:var(--muted)}
+    .sbw{height:78px;background:repeating-linear-gradient(#fff 0 25px,#e6e9ee 25px 26px)}
+    .sbw.tall{height:130px} .sbw.short{height:52px}
+    table.vt.blank{width:100%} table.vt.blank td{min-width:150px;height:44px} table.vt.blank th{text-align:left}
+    table.vt.left td{text-align:left;white-space:normal;min-width:150px}
+    table.vt.left th{white-space:nowrap;text-align:left}
+    @media (max-width:560px){ .tool{grid-template-columns:1fr} .tool div:nth-child(even){margin-bottom:6px} code.ti{white-space:normal;word-break:break-word} .on-pick span{display:none} }
+  </style>
+
+  <div class="controls">
+    <div class="unlock">
+      <label for="code">🔒 Musterlösungen freischalten:</label>
+      <input id="code" type="text" autocomplete="off" placeholder="Code">
+      <button id="btn-unlock" type="button">Bestätigen</button>
+      <span class="msg" id="msg"></span>
+    </div>
+    <div class="filters">
+      <button class="on" data-f="all" type="button">Alles</button>
+      <button data-f="A" type="button">Überblick</button>
+      <button data-f="N" type="button">Gruppe A · n</button>
+      <button data-f="P" type="button">Gruppe B · p</button>
+      <button data-f="K" type="button">Gruppe C · k</button>
+      <button data-f="G" type="button">Präsentation &amp; Sicherung</button>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>So arbeitet ihr:</strong> Wählt oben eure Gruppe. Löst die Aufgaben mit dem <b>TI-Nspire CAS</b> und haltet alles im Steckbrief fest – er ist euer Präsentationsmaterial. Hilfen nur bei Bedarf und der Reihe nach öffnen. Befehle zum Nachschlagen: <a href="../../taschenrechner/#parameter-suchen">TI-Nspire-Anleitung · Parameter suchen</a>. Einstieg: <a href="../../simulationen/no-show-manager/">No-Show-Manager</a>.<br>
+    <span style="color:var(--purple);font-weight:600">📋 Für OneNote:</span> Mit „📋 OneNote“ wird ein Arbeitsauftrag oder ein leerer Steckbrief als Bild kopiert. Mehrere Karten über „auswählen“ markieren und gemeinsam kopieren – dann in OneNote mit <span class="kbd">Strg</span> <span class="kbd">V</span> einfügen und direkt hineinschreiben.
+  </div>
+
+  <!-- ================= ÜBERBLICK ================= -->
+  <section class="sA" data-stufe="A">
+    <div class="stufe-head">
+      <span class="stufe-badge">Überblick</span>
+      <span class="desc">Ablauf, Gruppen und der Steckbrief, den jede Gruppe erstellt</span>
+    </div>
+
+    <article class="card sA" data-title="Ablauf · Drei Gruppen, drei gesuchte Größen">
+      <div class="card-head"><h3>Ablauf · Drei Gruppen, drei gesuchte Größen</h3><span class="chev">▾</span></div>
+      <div class="card-body">
+        <div class="task">
+          <p>Bei einer binomialverteilten Zufallsgröße $X$ hängen vier Größen zusammen: die <b>Anzahl der Versuche $n$</b>, die <b>Trefferwahrscheinlichkeit $p$</b>, eine <b>Trefferzahl $k$</b> und die <b>Wahrscheinlichkeit</b>, z.&nbsp;B. $P(X\le k)$. Bisher waren $n$, $p$ und $k$ gegeben und die Wahrscheinlichkeit gesucht. Jetzt ist eine Mindestwahrscheinlichkeit vorgegeben – gesucht ist $n$, $p$ oder $k$.</p>
+          <div class="grp-grid">
+            <div class="grp gn"><b>Gruppe A · n gesucht</b><br>Goldene Sammelkarten: Wie viele Packungen muss man kaufen?</div>
+            <div class="grp gp"><b>Gruppe B · p gesucht</b><br>Das Freiwurf-Casting: Wie gut muss man treffen?</div>
+            <div class="grp gk"><b>Gruppe C · k gesucht</b><br>Die Mensa plant: Wie viele Essen werden gebraucht?</div>
+          </div>
+          <p><b>Phase 1 · Expertenarbeit (ca. 35 min):</b> Jede Gruppe löst ihr Problem und erstellt einen <b>Steckbrief</b> mit Fragestellung, Ansatz, Lösungsweg und TI-Anleitung. Die letzte Teilaufgabe führt zurück ins Restaurant des Einstiegs.</p>
+          <p><b>Phase 2 · Präsentation (ca. 25 min):</b> Jede Gruppe stellt ihren Steckbrief vor. Die anderen füllen dabei die Übersichtstabelle aus und rechnen die Restaurant-Frage mit der vorgestellten Anleitung nach.</p>
+          <p><b>Phase 3 · Sicherung und Übung:</b> Merkkasten „Drei Fälle“, danach die <a href="../uebungen/">Übungsseite IX.6</a>.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="card sA" data-title="Vorlage · Der Steckbrief">
+      <div class="card-head"><h3>Vorlage · Der Steckbrief</h3><span class="chev">▾</span></div>
+      <div class="card-body">
+        <div class="task">
+          <p>Euer Ergebnis ist ein Steckbrief, mit dem eine andere Gruppe ein Problem derselben Art <b>ohne eure Hilfe</b> lösen kann. Er hat fünf Felder:</p>
+          <div class="sbf"><div class="sbl">1 · Fragestellung</div><div class="sbh">Worum geht es? Was ist gegeben, was ist gesucht? Die Frage in einem Satz.</div></div>
+          <div class="sbf"><div class="sbl">2 · Ansatz</div><div class="sbh">Zufallsgröße $X$ mit Verteilung, Bedingung als Ungleichung, z.&nbsp;B. $P(X\ge \ldots)\ge 0{,}9$.</div></div>
+          <div class="sbf"><div class="sbl">3 · Lösungsweg</div><div class="sbh">Verfahren, die entscheidenden Werte (der letzte, der nicht reicht, und der erste, der reicht), Antwort im Sachkontext.</div></div>
+          <div class="sbf"><div class="sbl">4 · TI-Anleitung</div><div class="sbh">Nummerierte Schritte mit exakten Befehlen und Menüpfaden.</div></div>
+          <div class="sbf"><div class="sbl">5 · Stolperfalle</div><div class="sbh">Was macht man hier leicht falsch?</div></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ================= GRUPPE A ================= -->
+  <section class="gn" data-stufe="N">
+    <div class="stufe-head">
+      <span class="stufe-badge">Gruppe A · n gesucht</span>
+      <span class="desc">Wie viele Versuche braucht man mindestens bzw. höchstens?</span>
+    </div>
+
+    <article class="card gn" data-title="Gruppe A · Goldene Sammelkarten">
+      <div class="card-head"><h3>Gruppe A · Goldene Sammelkarten</h3><span class="chev">▾</span></div>
+      <div class="card-body">
+        <div class="task">
+          <p>Ein Müslihersteller legt in jede Packung eine Sammelkarte. $15\,\%$ aller Karten sind <b>goldene Karten</b>; sie werden zufällig und unabhängig voneinander auf die Packungen verteilt. Lina sammelt goldene Karten.</p>
+          <p><strong>a)</strong> Lina möchte mit einer Wahrscheinlichkeit von mindestens $90\,\%$ <b>mindestens eine</b> goldene Karte bekommen. Wie viele Packungen muss sie mindestens kaufen? Löst die Aufgabe <b>ohne Probieren</b> mit dem Gegenereignis und prüft das Ergebnis mit dem TI-Nspire.</p>
+          <p><strong>b)</strong> Für ein Poster braucht man <b>drei</b> goldene Karten. Wie viele Packungen muss Lina mindestens kaufen, um mit mindestens $90\,\%$ Wahrscheinlichkeit mindestens drei goldene Karten zu erhalten? Begründet, warum der Weg aus a) hier nicht mehr funktioniert.</p>
+          <p><strong>c)</strong> Wie viele Packungen reichen für b), wenn Lina sich mit $80\,\%$ Sicherheit zufriedengibt?</p>
+          <p><strong>d) Zurück ins Restaurant:</strong> Das Restaurant hat 40 Plätze; jeder Gast mit Reservierung erscheint mit einer Wahrscheinlichkeit von $80\,\%$. Wie viele Reservierungen darf der Manager <b>höchstens</b> annehmen, damit mit einer Wahrscheinlichkeit von mindestens $95\,\%$ alle erscheinenden Gäste einen Platz bekommen? Was ist hier anders als in b)?</p>
+          <p><strong>e)</strong> Erstellt euren Steckbrief (Vorlage unten).</p>
+        </div>
+        <div class="assess"><span class="lab">Stand der Gruppe:</span>
+          <button data-v="ok" type="button">✓ Fertig</button><button data-v="mid" type="button">~ Wir hängen</button><button data-v="ask" type="button">? Frage an Lehrer</button></div>
+        <div class="hints">
+          <div class="htitle">Hilfen</div>
+          <div class="htabs"><button type="button">Hilfe 1 · Gegenereignis</button><button type="button">Hilfe 2 · Wertetabelle</button><button type="button">Hilfe 3 · Richtung</button></div>
+          <div class="hpanel"><h4>Hilfe 1 · Mindestens eine</h4><p>$P(X\ge1)=1-P(X=0)=1-0{,}85^n$. Die Bedingung $1-0{,}85^n\ge0{,}9$ lässt sich nach $0{,}85^n$ umstellen und mit dem Logarithmus lösen. Achtung: $\ln(0{,}85)$ ist negativ.</p></div>
+          <div class="hpanel"><h4>Hilfe 2 · Eine Funktion von n</h4><p>Für „mindestens drei“ hängt die Wahrscheinlichkeit nicht mehr nur über eine Potenz von $n$ ab. Gebt in <span class="mpath">Graphs</span> die Funktion <code class="ti">f1(x)=binomCdf(x,0.15,3,x)</code> ein und lasst euch mit <span class="kbd">ctrl</span> <span class="kbd">T</span> die Wertetabelle anzeigen (Schrittweite 1). Sucht die erste Zeile mit einem Wert $\ge0{,}9$.</p></div>
+          <div class="hpanel"><h4>Hilfe 3 · Wächst oder fällt die Wahrscheinlichkeit?</h4><p>In b) <b>steigt</b> $P(X\ge3)$ mit $n$: Gesucht ist das <b>kleinste</b> $n$. Im Restaurant <b>fällt</b> $P(X\le40)$ mit $n$ – mehr Reservierungen machen es enger. Gesucht ist das <b>größte</b> $n$, für das die Bedingung noch gilt.</p></div>
+        </div>
+        <div class="sol-lock">🔒 Musterlösung – nach Freigabe durch den Lehrer sichtbar.</div>
+        <div class="sol"><div class="sh">✓ Musterlösung · Gruppe A</div><div class="sb">
+          <p><strong>a)</strong> $X$: Anzahl der goldenen Karten, binomialverteilt mit $n$ (gesucht) und $p=0{,}15$.</p>
+          <p>$P(X\ge1)=1-0{,}85^n\ge0{,}9 \iff 0{,}85^n\le0{,}1 \iff n\cdot\ln(0{,}85)\le\ln(0{,}1) \iff n\ge\dfrac{\ln(0{,}1)}{\ln(0{,}85)}\approx14{,}17$.</p>
+          <p>Beim Teilen durch $\ln(0{,}85)<0$ dreht sich das Ungleichheitszeichen. Kontrolle: $n=14$: $0{,}897$; $n=15$: $0{,}913$. Lina muss mindestens ${\color{#1a9e5c}\boldsymbol{15}}$ Packungen kaufen.</p>
+          <p><strong>b)</strong> Bedingung $P(X\ge3)\ge0{,}9$. Für „mindestens drei“ ist $P(X\ge3)=1-0{,}85^n-n\cdot0{,}15\cdot0{,}85^{n-1}-\ldots$ – das lässt sich nicht nach $n$ auflösen. Wertetabelle von <code class="ti">f1(x)=binomCdf(x,0.15,3,x)</code>:</p>
+          <div class="tw"><table class="vt"><tr><th>$n$</th><td>32</td><td>33</td><td class="hl">34</td><td>35</td></tr><tr><th>$P(X\ge3)$</th><td>$0{,}878$</td><td>$0{,}891$</td><td class="hl">$0{,}903$</td><td>$0{,}913$</td></tr></table></div>
+          <p>Lina muss mindestens ${\color{#1a9e5c}\boldsymbol{34}}$ Packungen kaufen.</p>
+          <p><strong>c)</strong> $n=27$: $0{,}793$; $n=28$: $0{,}813$. Bei $80\,\%$ reichen ${\color{#1a9e5c}\boldsymbol{28}}$ Packungen – sechs weniger.</p>
+          <p><strong>d)</strong> $X$: Anzahl der erscheinenden Gäste, $p=0{,}8$, $n$ gesucht. Bedingung $P(X\le40)\ge0{,}95$, TI: <code class="ti">f1(x)=binomCdf(x,0.8,0,40)</code>.</p>
+          <div class="tw"><table class="vt"><tr><th>$n$</th><td>44</td><td class="hl">45</td><td>46</td><td>47</td></tr><tr><th>$P(X\le40)$</th><td>$0{,}985$</td><td class="hl">$0{,}962$</td><td>$0{,}920$</td><td>$0{,}856$</td></tr></table></div>
+          <p>Der Manager darf <b>höchstens</b> ${\color{#1a9e5c}\boldsymbol{45}}$ Reservierungen annehmen. Anders als in b) fällt die Wahrscheinlichkeit mit wachsendem $n$; gesucht ist deshalb das größte $n$.</p>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="card gn" data-title="Gruppe A · Steckbrief „n gesucht“">
+      <div class="card-head"><h3>Gruppe A · Steckbrief „n gesucht“</h3><span class="chev">▾</span></div>
+      <div class="card-body">
+        <div class="task">
+          <p class="sbt">Steckbrief · <b>n gesucht</b> &nbsp;·&nbsp; Gruppe: ______________________</p>
+          <div class="sbf"><div class="sbl">1 · Fragestellung</div><div class="sbw"></div></div>
+          <div class="sbf"><div class="sbl">2 · Ansatz</div><div class="sbw"></div></div>
+          <div class="sbf"><div class="sbl">3 · Lösungsweg</div><div class="sbw tall"></div></div>
+          <div class="sbf"><div class="sbl">4 · TI-Anleitung</div><div class="sbw tall"></div></div>
+          <div class="sbf"><div class="sbl">5 · Stolperfalle</div><div class="sbw short"></div></div>
+        </div>
+        <div class="sol-lock">🔒 Muster-Steckbrief – nach Freigabe durch den Lehrer sichtbar.</div>
+        <div class="sol"><div class="sh">✓ Muster-Steckbrief · n gesucht</div><div class="sb">
+          <p><b>1 · Fragestellung:</b> Wie oft muss man einen Versuch mindestens (bzw. darf man ihn höchstens) durchführen, damit ein Ereignis mit einer vorgegebenen Mindestwahrscheinlichkeit eintritt? Gegeben: $p$, $k$, Mindestwahrscheinlichkeit; gesucht: $n$.</p>
+          <p><b>2 · Ansatz:</b> $X$ binomialverteilt mit $n$ (gesucht) und $p=0{,}15$; Bedingung $P(X\ge3)\ge0{,}9$.</p>
+          <p><b>3 · Lösungsweg:</b> Sonderfall „mindestens ein Treffer“: $1-(1-p)^n\ge\alpha$ mit dem Logarithmus lösen und <b>aufrunden</b>. Sonst: Wertetabelle der Funktion $n\mapsto P(\ldots)$ und den Übergang suchen, an dem die Bedingung erstmals (bzw. letztmals) erfüllt ist. Beide Nachbarwerte angeben: $n=33$: $0{,}891$; $n=34$: $0{,}903$ ⇒ mindestens 34 Packungen.</p>
+          <p><b>4 · TI-Anleitung:</b></p>
+          <ol class="steps">
+            <li>Neue Seite <span class="mpath">Graphs</span>, in der Eingabezeile <code class="ti">f1(x)=binomCdf(x,0.15,3,x)</code> (im Restaurant: <code class="ti">f1(x)=binomCdf(x,0.8,0,40)</code>).</li>
+            <li>Wertetabelle mit <span class="kbd">ctrl</span> <span class="kbd">T</span> einblenden (der Graph selbst bleibt leer, weil $n$ ganzzahlig sein muss).</li>
+            <li>In der Tabelle <span class="mpath">menu ▸ Tabelle ▸ Einstellungen</span>: Schrittweite 1, Start z.&nbsp;B. bei 20.</li>
+            <li>Nach unten scrollen bis zum Übergang über bzw. unter die geforderte Wahrscheinlichkeit.</li>
+          </ol>
+          <p><b>5 · Stolperfalle:</b> Beim Logarithmus dreht sich das Ungleichheitszeichen (Teilen durch eine negative Zahl). Und: Nicht immer ist das kleinste $n$ gesucht – im Restaurant ist es das größte.</p>
+        </div></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ================= GRUPPE B ================= -->
+  <section class="gp" data-stufe="P">
+    <div class="stufe-head">
+      <span class="stufe-badge">Gruppe B · p gesucht</span>
+      <span class="desc">Wie groß muss bzw. darf die Trefferwahrscheinlichkeit sein?</span>
+    </div>
+
+    <article class="card gp" data-title="Gruppe B · Das Freiwurf-Casting">
+      <div class="card-head"><h3>Gruppe B · Das Freiwurf-Casting</h3><span class="chev">▾</span></div>
+      <div class="card-body">
+        <div class="task">
+          <p>Die Basketball-AG stellt ein Turnierteam zusammen. Im Casting wirft jede Spielerin <b>20 Freiwürfe</b>; wer <b>mindestens 15</b> trifft, ist im Team. Wir nehmen an, dass jeder Wurf unabhängig von den anderen mit derselben Wahrscheinlichkeit $p$ trifft.</p>
+          <p><strong>a)</strong> Mia möchte das Casting mit einer Wahrscheinlichkeit von mindestens $90\,\%$ bestehen. Wie groß muss ihre Trefferwahrscheinlichkeit mindestens sein? Gebt das Ergebnis in ganzen Prozent an und begründet, in welche Richtung ihr rundet.</p>
+          <p><strong>b)</strong> Stellt die Wahrscheinlichkeit, das Casting zu bestehen, als Funktion von $p$ im Graphs-Fenster dar. Beschreibt den Verlauf des Graphen und bestimmt mit dem Graphen, ab welcher Trefferwahrscheinlichkeit man das Casting mit mindestens $50\,\%$ besteht.</p>
+          <p><strong>c)</strong> Die Trainerin überlegt, die Hürde auf <b>16 Treffer</b> anzuheben. Welche Trefferwahrscheinlichkeit bräuchte Mia dann für $90\,\%$?</p>
+          <p><strong>d) Zurück ins Restaurant:</strong> An Werktagen erscheinen Gäste mit Reservierung seltener. Der Manager möchte auch dann <b>48 Reservierungen</b> für seine 40 Plätze annehmen. Wie groß darf die Wahrscheinlichkeit, dass ein Gast erscheint, <b>höchstens</b> sein, damit mit mindestens $95\,\%$ Wahrscheinlichkeit alle erscheinenden Gäste einen Platz bekommen? Was ist hier anders als in a)?</p>
+          <p><strong>e)</strong> Erstellt euren Steckbrief (Vorlage unten).</p>
+        </div>
+        <div class="assess"><span class="lab">Stand der Gruppe:</span>
+          <button data-v="ok" type="button">✓ Fertig</button><button data-v="mid" type="button">~ Wir hängen</button><button data-v="ask" type="button">? Frage an Lehrer</button></div>
+        <div class="hints">
+          <div class="htitle">Hilfen</div>
+          <div class="htabs"><button type="button">Hilfe 1 · Bedingung</button><button type="button">Hilfe 2 · p als Variable</button><button type="button">Hilfe 3 · Runden</button></div>
+          <div class="hpanel"><h4>Hilfe 1 · Was muss gelten?</h4><p>$X$: Anzahl der Treffer bei 20 Würfen. Bestehen heißt $X\ge15$. Bedingung: $P(X\ge15)\ge0{,}9$, gesucht ist $p$.</p></div>
+          <div class="hpanel"><h4>Hilfe 2 · Funktion von p</h4><p>Jetzt ist $p$ die Variable: <code class="ti">f1(x)=binomCdf(20,x,15,20)</code>. In <span class="mpath">Graphs</span> zusätzlich <code class="ti">f2(x)=0.9</code> eintragen und mit <span class="mpath">menu ▸ Graph analysieren ▸ Schnittpunkt</span> den Schnittpunkt bestimmen – oder in der Wertetabelle die Schrittweite 0.01 wählen.</p></div>
+          <div class="hpanel"><h4>Hilfe 3 · Aufrunden oder abrunden?</h4><p>Prüft den gerundeten Wert: Erfüllt er die Bedingung noch? Bei Mia <b>steigt</b> die Wahrscheinlichkeit mit $p$ – man muss aufrunden. Im Restaurant <b>fällt</b> $P(X\le40)$ mit $p$ – dort wird abgerundet.</p></div>
+        </div>
+        <div class="sol-lock">🔒 Musterlösung – nach Freigabe durch den Lehrer sichtbar.</div>
+        <div class="sol"><div class="sh">✓ Musterlösung · Gruppe B</div><div class="sb">
+          <p><strong>a)</strong> $X$: Anzahl der Treffer, binomialverteilt mit $n=20$ und $p$ (gesucht). Bedingung $P(X\ge15)\ge0{,}9$.</p>
+          <div class="tw"><table class="vt"><tr><th>$p$</th><td>$0{,}82$</td><td>$0{,}83$</td><td class="hl">$0{,}84$</td><td>$0{,}85$</td></tr><tr><th>$P(X\ge15)$</th><td>$0{,}864$</td><td>$0{,}890$</td><td class="hl">$0{,}913$</td><td>$0{,}933$</td></tr></table></div>
+          <p>Schnittpunkt mit $y=0{,}9$ bei $p\approx0{,}834$. Weil die Wahrscheinlichkeit mit $p$ steigt, wird <b>aufgerundet</b>: Mia braucht eine Trefferwahrscheinlichkeit von mindestens ${\color{#1a9e5c}\boldsymbol{84\,\%}}$ ($83\,\%$ reicht nicht).</p>
+          <p><strong>b)</strong> Der Graph steigt von $0$ (bei $p=0$) s-förmig auf $1$ (bei $p=1$): Je besser die Spielerin, desto wahrscheinlicher besteht sie. Der Anstieg ist zwischen etwa $0{,}6$ und $0{,}9$ am stärksten. Schnittpunkt mit $y=0{,}5$: $p\approx0{,}721$; also ab etwa ${\color{#1a9e5c}\boldsymbol{73\,\%}}$ ($0{,}72$ liefert $0{,}495$).</p>
+          <p><strong>c)</strong> $P(X\ge16)\ge0{,}9$: Schnittpunkt bei $p\approx0{,}873$; $0{,}87$: $0{,}892$; $0{,}88$: $0{,}917$. Mia bräuchte ${\color{#1a9e5c}\boldsymbol{88\,\%}}$.</p>
+          <p><strong>d)</strong> $X$: Anzahl der erscheinenden Gäste, $n=48$, $p$ gesucht. Bedingung $P(X\le40)\ge0{,}95$; TI: <code class="ti">f1(x)=binomCdf(48,x,0,40)</code>.</p>
+          <div class="tw"><table class="vt"><tr><th>$p$</th><td>$0{,}73$</td><td class="hl">$0{,}74$</td><td>$0{,}75$</td><td>$0{,}80$</td></tr><tr><th>$P(X\le40)$</th><td>$0{,}968$</td><td class="hl">$0{,}955$</td><td>$0{,}939$</td><td>$0{,}771$</td></tr></table></div>
+          <p>Schnittpunkt bei $p\approx0{,}743$. Die Wahrscheinlichkeit <b>fällt</b> mit $p$, deshalb wird <b>abgerundet</b>: höchstens ${\color{#1a9e5c}\boldsymbol{74\,\%}}$. Bei den üblichen $80\,\%$ sind 48 Reservierungen zu viele.</p>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="card gp" data-title="Gruppe B · Steckbrief „p gesucht“">
+      <div class="card-head"><h3>Gruppe B · Steckbrief „p gesucht“</h3><span class="chev">▾</span></div>
+      <div class="card-body">
+        <div class="task">
+          <p class="sbt">Steckbrief · <b>p gesucht</b> &nbsp;·&nbsp; Gruppe: ______________________</p>
+          <div class="sbf"><div class="sbl">1 · Fragestellung</div><div class="sbw"></div></div>
+          <div class="sbf"><div class="sbl">2 · Ansatz</div><div class="sbw"></div></div>
+          <div class="sbf"><div class="sbl">3 · Lösungsweg</div><div class="sbw tall"></div></div>
+          <div class="sbf"><div class="sbl">4 · TI-Anleitung</div><div class="sbw tall"></div></div>
+          <div class="sbf"><div class="sbl">5 · Stolperfalle</div><div class="sbw short"></div></div>
+        </div>
+        <div class="sol-lock">🔒 Muster-Steckbrief – nach Freigabe durch den Lehrer sichtbar.</div>
+        <div class="sol"><div class="sh">✓ Muster-Steckbrief · p gesucht</div><div class="sb">
+          <p><b>1 · Fragestellung:</b> Wie groß muss (bzw. darf) die Trefferwahrscheinlichkeit mindestens (bzw. höchstens) sein, damit ein Ereignis mit einer vorgegebenen Mindestwahrscheinlichkeit eintritt? Gegeben: $n$, $k$, Mindestwahrscheinlichkeit; gesucht: $p$.</p>
+          <p><b>2 · Ansatz:</b> $X$ binomialverteilt mit $n=20$ und $p$ (gesucht); Bedingung $P(X\ge15)\ge0{,}9$.</p>
+          <p><b>3 · Lösungsweg:</b> Die Wahrscheinlichkeit als Funktion von $p$ auffassen; Schnittpunkt mit der Geraden $y=0{,}9$ bestimmen ($p\approx0{,}834$). Danach in die sichere Richtung runden und mit dem gerundeten Wert prüfen: $0{,}83$: $0{,}890$ (zu klein), $0{,}84$: $0{,}913$ ⇒ mindestens $84\,\%$.</p>
+          <p><b>4 · TI-Anleitung:</b></p>
+          <ol class="steps">
+            <li><span class="mpath">Graphs</span>: <code class="ti">f1(x)=binomCdf(20,x,15,20)</code> und <code class="ti">f2(x)=0.9</code> eingeben.</li>
+            <li><span class="mpath">menu ▸ Fenster ▸ Fenstereinstellungen</span>: $x$ von 0 bis 1, $y$ von 0 bis 1.</li>
+            <li><span class="mpath">menu ▸ Graph analysieren ▸ Schnittpunkt</span>, untere und obere Schranke um den Schnittpunkt klicken.</li>
+            <li>Kontrolle: Wertetabelle (<span class="kbd">ctrl</span> <span class="kbd">T</span>) mit Schrittweite 0.01.</li>
+          </ol>
+          <p><b>5 · Stolperfalle:</b> Nicht automatisch runden! Ob auf- oder abgerundet wird, hängt davon ab, ob die Wahrscheinlichkeit mit $p$ steigt (Casting) oder fällt (Restaurant). Immer den gerundeten Wert einsetzen und prüfen.</p>
+        </div></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ================= GRUPPE C ================= -->
+  <section class="gk" data-stufe="K">
+    <div class="stufe-head">
+      <span class="stufe-badge">Gruppe C · k gesucht</span>
+      <span class="desc">Welche Trefferzahl wird mit vorgegebener Wahrscheinlichkeit nicht überschritten?</span>
+    </div>
+
+    <article class="card gk" data-title="Gruppe C · Die Mensa plant">
+      <div class="card-head"><h3>Gruppe C · Die Mensa plant</h3><span class="chev">▾</span></div>
+      <div class="card-body">
+        <div class="task">
+          <p>Für den Projekttag haben sich <b>150</b> Schülerinnen und Schüler zum Mittagessen in der Mensa angemeldet. Erfahrungsgemäß kommt jede angemeldete Person unabhängig von den anderen mit einer Wahrscheinlichkeit von $70\,\%$ tatsächlich zum Essen.</p>
+          <p><strong>a)</strong> Wie viele Essen muss die Küche mindestens vorbereiten, damit mit einer Wahrscheinlichkeit von mindestens $95\,\%$ alle, die kommen, ein Essen bekommen?</p>
+          <p><strong>b)</strong> Die Schulleitung möchte $99\,\%$ Sicherheit. Wie viele Essen sind dann nötig? Wie viele Essen bleiben im Mittel übrig, wenn die Küche die Anzahl aus a) bzw. b) vorbereitet? Rechnet dazu näherungsweise mit dem Erwartungswert.</p>
+          <p><strong>c)</strong> Vergleicht mit Kapitel IX.5: Wie viele Standardabweichungen liegt euer Ergebnis aus a) über dem Erwartungswert? Mit welcher Wahrscheinlichkeit reichen $\mu+2\sigma$ (abgerundet) Essen?</p>
+          <p><strong>d) Zurück ins Restaurant:</strong> Der Manager nimmt <b>48 Reservierungen</b> an; jeder Gast erscheint mit $80\,\%$. Wie viele Plätze bräuchte er mindestens, damit mit mindestens $95\,\%$ Wahrscheinlichkeit alle erscheinenden Gäste einen Platz bekommen?</p>
+          <p><strong>e)</strong> Erstellt euren Steckbrief (Vorlage unten).</p>
+        </div>
+        <div class="assess"><span class="lab">Stand der Gruppe:</span>
+          <button data-v="ok" type="button">✓ Fertig</button><button data-v="mid" type="button">~ Wir hängen</button><button data-v="ask" type="button">? Frage an Lehrer</button></div>
+        <div class="hints">
+          <div class="htitle">Hilfen</div>
+          <div class="htabs"><button type="button">Hilfe 1 · Bedingung</button><button type="button">Hilfe 2 · Wertetabelle</button><button type="button">Hilfe 3 · Reste</button></div>
+          <div class="hpanel"><h4>Hilfe 1 · Wann reichen k Essen?</h4><p>$X$: Anzahl der Personen, die kommen ($n=150$, $p=0{,}7$). $k$ Essen reichen genau dann, wenn $X\le k$. Bedingung: $P(X\le k)\ge0{,}95$, gesucht ist das kleinste $k$.</p></div>
+          <div class="hpanel"><h4>Hilfe 2 · k als Variable</h4><p><code class="ti">f1(x)=binomCdf(150,0.7,0,x)</code>, dann Wertetabelle mit Schrittweite 1. Startet in der Nähe des Erwartungswerts $\mu=105$. Alternativ: Verteilungstabelle mit <code class="ti">cumulativesum(wkt)</code> wie in IX.4.</p></div>
+          <div class="hpanel"><h4>Hilfe 3 · Übrig gebliebene Essen</h4><p>Im Mittel kommen $\mu=150\cdot0{,}7$ Personen. Bereitet man $k$ Essen vor, bleiben im Mittel etwa $k-\mu$ übrig. $\sigma=\sqrt{150\cdot0{,}7\cdot0{,}3}$.</p></div>
+        </div>
+        <div class="sol-lock">🔒 Musterlösung – nach Freigabe durch den Lehrer sichtbar.</div>
+        <div class="sol"><div class="sh">✓ Musterlösung · Gruppe C</div><div class="sb">
+          <p><strong>a)</strong> $X$: Anzahl der Personen, die kommen; binomialverteilt mit $n=150$, $p=0{,}7$. Bedingung $P(X\le k)\ge0{,}95$.</p>
+          <div class="tw"><table class="vt"><tr><th>$k$</th><td>112</td><td>113</td><td class="hl">114</td><td>115</td><td>116</td><td>117</td><td class="hl">118</td></tr><tr><th>$P(X\le k)$</th><td>$0{,}911$</td><td>$0{,}937$</td><td class="hl">$0{,}957$</td><td>$0{,}972$</td><td>$0{,}982$</td><td>$0{,}989$</td><td class="hl">$0{,}993$</td></tr></table></div>
+          <p>Die Küche muss mindestens ${\color{#1a9e5c}\boldsymbol{114}}$ Essen vorbereiten.</p>
+          <p><strong>b)</strong> Für $99\,\%$: ${\color{#1a9e5c}\boldsymbol{118}}$ Essen ($117$: $0{,}989$). Mit $\mu=105$ bleiben im Mittel etwa $114-105=9$ bzw. $118-105=13$ Essen übrig. Die zusätzlichen 4 Prozentpunkte Sicherheit kosten etwa 4 Essen mehr.</p>
+          <p><strong>c)</strong> $\sigma=\sqrt{31{,}5}\approx5{,}61$; $\frac{114-105}{5{,}61}\approx1{,}6$: Das Ergebnis liegt etwa $1{,}6\,\sigma$ über $\mu$. $\mu+2\sigma\approx116{,}2$, also 116 Essen: $P(X\le116)\approx0{,}982$.</p>
+          <p><strong>d)</strong> $n=48$, $p=0{,}8$: $P(X\le42)\approx0{,}938$; $P(X\le43)\approx0{,}975$. Er bräuchte mindestens ${\color{#1a9e5c}\boldsymbol{43}}$ Plätze.</p>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="card gk" data-title="Gruppe C · Steckbrief „k gesucht“">
+      <div class="card-head"><h3>Gruppe C · Steckbrief „k gesucht“</h3><span class="chev">▾</span></div>
+      <div class="card-body">
+        <div class="task">
+          <p class="sbt">Steckbrief · <b>k gesucht</b> &nbsp;·&nbsp; Gruppe: ______________________</p>
+          <div class="sbf"><div class="sbl">1 · Fragestellung</div><div class="sbw"></div></div>
+          <div class="sbf"><div class="sbl">2 · Ansatz</div><div class="sbw"></div></div>
+          <div class="sbf"><div class="sbl">3 · Lösungsweg</div><div class="sbw tall"></div></div>
+          <div class="sbf"><div class="sbl">4 · TI-Anleitung</div><div class="sbw tall"></div></div>
+          <div class="sbf"><div class="sbl">5 · Stolperfalle</div><div class="sbw short"></div></div>
+        </div>
+        <div class="sol-lock">🔒 Muster-Steckbrief – nach Freigabe durch den Lehrer sichtbar.</div>
+        <div class="sol"><div class="sh">✓ Muster-Steckbrief · k gesucht</div><div class="sb">
+          <p><b>1 · Fragestellung:</b> Welche Anzahl (Essen, Plätze, Ersatzteile …) muss man mindestens bereithalten, damit sie mit einer vorgegebenen Mindestwahrscheinlichkeit ausreicht? Gegeben: $n$, $p$, Mindestwahrscheinlichkeit; gesucht: $k$.</p>
+          <p><b>2 · Ansatz:</b> $X$ binomialverteilt mit $n=150$ und $p=0{,}7$; Bedingung $P(X\le k)\ge0{,}95$, kleinstes $k$ gesucht.</p>
+          <p><b>3 · Lösungsweg:</b> Kumulierte Wahrscheinlichkeiten $F(k)$ in der Nähe des Erwartungswerts tabellieren; das erste $k$ mit $F(k)\ge0{,}95$ ist die Lösung: $F(113)\approx0{,}937$, $F(114)\approx0{,}957$ ⇒ 114 Essen. Plausibilitätscheck: etwas oberhalb von $\mu=105$, unterhalb von $\mu+2\sigma\approx116$.</p>
+          <p><b>4 · TI-Anleitung:</b></p>
+          <ol class="steps">
+            <li><span class="mpath">Graphs</span>: <code class="ti">f1(x)=binomCdf(150,0.7,0,x)</code>.</li>
+            <li>Wertetabelle mit <span class="kbd">ctrl</span> <span class="kbd">T</span>; in <span class="mpath">menu ▸ Tabelle ▸ Einstellungen</span> Start 105, Schrittweite 1.</li>
+            <li>Erste Zeile mit Wert $\ge0{,}95$ suchen.</li>
+            <li>Alternative: Lists &amp; Spreadsheet, Spalte <code class="ti">k:=seq(t,t,100,125)</code>, Nachbarspalte <code class="ti">=binomCdf(150,0.7,0,k)</code>.</li>
+          </ol>
+          <p><b>5 · Stolperfalle:</b> „Reicht aus“ heißt $X\le k$ (nicht $X\ge k$). Und nicht $\mu$ als Antwort nehmen: Mit 105 Essen reicht es nur in gut der Hälfte der Fälle.</p>
+        </div></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ================= PRÄSENTATION & SICHERUNG ================= -->
+  <section class="sG" data-stufe="G">
+    <div class="stufe-head">
+      <span class="stufe-badge">Präsentation &amp; Sicherung</span>
+      <span class="desc">Alle drei Fälle im Vergleich</span>
+    </div>
+
+    <article class="card sG" data-title="Präsentation · Übersichtstabelle">
+      <div class="card-head"><h3>Präsentation · Übersichtstabelle</h3><span class="chev">▾</span></div>
+      <div class="card-body">
+        <div class="task">
+          <p>Füllt die Tabelle während der Präsentationen aus. Rechnet die Restaurant-Frage jeder Gruppe mit ihrer TI-Anleitung nach.</p>
+          <div class="tw"><table class="vt blank">
+            <tr><th></th><th>n gesucht</th><th>p gesucht</th><th>k gesucht</th></tr>
+            <tr><th>Sachkontext</th><td></td><td></td><td></td></tr>
+            <tr><th>gegeben</th><td></td><td></td><td></td></tr>
+            <tr><th>Bedingung (Ungleichung)</th><td></td><td></td><td></td></tr>
+            <tr><th>Lösungsverfahren</th><td></td><td></td><td></td></tr>
+            <tr><th>TI-Nspire</th><td></td><td></td><td></td></tr>
+            <tr><th>Runden / Richtung</th><td></td><td></td><td></td></tr>
+            <tr><th>Restaurant-Frage</th><td></td><td></td><td></td></tr>
+          </table></div>
+        </div>
+        <div class="sol-lock">🔒 Ausgefüllte Tabelle – nach Freigabe durch den Lehrer sichtbar.</div>
+        <div class="sol"><div class="sh">✓ Übersichtstabelle</div><div class="sb">
+          <div class="tw"><table class="vt left">
+            <tr><th></th><th>n gesucht</th><th>p gesucht</th><th>k gesucht</th></tr>
+            <tr><th>Sachkontext</th><td>Sammelkarten: Wie viele Packungen?</td><td>Freiwurf-Casting: Welche Trefferquote?</td><td>Mensa: Wie viele Essen?</td></tr>
+            <tr><th>gegeben</th><td>$p=0{,}15$, $k$, $90\,\%$</td><td>$n=20$, $k=15$, $90\,\%$</td><td>$n=150$, $p=0{,}7$, $95\,\%$</td></tr>
+            <tr><th>Bedingung</th><td>$P(X\ge3)\ge0{,}9$</td><td>$P(X\ge15)\ge0{,}9$</td><td>$P(X\le k)\ge0{,}95$</td></tr>
+            <tr><th>Verfahren</th><td>„mind. ein“: Logarithmus; sonst Wertetabelle in $n$</td><td>Graph in $p$ und Schnittpunkt, Wertetabelle mit 0.01</td><td>Wertetabelle in $k$ (kumuliert)</td></tr>
+            <tr><th>TI-Nspire</th><td><code class="ti">binomCdf(x,0.15,3,x)</code></td><td><code class="ti">binomCdf(20,x,15,20)</code></td><td><code class="ti">binomCdf(150,0.7,0,x)</code></td></tr>
+            <tr><th>Runden</th><td>ganzzahlig, kleinstes bzw. größtes $n$</td><td>in die sichere Richtung, prüfen</td><td>kleinstes $k$</td></tr>
+            <tr><th>Restaurant</th><td>höchstens 45 Reservierungen</td><td>höchstens $74\,\%$ Erscheinen bei 48</td><td>mindestens 43 Plätze bei 48</td></tr>
+          </table></div>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="card sG" data-title="Sicherung · Probleme lösen mit der Binomialverteilung">
+      <div class="card-head"><h3>Sicherung · Probleme lösen mit der Binomialverteilung</h3><span class="chev">▾</span></div>
+      <div class="card-body">
+        <div class="merk">
+          <p><b>Vier Größen:</b> Bei einer binomialverteilten Zufallsgröße $X$ hängen $n$, $p$, $k$ und die Wahrscheinlichkeit (z.&nbsp;B. $P(X\le k)$ oder $P(X\ge k)$) zusammen. Sind drei gegeben, sucht man die vierte so, dass eine <b>Bedingung</b> wie $P(\ldots)\ge0{,}95$ erfüllt ist.</p>
+          <p><b>Vorgehen:</b> (1) $X$ und Verteilung angeben, (2) Bedingung als Ungleichung aufschreiben, (3) die gesuchte Größe als Variable einer Funktion auffassen und mit Wertetabelle oder Graph den Übergang suchen, (4) beide Nachbarwerte angeben und im Sachkontext antworten.</p>
+          <div class="tw"><table class="vt left">
+            <tr><th>gesucht</th><th>Funktion am TI-Nspire</th><th>Hinweis</th></tr>
+            <tr><td>$n$</td><td><code class="ti">f1(x)=binomCdf(x,p,a,b)</code>, Schrittweite 1</td><td>Sonderfall „mindestens ein Treffer“: $1-(1-p)^n\ge\alpha$ mit dem Logarithmus</td></tr>
+            <tr><td>$p$</td><td><code class="ti">f1(x)=binomCdf(n,x,a,b)</code>, Graph und Schnittpunkt</td><td>auf die geforderte Genauigkeit runden, Wert prüfen</td></tr>
+            <tr><td>$k$</td><td><code class="ti">f1(x)=binomCdf(n,p,0,x)</code>, Schrittweite 1</td><td>erstes $k$ mit $P(X\le k)\ge\alpha$</td></tr>
+          </table></div>
+          <p><b>Richtung beachten:</b> Ob das kleinste oder das größte $n$ bzw. $p$ gesucht ist, hängt davon ab, ob die Wahrscheinlichkeit mit der gesuchten Größe <b>wächst</b> oder <b>fällt</b>. Gerundet wird immer so, dass die Bedingung erfüllt bleibt.</p>
+          <p><b>Modellannahme:</b> Alle Versuche sind unabhängig und haben dieselbe Trefferwahrscheinlichkeit. In Sachkontexten (Gäste, die gemeinsam kommen; Spielerinnen, die nervös werden) ist das oft nur näherungsweise richtig.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="card sG" data-title="Die Entscheidung des Managers">
+      <div class="card-head"><h3>Die Entscheidung des Managers</h3><span class="chev">▾</span></div>
+      <div class="card-body">
+        <div class="task">
+          <p>Zurück zum Einstieg: Das Restaurant hat 40 Plätze, Gäste mit Reservierung erscheinen mit $80\,\%$. Der höchste mittlere Gewinn ergab sich in der Simulation bei etwa 48 Reservierungen – dann wird aber an fast jedem vierten Abend ein Gast abgewiesen.</p>
+          <p>Die drei Gruppen haben drei Möglichkeiten berechnet, wie der Manager reagieren kann. Formuliert eine begründete Empfehlung (3–4 Sätze). Berücksichtigt dabei auch, welche Modellannahmen fraglich sind.</p>
+        </div>
+        <div class="sol-lock">🔒 Erwartungshorizont – nach Freigabe durch den Lehrer sichtbar.</div>
+        <div class="sol"><div class="sh">✓ Erwartungshorizont</div><div class="sb">
+          <p><b>Option n:</b> höchstens 45 Reservierungen (Abweisung an höchstens $5\,\%$ der Abende). <b>Option k:</b> bei 48 Reservierungen drei Plätze mehr (43). <b>Option p:</b> 48 Reservierungen nur, wenn höchstens $74\,\%$ der Gäste erscheinen (z.&nbsp;B. werktags).</p>
+          <p>Mögliche Empfehlung: Am Wochenende höchstens 45 Reservierungen; werktags (geringere Erscheinensquote) mehr. Mit drei Zusatzplätzen auf der Terrasse sind auch 48 vertretbar. Kritisch: Gruppen erscheinen gemeinsam (keine Unabhängigkeit), und die Erscheinensquote schwankt mit Wetter und Wochentag.</p>
+        </div></div>
+      </div>
+    </article>
+  </section>
+
+</div>
+
+<!-- OneNote-Export -->
+<div class="onbar" id="onbar">
+  <span id="on-count">0 ausgewählt</span>
+  <label id="on-sol-lab" class="dis" title="Erst nach Freischalten der Musterlösungen"><input type="checkbox" id="on-sol" disabled> mit Musterlösung</label>
+  <button class="go" id="on-go" type="button">📋 Als Bild für OneNote kopieren</button>
+  <button class="clr" id="on-clr" type="button">Auswahl aufheben</button>
+</div>
+<div class="ontoast" id="ontoast"></div>
+<div class="onmodal" id="onmodal"><div class="box">
+  <p style="margin:0 0 8px"><b>Kopieren direkt in die Zwischenablage ist in diesem Browser nicht möglich.</b> Bild mit Rechtsklick (bzw. lange tippen) kopieren oder speichern und in OneNote einfügen.</p>
+  <img id="on-img" alt="Aufgaben als Bild">
+  <p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a id="on-dl" download="aufgaben.png" class="on-copy" style="text-decoration:none">⬇ Bild speichern</a><button class="on-copy" id="on-close" type="button">Schließen</button></p>
+</div></div>
+<div id="on-stage" aria-hidden="true"></div>
+
+<footer class="bot">
+  Mathematik Oberstufe LK · Q2 · Kapitel IX · Binomialverteilung<br>
+  <a href="../">← Zurück zu Kapitel IX.6</a> · <a href="../../index.html#kap-ix">Stochastik-Übersicht</a>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  /* ---------- Histogramme (SVG) ---------- */
+  var NS='http://www.w3.org/2000/svg';
+  function mk(tag,a,p){ var e=document.createElementNS(NS,tag); for(var k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; }
+  function tx(p,x,y,s,a){ var t=mk('text',Object.assign({x:x,y:y,'text-anchor':'middle','font-family':'-apple-system,Segoe UI,Arial,sans-serif','font-size':11,fill:'#5c6472'},a||{}),p); t.textContent=s; return t; }
+  function nCr(n,k){ if(k<0||k>n) return 0; var r=1; for(var i=1;i<=k;i++) r=r*(n-k+i)/i; return r; }
+  function B(n,p,k){ return nCr(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k); }
+  function de(x,d){ return x.toFixed(d).replace('.',','); }
+  document.querySelectorAll('[data-hist]').forEach(function(box){
+    var s=JSON.parse(box.getAttribute('data-hist'));
+    var n=s.n, p=s.p, W=s.w||320, H=s.h||200;
+    var k0=s.from!=null?s.from:0, k1=s.to!=null?s.to:(s.xmax!=null?s.xmax:n);
+    var vals=[]; for(var k=0;k<=n;k++) vals.push(B(n,p,k));
+    var mx=0; for(k=k0;k<=Math.min(k1,n);k++) mx=Math.max(mx,vals[k]);
+    var ymax=s.ymax||Math.ceil(mx*20+0.4)/20;
+    var m={l:s.noy?14:40,r:10,t:s.noy?(s.lab?22:12):24,b:30}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+    var svg=mk('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Histogramm n = '+n+', p = '+de(p,2)},box);
+    var nb=k1-k0+1, bw=iw/nb, X=function(k){ return m.l+bw*(k-k0+0.5); }, Y=function(v){ return m.t+ih*(1-v/ymax); };
+    var step=s.grid||(ymax>0.3?0.1:0.05);
+    if(!s.noy){ for(var v=0;v<=ymax+1e-9;v+=step){ mk('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:'#e3e6eb'},svg); tx(svg,m.l-5,Y(v)+4,de(v,2),{'text-anchor':'end','font-size':10}); } tx(svg,m.l-4,m.t-6,'P(X = k)',{'text-anchor':'start','font-size':10}); }
+    var hl=s.hl||[], hl2=s.hl2||[];
+    for(k=k0;k<=Math.min(k1,n);k++){
+      var c=hl.indexOf(k)>=0?'#e8a800':hl2.indexOf(k)>=0?'#d4760a':(s.plain?'#5b8fc7':'#8fb3d9');
+      mk('rect',{x:X(k)-bw/2,y:Y(vals[k]),width:bw,height:Y(0)-Y(vals[k]),fill:c,stroke:'#2c5f8a','stroke-width':bw>6?0.8:0.3},svg);
+    }
+    mk('line',{x1:m.l,x2:W-m.r,y1:Y(0),y2:Y(0),stroke:'#1c1f26','stroke-width':1.2},svg);
+    var every=nb>36?10:nb>18?5:nb>12?2:1;
+    for(k=k0;k<=k1;k++){ if((k-k0)%every===0 || k===k0) tx(svg,X(k),H-m.b+14,k,{'font-size':10}); }
+    tx(svg,W-m.r,H-4,'k',{'text-anchor':'end','font-size':10,'font-style':'italic'});
+    if(s.mu){ var mu=Math.round(n*p*1000)/1000, xm=X(mu); mk('line',{x1:xm,x2:xm,y1:m.t,y2:Y(0),stroke:'#1a9e5c','stroke-width':2,'stroke-dasharray':'5 3'},svg); tx(svg,xm+4,m.t+10,'μ = '+de(mu,mu%1?1:0),{'text-anchor':'start','font-size':10,'font-weight':700,fill:'#1a9e5c'}); }
+    if(s.sig){ var mu0=n*p, sg=Math.sqrt(n*p*(1-p)); s.sig.forEach(function(c){ [-1,1].forEach(function(d){ var xv=mu0+d*c*sg; if(xv<k0-0.5||xv>k1+0.5) return; var xx=X(xv); mk('line',{x1:xx,x2:xx,y1:m.t,y2:Y(0),stroke:c===1?'#b58200':'#d4760a','stroke-width':1.4,'stroke-dasharray':'4 3'},svg); tx(svg,xx,m.t-3,(d<0?'μ−':'μ+')+(c===1?'':c)+'σ',{'font-size':9,'font-weight':700,fill:c===1?'#b58200':'#d4760a'}); }); }); var xm2=X(mu0); mk('line',{x1:xm2,x2:xm2,y1:m.t,y2:Y(0),stroke:'#1c1f26','stroke-width':1.6},svg); tx(svg,xm2,m.t-3,'μ',{'font-size':10,'font-weight':700,fill:'#1c1f26'}); }
+    if(s.mark!=null){ var km=s.mark; mk('rect',{x:X(km)-bw/2,y:Y(vals[km]),width:bw,height:Y(0)-Y(vals[km]),fill:'#c0392b',stroke:'#7a1f16','stroke-width':0.8},svg); }
+    if(s.lab) tx(svg,W-m.r,13,s.lab,{'text-anchor':'end','font-size':12,'font-weight':700,fill:'#1c1f26'});
+  });
+
+  /* ---------- Treppengraphen (SVG) ---------- */
+  document.querySelectorAll('[data-stair]').forEach(function(box){
+    var s=JSON.parse(box.getAttribute('data-stair')), n=s.n, p=s.p, W=s.w||320, H=s.h||210;
+    var F=[], acc=0; for(var k=0;k<=n;k++){ acc+=B(n,p,k); F.push(Math.min(acc,1)); }
+    var extra=s.bars?60:14, m={l:40,r:extra,t:16,b:30}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+    var svg=mk('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Treppengraph n = '+n},box);
+    var X=function(x){ return m.l+iw*(x+0.5)/(n+1.5); }, Y=function(v){ return m.t+ih*(1-v); };
+    for(var v=0;v<=1.0001;v+=0.2){ mk('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:'#e3e6eb'},svg); tx(svg,m.l-5,Y(v)+4,de(v,1),{'text-anchor':'end','font-size':10}); }
+    tx(svg,m.l-4,m.t-5,'P(X ≤ x)',{'text-anchor':'start','font-size':10});
+    mk('line',{x1:m.l,x2:W-m.r,y1:Y(0),y2:Y(0),stroke:'#1c1f26','stroke-width':1.2},svg);
+    mk('line',{x1:X(-0.5),x2:X(0),y1:Y(0),y2:Y(0),stroke:'#2c5f8a','stroke-width':2.2},svg);
+    for(k=0;k<=n;k++){ var x2=k<n?X(k+1):X(n+0.9);
+      mk('line',{x1:X(k),x2:x2,y1:Y(F[k]),y2:Y(F[k]),stroke:'#2c5f8a','stroke-width':2.2},svg);
+      mk('circle',{cx:X(k),cy:Y(F[k]),r:2.6,fill:'#2c5f8a'},svg);
+      if(k<n) mk('circle',{cx:x2,cy:Y(F[k]),r:2.4,fill:'#fff',stroke:'#2c5f8a','stroke-width':1.2},svg); }
+    var every=n>24?5:n>10?2:1; for(k=0;k<=n;k+=every) tx(svg,X(k),H-m.b+14,k,{'font-size':10});
+    tx(svg,X(n+0.9),H-4,'x',{'text-anchor':'end','font-size':10,'font-style':'italic'});
+    (s.seg||[]).forEach(function(g){ var xs=X(g[1])+4; mk('line',{x1:xs,x2:xs,y1:Y(F[g[0]]),y2:Y(F[g[1]]),stroke:g[2],'stroke-width':4,'stroke-linecap':'round'},svg); });
+    (s.bars||[]).forEach(function(g,i){ var lo=g[0]===0?0:F[g[0]], hi=F[g[1]], xb=W-m.r+14+i*0; 
+      mk('line',{x1:xb,x2:xb,y1:Y(lo),y2:Y(hi),stroke:g[2],'stroke-width':5},svg);
+      mk('line',{x1:xb-5,x2:xb+5,y1:Y(lo),y2:Y(lo),stroke:g[2],'stroke-width':1.5},svg); mk('line',{x1:xb-5,x2:xb+5,y1:Y(hi),y2:Y(hi),stroke:g[2],'stroke-width':1.5},svg);
+      tx(svg,xb+8,(Y(lo)+Y(hi))/2+4,g[3],{'text-anchor':'start','font-size':12,'font-weight':700,fill:g[2]}); });
+    (s.pts||[]).forEach(function(q){ var cx=X(q[0]), cy=Y(F[q[0]]); mk('path',{d:'M'+(cx-4)+' '+(cy-4)+'L'+(cx+4)+' '+(cy+4)+'M'+(cx-4)+' '+(cy+4)+'L'+(cx+4)+' '+(cy-4),stroke:'#c0392b','stroke-width':2},svg); tx(svg,cx-6,cy-7,q[1],{'text-anchor':'end','font-size':12,'font-weight':700,fill:'#1c1f26'}); });
+  });
+
+  /* ---------- KaTeX ---------- */
+  function render(){
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [ {left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false} ],
+        throwOnError:false
+      });
+    }
+  }
+  if (window.renderMathInElement) render(); else window.addEventListener('load', render);
+
+  /* ---------- Karten auf/zu ---------- */
+  document.querySelectorAll('.card-head').forEach(function(h){
+    h.addEventListener('click', function(){ h.parentElement.classList.toggle('open'); });
+  });
+
+  /* ---------- Hilfe-Reiter ---------- */
+  document.querySelectorAll('.hints').forEach(function(box){
+    var tabs=box.querySelectorAll('.htabs button'), panels=box.querySelectorAll('.hpanel');
+    tabs.forEach(function(tab,i){
+      tab.addEventListener('click', function(){
+        var wasOn=tab.classList.contains('on');
+        tabs.forEach(function(t){ t.classList.remove('on'); });
+        panels.forEach(function(p){ p.classList.remove('on'); });
+        if (!wasOn){ tab.classList.add('on'); if (panels[i]) panels[i].classList.add('on'); }
+      });
+    });
+  });
+
+  /* ---------- Selbsteinschätzung ---------- */
+  document.querySelectorAll('.assess').forEach(function(box){
+    var btns=box.querySelectorAll('button');
+    btns.forEach(function(b){
+      b.addEventListener('click', function(){
+        var wasOn=b.classList.contains('on');
+        btns.forEach(function(x){ x.classList.remove('on'); });
+        if (!wasOn) b.classList.add('on');
+      });
+    });
+  });
+
+  /* ---------- Filter ---------- */
+  document.querySelectorAll('.filters button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.filters button').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      var f=b.dataset.f;
+      document.querySelectorAll('section[data-stufe]').forEach(function(sec){
+        sec.style.display=(f==='all' || sec.dataset.stufe===f) ? '' : 'none';
+      });
+    });
+  });
+
+  /* ---------- Alternative Lösungswege ---------- */
+  document.querySelectorAll('.alt-btn').forEach(function(b){
+    var label=b.textContent;
+    b.addEventListener('click', function(){
+      var alt=b.nextElementSibling; var on=alt.classList.toggle('shown');
+      b.textContent = on ? '➖ Alternativen Weg ausblenden' : label;
+    });
+  });
+
+
+
+  /* ---------- Musterlösungen freischalten (pro Aufgabe einzeln) ---------- */
+  var CODE='MATHE', input=document.getElementById('code'), msg=document.getElementById('msg');
+  function activateLocks(){
+    document.querySelectorAll('.sol-lock').forEach(function(lock){ lock.classList.add('active'); lock.textContent='👁 Musterlösung anzeigen'; });
+  }
+  function tryUnlock(){
+    var val=(input.value||'').trim().toUpperCase();
+    if (val===CODE){
+      document.body.classList.add('unlocked');
+      msg.textContent='✓ freigeschaltet – Musterlösungen jetzt einzeln aufklappbar'; msg.className='msg ok';
+      activateLocks();
+      var sl=document.getElementById('on-sol'); sl.disabled=false; document.getElementById('on-sol-lab').classList.remove('dis');
+    } else { msg.textContent='✗ Code stimmt nicht'; msg.className='msg bad'; }
+  }
+  document.getElementById('btn-unlock').addEventListener('click', tryUnlock);
+  input.addEventListener('keydown', function(e){ if (e.key==='Enter') tryUnlock(); });
+  document.querySelectorAll('.sol-lock').forEach(function(lock){
+    lock.addEventListener('click', function(){
+      if (!document.body.classList.contains('unlocked')) return;
+      var sol=lock.nextElementSibling;
+      if (!sol || !sol.classList.contains('sol')) return;
+      var showing=sol.classList.toggle('shown');
+      lock.textContent = showing ? '🙈 Musterlösung wieder ausblenden' : '👁 Musterlösung anzeigen';
+      if (showing) sol.scrollIntoView({behavior:'smooth', block:'nearest'});
+    });
+  });
+
+  /* ---------- OneNote-Export: Aufgaben als Bild kopieren ---------- */
+  var cards=[].slice.call(document.querySelectorAll('article.card'));
+  var bar=document.getElementById('onbar'), cnt=document.getElementById('on-count');
+  function picked(){ return cards.filter(function(c){ return c.classList.contains('picked'); }); }
+  function updBar(){ var n=picked().length; cnt.textContent=n+(n===1?' Aufgabe':' Aufgaben')+' ausgewählt'; bar.classList.toggle('show',n>0); }
+  cards.forEach(function(card){
+    var head=card.querySelector('.card-head'), chev=head.querySelector('.chev');
+    var tools=document.createElement('div'); tools.className='tools';
+    tools.innerHTML='<label class="on-pick" title="Für den gemeinsamen Export auswählen"><input type="checkbox"><span>auswählen</span></label><button class="on-copy" type="button" title="Diese Aufgabe als Bild für OneNote kopieren">📋 OneNote</button>';
+    head.insertBefore(tools,chev);
+    tools.addEventListener('click',function(e){ e.stopPropagation(); });
+    var cb=tools.querySelector('input');
+    cb.addEventListener('change',function(){ card.classList.toggle('picked',cb.checked); updBar(); });
+    tools.querySelector('.on-copy').addEventListener('click',function(){ exportCards([card], document.getElementById('on-sol').checked); });
+  });
+  document.getElementById('on-clr').addEventListener('click',function(){ cards.forEach(function(c){ c.classList.remove('picked'); var i=c.querySelector('.on-pick input'); if(i) i.checked=false; }); updBar(); });
+  document.getElementById('on-go').addEventListener('click',function(){ exportCards(picked(), document.getElementById('on-sol').checked); });
+  document.getElementById('on-close').addEventListener('click',function(){ document.getElementById('onmodal').classList.remove('show'); });
+
+  function toast(t,bad){ var el=document.getElementById('ontoast'); el.textContent=t; el.classList.toggle('bad',!!bad); el.style.display='block'; clearTimeout(el._t); el._t=setTimeout(function(){ el.style.display='none'; },3200); }
+
+  function buildStage(list, withSol){
+    var stage=document.getElementById('on-stage'); stage.innerHTML='';
+    list.forEach(function(card){
+      var item=document.createElement('div'); item.className='ex-item';
+      var cls=['sA','sG','s1','s2','s3','gn','gp','gk'].filter(function(c){ return card.classList.contains(c); })[0]||'sA';
+      var h=document.createElement('div'); h.className='ex-title '+cls; h.textContent=card.getAttribute('data-title')||card.querySelector('h3').textContent; item.appendChild(h);
+      card.querySelectorAll('.card-body > .task, .card-body > .bsp, .card-body > .merk').forEach(function(el){ item.appendChild(el.cloneNode(true)); });
+      if (withSol && document.body.classList.contains('unlocked')){ var sol=card.querySelector('.sol'); if(sol) item.appendChild(sol.cloneNode(true)); }
+      stage.appendChild(item);
+    });
+    var src=document.createElement('div'); src.className='ex-src'; src.textContent='LK Q2 · IX.6 Probleme lösen mit der Binomialverteilung · Gruppenarbeit · FBG Schwerte'; stage.appendChild(src);
+    return stage;
+  }
+  /* KaTeX-Schriften einmalig als data-URLs einbetten, damit Formeln im Bild exakt wie auf der Seite aussehen */
+  var fontCSS=null;
+  function toDataURL(blob){ return new Promise(function(res,rej){ var fr=new FileReader(); fr.onload=function(){ res(fr.result); }; fr.onerror=rej; fr.readAsDataURL(blob); }); }
+  function katexFontCSS(){
+    if(fontCSS!==null) return Promise.resolve(fontCSS);
+    var link=document.querySelector('link[href*="katex"]'); if(!link){ fontCSS=''; return Promise.resolve(''); }
+    var href=link.href;
+    return fetch(href).then(function(r){ return r.text(); }).then(function(css){
+      var faces=css.match(/@font-face\{[^}]*\}/g)||[];
+      return Promise.all(faces.map(function(face){
+        var m=face.match(/url\(([^)]+?\.woff2)\)/); if(!m) return '';
+        var url=new URL(m[1].replace(/["']/g,''),href).href;
+        return fetch(url).then(function(r){ return r.blob(); }).then(toDataURL).then(function(d){
+          return face.replace(/src:[^;}]*/,'src:url('+d+') format("woff2")');
+        }).catch(function(){ return ''; });
+      }));
+    }).then(function(list){ fontCSS=list.join('\n'); return fontCSS; }).catch(function(){ fontCSS=''; return ''; });
+  }
+  if(window.fetch) setTimeout(katexFontCSS,1500);
+
+  function exportCards(list, withSol){
+    if(!list.length) return;
+    if(!window.htmlToImage){ toast('Export-Bibliothek nicht geladen (Internetverbindung?)',true); return; }
+    var stage=buildStage(list, withSol);
+    var opts={pixelRatio:2, backgroundColor:'#ffffff', cacheBust:false, width:stage.offsetWidth, height:stage.offsetHeight, style:{position:'static',left:'0',top:'0'}};
+    var blobPromise=katexFontCSS().then(function(css){ if(css) opts.fontEmbedCSS=css; return htmlToImage.toBlob(stage,opts); });
+    var done=function(){ toast('✓ Kopiert – in OneNote mit Strg+V einfügen'); };
+    var fallback=function(){
+      blobPromise.then(function(b){ var url=URL.createObjectURL(b); document.getElementById('on-img').src=url; document.getElementById('on-dl').href=url; document.getElementById('onmodal').classList.add('show'); })
+        .catch(function(){ toast('Bild konnte nicht erzeugt werden',true); });
+    };
+    try{
+      if(navigator.clipboard && window.ClipboardItem){
+        navigator.clipboard.write([new ClipboardItem({'image/png':blobPromise})]).then(done,fallback);
+      } else fallback();
+    }catch(e){ fallback(); }
+  }
+
+  /* Erste Karte jedes Abschnitts geöffnet starten */
+  document.querySelectorAll('section[data-stufe]').forEach(function(sec){
+    var first=sec.querySelector('.card'); if (first) first.classList.add('open');
+  });
+});
+</script>
+
+</body>
+</html>

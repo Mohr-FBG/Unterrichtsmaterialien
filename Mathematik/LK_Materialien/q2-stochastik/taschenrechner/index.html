@@ -129,7 +129,7 @@
   <div class="inner">
     <div class="head-eyebrow">Mathematik · Leistungskurs · Q2 · Stochastik</div>
     <h1>🧮 TI-Nspire CAS – Anleitung Stochastik</h1>
-    <p>Alle Befehle, die wir in den Kapiteln VIII und IX benutzen – mit Beispielen, Bildschirm-Ansichten und typischen Fehlern. Die Anleitung wächst mit jedem Kapitel weiter. <b>Stand: November 2026</b> (bis IX.5).</p>
+    <p>Alle Befehle, die wir in den Kapiteln VIII und IX benutzen – mit Beispielen, Bildschirm-Ansichten und typischen Fehlern. Die Anleitung wächst mit jedem Kapitel weiter. <b>Stand: Dezember 2026</b> (bis IX.6).</p>
   </div>
 </header>
 
@@ -430,7 +430,7 @@
       <p><code>=max(wkt)</code> liefert die größte Wahrscheinlichkeit; in der Tabelle sucht man die zugehörige Zeile (Zeile $r$ → $k=r-1$). Im Histogramm ist es die höchste Säule.</p>
     </article>
 
-    <article class="cmd" id="standardabweichung" data-kap="IX.5" data-neu="1">
+    <article class="cmd" id="standardabweichung" data-kap="IX.5">
       <header><h3>Standardabweichung und σ-Intervalle</h3><span class="syntax">√(n·p·(1-p))</span></header>
       <p>$\sigma=\sqrt{n\cdot p\cdot(1-p)}$. Die Wurzel steht über <span class="kbd">ctrl</span> <span class="kbd">x²</span>. Mit gespeicherten Parametern spart man Tipparbeit:</p>
       <div class="screen" style="max-width:420px"><div class="bar">1.1 &nbsp; Calculator</div>        <div class="ln"><span>n:=60 : p:=1/6</span><span>1/6</span></div>
@@ -443,7 +443,7 @@
       <div class="tip">Zum Ausprobieren: Simulation <a href="../simulationen/wuerfel-detektiv/">Würfel-Detektiv</a>, Labor B (σ-Bereiche).</div>
     </article>
 
-    <article class="cmd" id="varianz-tabelle" data-kap="IX.5" data-neu="1">
+    <article class="cmd" id="varianz-tabelle" data-kap="IX.5">
       <header><h3>Varianz aus der Tabelle</h3><span class="syntax">sum((treffer-mu)^2*wkt)</span></header>
       <p>$V(X)=(0-\mu)^2\cdot P(X=0)+\ldots+(n-\mu)^2\cdot P(X=n)$. In der Verteilungstabelle (Spalten <code>treffer</code>, <code>wkt</code>) in eine freie Zelle: <code>=sum((treffer-10)^2*wkt)</code> (für $\mu=10$).</p>
       <div class="ex">Für $n=60$, $p=\frac16$: Ergebnis $8{,}333\ldots$ – genau $n\cdot p\cdot(1-p)=60\cdot\frac16\cdot\frac56$. Die Wurzel daraus ist $\sigma\approx2{,}887$.</div>
@@ -501,8 +501,50 @@
   </section>
 
   <!-- ============================================================ -->
+  <section class="topic" id="parameter-suchen" data-title="Parameter suchen" data-sub="n, p oder k gesucht">
+    <h2>7 · Parameter suchen: n, p oder k gesucht</h2>
+    <p class="lead">Eine Mindestwahrscheinlichkeit ist vorgegeben, gesucht ist $n$, $p$ oder $k$. Idee: Die gesuchte Größe wird zur Variablen <code>x</code> einer Funktion – dann sucht man in der Wertetabelle oder im Graphen den Übergang.</p>
+
+    <article class="cmd" id="wertetabelle-parameter" data-kap="IX.6" data-neu="1">
+      <header><h3>Wertetabelle einer Funktion (n oder k gesucht)</h3><span class="syntax">f1(x)=binomCdf(…x…) · ctrl T</span></header>
+      <ol>
+        <li>Neue Seite <span class="path">Graphs</span>. In der Eingabezeile die Wahrscheinlichkeit eingeben und die gesuchte Größe durch <code>x</code> ersetzen.</li>
+        <li><span class="kbd">ctrl</span> <span class="kbd">T</span> blendet die Wertetabelle ein. <span class="path">menu ▸ Tabelle ▸ Einstellungen</span>: Tabellenstart und Schrittweite 1.</li>
+        <li>Zum Übergang scrollen: Notiert den letzten Wert, der die Bedingung nicht erfüllt, und den ersten, der sie erfüllt.</li>
+      </ol>
+      <div class="ex"><b>k gesucht:</b> 150 Anmeldungen, $p=0{,}7$, kleinstes $k$ mit $P(X\le k)\ge0{,}95$: <code>f1(x)=binomCdf(150,0.7,0,x)</code>, Start 105.<br>
+      <b>n gesucht:</b> $p=0{,}15$, kleinstes $n$ mit $P(X\ge3)\ge0{,}9$: <code>f1(x)=binomCdf(x,0.15,3,x)</code> – hier steht <code>x</code> zweimal, als Anzahl und als Obergrenze.</div>
+      <div class="screen" style="max-width:360px"><div class="bar">1.2 &nbsp; Graphs · Wertetabelle</div>
+        <div class="ln"><span>x = 113</span><span>0.937257</span></div>
+        <div class="ln"><span>x = 114</span><span>0.957139</span></div>
+        <div class="ln"><span>x = 115</span><span>0.971662</span></div></div>
+      <div class="warn">Bei „$n$ gesucht“ bleibt der Graph leer, weil <code>binomCdf</code> eine ganze Zahl als Anzahl verlangt. Die Wertetabelle mit Schrittweite 1 funktioniert trotzdem.</div>
+    </article>
+
+    <article class="cmd" id="schnittpunkt-p" data-kap="IX.6" data-neu="1">
+      <header><h3>Graph und Schnittpunkt (p gesucht)</h3><span class="syntax">menu ▸ Graph analysieren ▸ Schnittpunkt</span></header>
+      <ol>
+        <li><span class="path">Graphs</span>: <code>f1(x)=binomCdf(20,x,15,20)</code> und <code>f2(x)=0.9</code>.</li>
+        <li><span class="path">menu ▸ Fenster ▸ Fenstereinstellungen</span>: XMin 0, XMax 1, YMin 0, YMax 1.</li>
+        <li><span class="path">menu ▸ Graph analysieren ▸ Schnittpunkt</span>, untere und obere Schranke links und rechts vom Schnittpunkt anklicken. Ergebnis hier: $x\approx0{,}834$.</li>
+        <li>Runden und den gerundeten Wert in der Wertetabelle (Schrittweite 0.01) prüfen.</li>
+      </ol>
+      <div class="warn">Nicht blind runden: Steigt die Wahrscheinlichkeit mit $p$, wird aufgerundet ($0{,}834\to0{,}84$), fällt sie, wird abgerundet. Der gerundete Wert muss die Bedingung erfüllen.</div>
+    </article>
+
+    <article class="cmd" id="mindestens-ein" data-kap="IX.6" data-neu="1">
+      <header><h3>„Mindestens ein Treffer“: Logarithmus oder solve</h3><span class="syntax">solve(1-(1-p)^n≥α,n)</span></header>
+      <p>$P(X\ge1)=1-(1-p)^n\ge\alpha \iff n\ge\dfrac{\ln(1-\alpha)}{\ln(1-p)}$ (Zeichen dreht sich, da $\ln(1-p)<0$). Ergebnis aufrunden.</p>
+      <div class="screen" style="max-width:420px"><div class="bar">1.1 &nbsp; Calculator</div>
+        <div class="ln"><span>solve(1-0.85^n≥0.9,n)</span><span>n≥14.1681</span></div>
+        <div class="ln"><span>ln(0.1)/ln(0.85)</span><span>14.1681</span></div></div>
+      <div class="tip">Zum Nachprüfen der Restaurant-Fragen: Simulation <a href="../simulationen/no-show-manager/">No-Show-Manager</a>, Parameter-Labor.</div>
+    </article>
+  </section>
+
+  <!-- ============================================================ -->
   <section class="topic" id="fehler" data-title="Fehlerhilfe" data-sub="Typische Probleme">
-    <h2>7 · Fehlerhilfe</h2>
+    <h2>8 · Fehlerhilfe</h2>
     <p class="lead">Wenn etwas nicht klappt – häufige Ursachen.</p>
     <article class="cmd" id="fehlertabelle" data-kap="IX.3">
       <header><h3>Typische Fehler und Abhilfe</h3></header>
