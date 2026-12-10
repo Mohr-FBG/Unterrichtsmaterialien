@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VII.1 Übung: Baumdiagramm, Pfad- und Summenregel</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+  :root{
+    --gold:#e8a800; --gold-deep:#b98600; --gold-soft:#fff6dc;
+    --ink:#1f2933; --ink-soft:#5b6770; --line:#e3e6ea; --bg:#f7f7f4; --card:#fff; --navy:#1a3a6b;
+    --a:#2e9e4f; --a-bg:#eaf7ef; --b:#e67e22; --b-bg:#fdf0e4; --c:#8e44ad; --c-bg:#f4ecf8; --blue:#2c6fbb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:17px}
+  header{background:var(--gold);color:#fff;padding:18px 20px 16px}
+  header .eyebrow{font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;opacity:.92}
+  header h1{margin:4px 0 0;font-size:1.6rem;line-height:1.2}
+  header nav{margin-top:8px;font-size:.9rem}
+  header nav a{color:#fff;text-decoration:underline;margin-right:14px}
+  .wrap{max-width:980px;margin:0 auto;padding:16px}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .toc a{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;text-decoration:none;color:var(--ink);font-size:.9rem}
+  .toc a .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  h2.sec{font-size:1.3rem;margin:26px 0 10px;color:var(--navy);border-bottom:2px solid var(--line);padding-bottom:6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+  .card h3{margin:0 0 8px;font-size:1.1rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .merk{background:#eef4fb;border:1px solid #bcd3ec;border-radius:12px;padding:12px 16px;margin:10px 0}
+  .merk h3{color:#1d4f8c;margin:0 0 6px;font-size:1.05rem}
+  .book{background:var(--gold-soft);border:1px solid #f1dc9c;border-radius:12px;padding:12px 16px;margin:10px 0}
+  .badge{font-size:.75rem;font-weight:800;letter-spacing:.05em;padding:2px 10px;border-radius:999px}
+  .bA{background:var(--a-bg);color:var(--a)} .bB{background:var(--b-bg);color:var(--b)} .bC{background:var(--c-bg);color:var(--c)} .bM{background:#eef2f8;color:var(--navy)}
+  .card.A{border-left:5px solid var(--a)} .card.B{border-left:5px solid var(--b)} .card.C{border-left:5px solid var(--c)} .card.M{border-left:5px solid var(--navy)}
+  .steps .st{display:none;border-left:3px solid #d8dde5;padding:4px 0 4px 12px;margin:8px 0}
+  .steps .st.show{display:block}
+  .steps .st b.lab{color:var(--navy)}
+  .stepbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:.92rem;cursor:pointer;color:var(--ink)}
+  .btn:hover{border-color:var(--gold)}
+  .btn.primary{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+  .btn:disabled{opacity:.45;cursor:default}
+  details{margin:8px 0;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:#fcfcfc}
+  details summary{cursor:pointer;font-weight:700}
+  details.tip summary{color:var(--gold-deep)}
+  details.sol summary{color:var(--a)}
+  details[open]{background:#fff}
+  .sub{margin:6px 0}
+  .ti{background:#f3f6f3;border:1px solid #cfdccf;border-radius:8px;padding:8px 12px;font-size:.93rem;margin:8px 0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:#f1f3f8;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+  .fig{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+  .fig svg{flex-shrink:0;max-width:100%;height:auto}
+  .katex-display{margin:.4em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+  .checklist{list-style:none;padding:0;margin:0}
+  .checklist li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+  .checklist li:last-child{border-bottom:none}
+  .checklist input{width:18px;height:18px;margin-top:3px;accent-color:var(--gold-deep);flex-shrink:0}
+  .ztag{margin-left:auto;font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+  .ok{color:var(--a);font-weight:700}
+  .no{color:#c62828;font-weight:700}
+  footer{text-align:center;color:var(--ink-soft);font-size:.82rem;padding:20px}
+  @media (max-width:520px){ .katex{font-size:.95em} body{font-size:16px} .wrap{padding:10px} .card{padding:12px} }
+  .fig svg{max-width:100%;height:auto}
+  /* ---------- OneNote-Export ---------- */
+  .card h3 .tools{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:400}
+  .on-pick{display:flex;align-items:center;gap:4px;font-size:.78rem;color:var(--ink-soft);font-weight:600;cursor:pointer;white-space:nowrap}
+  .on-pick input{width:16px;height:16px;accent-color:var(--c);cursor:pointer}
+  .on-copy{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 8px;font-size:.78rem;font-weight:700;cursor:pointer;color:var(--c);font-family:inherit;white-space:nowrap}
+  .on-copy:hover{border-color:var(--c);background:#faf6fd}
+  .card.picked{box-shadow:0 0 0 2px var(--c)}
+  .onbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;display:none;align-items:center;gap:12px;flex-wrap:wrap;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px);font-size:.9rem}
+  .onbar.show{display:flex}
+  .onbar button{border:0;border-radius:6px;padding:7px 12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.86rem}
+  .onbar .go{background:var(--c);color:#fff}
+  .onbar .clr{background:#3a3f4a;color:#fff}
+  .onbar label{display:flex;align-items:center;gap:5px;cursor:pointer}
+  .ontoast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--a);color:#fff;border-radius:8px;padding:10px 16px;font-weight:700;z-index:60;display:none;max-width:calc(100% - 24px);font-size:.9rem}
+  .ontoast.bad{background:#c62828}
+  .onmodal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:70;padding:16px}
+  .onmodal.show{display:flex}
+  .onmodal .box{background:#fff;border-radius:10px;max-width:900px;width:100%;max-height:90vh;overflow:auto;padding:14px}
+  .onmodal img{max-width:100%;border:1px solid var(--line)}
+  .lk-note{font-size:.88rem;color:var(--ink-soft);margin:0 0 14px}
+  .lk-note b{color:var(--c)}
+  .kbd{display:inline-block;border:1px solid #c9ced4;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:.8em;background:#fff}
+  #on-stage{position:fixed;left:-12000px;top:0;width:860px;background:#fff;padding:22px 26px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1f2933;line-height:1.55;font-size:16px}
+  #on-stage .katex{white-space:nowrap}
+  #on-stage .ex-item{margin-bottom:22px}
+  #on-stage .ex-item:last-child{margin-bottom:0}
+  #on-stage .ex-title{font-weight:700;font-size:1.08rem;margin:0 0 8px;padding-bottom:4px;border-bottom:3px solid var(--navy)}
+  #on-stage .ex-title.A{border-color:var(--a)} #on-stage .ex-title.B{border-color:var(--b)} #on-stage .ex-title.C{border-color:var(--c)}
+  #on-stage .ex-sol{margin-top:10px;padding:8px 12px;border-left:4px solid var(--a);background:#f3faf5}
+  #on-stage .ex-sol-h{font-weight:700;color:var(--a);margin-bottom:4px}
+  #on-stage .ex-src{font-size:.75rem;color:var(--ink-soft);text-align:right;margin-top:12px}
+  #on-stage .steps .st{display:block}
+  #on-stage .stepbar,#on-stage details,#on-stage .tools{display:none}
+  #on-stage .fig svg{max-width:100%;height:auto}
+  @media (max-width:560px){ .on-pick span{display:none} }
+</style>
+<style>
+  table.vt{border-collapse:collapse;margin:8px 0;font-size:.95rem}
+  table.vt th,table.vt td{border:1px solid var(--line);padding:4px 10px;text-align:center}
+  table.vt th{background:#f4f5f7;color:var(--ink-soft);font-weight:600}
+  .wheel{float:right;margin:0 0 8px 14px}
+  .tree{overflow-x:auto;margin:6px 0}
+  .tree svg{max-width:100%;height:auto}
+</style>
+</head><body data-on-src="GK · VII.1 Baumdiagramm, Pfad- und Summenregel">
+<header>
+  <div class="eyebrow">Kapitel VII.1 · Baumdiagramm und Vierfeldertafel · Übung</div>
+  <h1>Übung: Baumdiagramm, Pfad- und Summenregel</h1>
+  <nav><a href="index.html">← Übersicht VII.1</a><a href="../simulationen/baumdiagramm/index.html">Simulation Baumdiagramm</a><a href="sicherung.html">Sicherung</a></nav>
+</header>
+
+<div class="wrap">
+
+  <div class="toc">
+    <a href="#wissen">Grundwissen</a>
+    <a href="#muster"><span class="dot" style="background:var(--navy)"></span>Musteraufgaben</a>
+    <a href="#stufeA"><span class="dot" style="background:var(--a)"></span>Stufe A</a>
+    <a href="#stufeB"><span class="dot" style="background:var(--b)"></span>Stufe B</a>
+    <a href="#stufeC"><span class="dot" style="background:var(--c)"></span>Stufe C</a>
+    <a href="#check">Das kann ich</a>
+  </div>
+
+  <p class="lk-note"><b>📋 Für die Lehrkraft:</b> Mit „📋 OneNote“ wird eine Aufgabe als Bild kopiert. Mehrere Aufgaben über „auswählen“ markieren und gemeinsam kopieren – wahlweise mit Lösung – und in OneNote mit <span class="kbd">Strg</span> <span class="kbd">V</span> einfügen.</p>
+
+  <!-- ================= GRUNDWISSEN ================= -->
+  <h2 class="sec" id="wissen">Grundwissen</h2>
+  <div class="book"><strong>Einstiegsbeispiel (wie in der Simulation):</strong> Aus einer Urne mit drei roten und zwei blauen Kugeln werden zwei Kugeln mit Zurücklegen gezogen. Jede Ziehung ist eine Stufe, die Ergebnismenge lautet \(S=\{rr,\ rb,\ br,\ bb\}\). In etwa \(\tfrac35\) aller Durchführungen kommt zuerst Rot, und davon in etwa \(\tfrac25\) danach Blau – also \(P(rb)=\tfrac35\cdot\tfrac25=\tfrac{6}{25}\).
+    <div class="tree"><svg viewBox="0 0 288 256" width="288" height="256" font-family="Georgia,serif" font-size="13" role="img" aria-label="Baumdiagramm"><line x1="144.0" y1="22.0" x2="82.0" y2="89.0" stroke="#6b7280" stroke-width="1.3"/><text x="101.0" y="61.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">3/5</text><line x1="144.0" y1="22.0" x2="206.0" y2="89.0" stroke="#6b7280" stroke-width="1.3"/><text x="187.0" y="61.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">2/5</text><line x1="82.0" y1="111.0" x2="51.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="54.5" y="139.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">3/5</text><line x1="82.0" y1="111.0" x2="113.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="109.5" y="139.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">2/5</text><line x1="206.0" y1="111.0" x2="175.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="178.5" y="139.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">3/5</text><line x1="206.0" y1="111.0" x2="237.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="233.5" y="139.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">2/5</text><circle cx="144.0" cy="22.0" r="3.5" fill="#333"/><circle cx="82.0" cy="100.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="82.0" y="104.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">r</text><circle cx="206.0" cy="100.0" r="11" fill="#c9dcf2" stroke="#555" stroke-width="1.2"/><text x="206.0" y="104.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">b</text><circle cx="51.0" cy="178.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="51.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">r</text><circle cx="113.0" cy="178.0" r="11" fill="#c9dcf2" stroke="#555" stroke-width="1.2"/><text x="113.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">b</text><circle cx="175.0" cy="178.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="175.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">r</text><circle cx="237.0" cy="178.0" r="11" fill="#c9dcf2" stroke="#555" stroke-width="1.2"/><text x="237.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">b</text><text x="51.0" y="208.0" text-anchor="middle" font-size="11.5" fill="#444">rr</text><text x="113.0" y="208.0" text-anchor="middle" font-size="11.5" fill="#444">rb</text><text x="175.0" y="208.0" text-anchor="middle" font-size="11.5" fill="#444">br</text><text x="237.0" y="208.0" text-anchor="middle" font-size="11.5" fill="#444">bb</text></svg></div>
+    <table class="vt"><tr><th>\(e\)</th><th>rr</th><th>rb</th><th>br</th><th>bb</th></tr><tr><td>\(P(e)\)</td><td>\(\frac{9}{25}\)</td><td>\(\frac{6}{25}\)</td><td>\(\frac{6}{25}\)</td><td>\(\frac{4}{25}\)</td></tr></table>
+  </div>
+  <div class="merk">
+    <h3>Das Wichtigste in Kürze</h3>
+    <strong>Ergebnismenge und Verteilung:</strong> Alle möglichen Ergebnisse bilden die Ergebnismenge \(S\). Ordnet man jedem Ergebnis eine Zahl aus \([0;\,1]\) zu, sodass alle zusammen 1 ergeben, erhält man eine <strong>Wahrscheinlichkeitsverteilung</strong>. Sie ist ein Modell, das die relativen Häufigkeiten bei vielen Durchführungen vorhersagen soll – begründet z. B. über Flächenanteile, gleich wahrscheinliche Ergebnisse oder lange Versuchsreihen.<br>
+    <strong>Pfadregel:</strong> Bei einem mehrstufigen Experiment gehört zu jedem Ergebnis ein Pfad im Baumdiagramm. Seine Wahrscheinlichkeit ist das <strong>Produkt</strong> der Wahrscheinlichkeiten auf diesem Pfad.<br>
+    <strong>Ereignis:</strong> Ein Ereignis \(E\) fasst Ergebnisse zusammen, ist also eine Teilmenge von \(S\). Man kann es in Worten oder als Menge angeben.<br>
+    <strong>Summenregel:</strong> \(P(E)\) ist die <strong>Summe</strong> der Wahrscheinlichkeiten aller Ergebnisse, die zu \(E\) gehören.
+  </div>
+  <div class="merk" style="background:#fff8e6;border-color:#f0d890">
+    <h3 style="color:#8a6200">Mit oder ohne Zurücklegen?</h3>
+    <strong>Mit Zurücklegen:</strong> Der Inhalt der Urne ist bei jedem Zug gleich – die Äste jeder Stufe tragen dieselben Wahrscheinlichkeiten.<br>
+    <strong>Ohne Zurücklegen:</strong> Nach jedem Zug fehlt eine Kugel. Die Wahrscheinlichkeiten der nächsten Stufe hängen davon ab, was vorher gezogen wurde. Kontrolle: An jedem Knoten ergeben die abgehenden Äste zusammen 1.<br>
+    <strong>Vorhersage:</strong> Bei \(n\) Durchführungen tritt ein Ergebnis mit der Wahrscheinlichkeit \(p\) etwa \(n\cdot p\)-mal ein.
+  </div>
+
+  <!-- ================= MUSTERAUFGABEN ================= -->
+  <h2 class="sec" id="muster">Musteraufgaben – vorgerechnet</h2>
+  <p style="color:var(--ink-soft);margin-top:0">Decke die Lösung Schritt für Schritt auf. Überlege vor jedem Klick, was als Nächstes kommt.</p>
+
+  <div class="card M">
+    <h3><span class="badge bM">MUSTER 1</span> Ergebnismenge festlegen – Teil des Modellierens</h3>
+    <p>Kim kennt bei drei Ja/Nein-Fragen eines Quiz die Antwort nicht und rät jedes Mal. Notiert wird, ob die Antwort richtig (r) oder falsch (f) ist.<br>
+    a) Bestimmen Sie die Wahrscheinlichkeitsverteilung für die Ergebnismenge \(S=\{rrr,rrf,rfr,rff,frr,frf,ffr,fff\}\). Beschreiben Sie das Ereignis \(E=\{rrr,rrf,rfr,frr\}\) in Worten und berechnen Sie \(P(E)\).<br>
+    b) Bestimmen Sie die Wahrscheinlichkeitsverteilung für die Ergebnismenge \(S'=\{0;1;2;3\}\), die die Anzahl der richtigen Antworten angibt. Geben Sie das Ereignis \(E'\) an, das zu \(E\) passt.</p>
+    <div class="steps">
+      <div class="st"><b class="lab">Modellannahme:</b> Beim Raten ist jede Antwort mit der Wahrscheinlichkeit \(\tfrac12\) richtig.</div>
+      <div class="st"><b class="lab">a) Baumdiagramm und Pfadregel:</b> Jeder Pfad besteht aus drei Ästen mit \(\tfrac12\), also \(P(e)=\tfrac12\cdot\tfrac12\cdot\tfrac12=\tfrac18\) für jedes Ergebnis.
+        <div class="tree"><svg viewBox="0 0 536 334" width="536" height="334" font-family="Georgia,serif" font-size="13" role="img" aria-label="Baumdiagramm"><line x1="268.0" y1="22.0" x2="144.0" y2="89.0" stroke="#6b7280" stroke-width="1.3"/><text x="194.0" y="61.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">1/2</text><line x1="268.0" y1="22.0" x2="392.0" y2="89.0" stroke="#6b7280" stroke-width="1.3"/><text x="342.0" y="61.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">1/2</text><line x1="144.0" y1="111.0" x2="82.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="101.0" y="139.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">1/2</text><line x1="144.0" y1="111.0" x2="206.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="187.0" y="139.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">1/2</text><line x1="392.0" y1="111.0" x2="330.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="349.0" y="139.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">1/2</text><line x1="392.0" y1="111.0" x2="454.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="435.0" y="139.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">1/2</text><line x1="82.0" y1="189.0" x2="51.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="54.5" y="217.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">1/2</text><line x1="82.0" y1="189.0" x2="113.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="109.5" y="217.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">1/2</text><line x1="206.0" y1="189.0" x2="175.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="178.5" y="217.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">1/2</text><line x1="206.0" y1="189.0" x2="237.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="233.5" y="217.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">1/2</text><line x1="330.0" y1="189.0" x2="299.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="302.5" y="217.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">1/2</text><line x1="330.0" y1="189.0" x2="361.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="357.5" y="217.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">1/2</text><line x1="454.0" y1="189.0" x2="423.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="426.5" y="217.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">1/2</text><line x1="454.0" y1="189.0" x2="485.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="481.5" y="217.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">1/2</text><circle cx="268.0" cy="22.0" r="3.5" fill="#333"/><circle cx="144.0" cy="100.0" r="11" fill="#cdebd3" stroke="#555" stroke-width="1.2"/><text x="144.0" y="104.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">r</text><circle cx="392.0" cy="100.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="392.0" y="104.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">f</text><circle cx="82.0" cy="178.0" r="11" fill="#cdebd3" stroke="#555" stroke-width="1.2"/><text x="82.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">r</text><circle cx="206.0" cy="178.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="206.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">f</text><circle cx="330.0" cy="178.0" r="11" fill="#cdebd3" stroke="#555" stroke-width="1.2"/><text x="330.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">r</text><circle cx="454.0" cy="178.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="454.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">f</text><circle cx="51.0" cy="256.0" r="11" fill="#cdebd3" stroke="#555" stroke-width="1.2"/><text x="51.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">r</text><circle cx="113.0" cy="256.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="113.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">f</text><circle cx="175.0" cy="256.0" r="11" fill="#cdebd3" stroke="#555" stroke-width="1.2"/><text x="175.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">r</text><circle cx="237.0" cy="256.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="237.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">f</text><circle cx="299.0" cy="256.0" r="11" fill="#cdebd3" stroke="#555" stroke-width="1.2"/><text x="299.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">r</text><circle cx="361.0" cy="256.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="361.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">f</text><circle cx="423.0" cy="256.0" r="11" fill="#cdebd3" stroke="#555" stroke-width="1.2"/><text x="423.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">r</text><circle cx="485.0" cy="256.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="485.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">f</text><text x="51.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">rrr</text><text x="113.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">rrf</text><text x="175.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">rfr</text><text x="237.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">rff</text><text x="299.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">frr</text><text x="361.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">frf</text><text x="423.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">ffr</text><text x="485.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">fff</text></svg></div>
+        <table class="vt"><tr><th>\(e\)</th><th>rrr</th><th>rrf</th><th>rfr</th><th>rff</th><th>frr</th><th>frf</th><th>ffr</th><th>fff</th></tr><tr><td>\(P(e)\)</td><td>\(\frac18\)</td><td>\(\frac18\)</td><td>\(\frac18\)</td><td>\(\frac18\)</td><td>\(\frac18\)</td><td>\(\frac18\)</td><td>\(\frac18\)</td><td>\(\frac18\)</td></tr></table></div>
+      <div class="st"><b class="lab">a) Summenregel:</b> \(E\): „Kim beantwortet mindestens zwei Fragen richtig.“ \(P(E)=4\cdot\tfrac18=\tfrac12\).</div>
+      <div class="st"><b class="lab">b) Zuordnen:</b> Zu „genau 2 richtig“ gehören rrf, rfr und frr, also \(P(2)=\tfrac38\). Ebenso für die anderen Anzahlen:
+        <table class="vt"><tr><th>\(e\)</th><th>0</th><th>1</th><th>2</th><th>3</th></tr><tr><td>\(P(e)\)</td><td>\(\frac18\)</td><td>\(\frac38\)</td><td>\(\frac38\)</td><td>\(\frac18\)</td></tr></table>
+        \(E'=\{2;3\}\). Die Ergebnisse von \(S'\) sind <strong>nicht</strong> gleich wahrscheinlich, weil zu 1 und 2 jeweils drei Pfade gehören.</div>
+    </div>
+    <div class="stepbar"><button class="btn primary" data-next>Nächster Schritt</button><button class="btn" data-all>Alles zeigen</button></div>
+  </div>
+
+  <div class="card M">
+    <h3><span class="badge bM">MUSTER 2</span> Wahrscheinlichkeiten bei ungleichen Ästen</h3>
+    <p>Jonas fährt an drei Schultagen mit dem Bus. Der Bus ist an jedem Tag mit der Wahrscheinlichkeit \(0{,}8\) pünktlich (P), sonst verspätet (V).<br>
+    a) Bestimmen Sie die Wahrscheinlichkeitsverteilung.<br>
+    b) Berechnen Sie die Wahrscheinlichkeiten der Ereignisse \(E\): „Der Bus ist an genau zwei Tagen pünktlich.“ und \(F\): „Der Bus ist an mindestens zwei Tagen pünktlich.“<br>
+    c) Beschreiben Sie das Ereignis \(G=\{VVV,PVV,VPV,VVP\}\) in Worten und berechnen Sie \(P(G)\).</p>
+    <div class="steps">
+      <div class="st"><b class="lab">a) Baumdiagramm:</b> pünktlich \(0{,}8\), verspätet \(1-0{,}8=0{,}2\).
+        <div class="tree"><svg viewBox="0 0 536 334" width="536" height="334" font-family="Georgia,serif" font-size="13" role="img" aria-label="Baumdiagramm"><line x1="268.0" y1="22.0" x2="144.0" y2="89.0" stroke="#6b7280" stroke-width="1.3"/><text x="194.0" y="61.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">0,8</text><line x1="268.0" y1="22.0" x2="392.0" y2="89.0" stroke="#6b7280" stroke-width="1.3"/><text x="342.0" y="61.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">0,2</text><line x1="144.0" y1="111.0" x2="82.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="101.0" y="139.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">0,8</text><line x1="144.0" y1="111.0" x2="206.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="187.0" y="139.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">0,2</text><line x1="392.0" y1="111.0" x2="330.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="349.0" y="139.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">0,8</text><line x1="392.0" y1="111.0" x2="454.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="435.0" y="139.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">0,2</text><line x1="82.0" y1="189.0" x2="51.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="54.5" y="217.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">0,8</text><line x1="82.0" y1="189.0" x2="113.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="109.5" y="217.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">0,2</text><line x1="206.0" y1="189.0" x2="175.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="178.5" y="217.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">0,8</text><line x1="206.0" y1="189.0" x2="237.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="233.5" y="217.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">0,2</text><line x1="330.0" y1="189.0" x2="299.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="302.5" y="217.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">0,8</text><line x1="330.0" y1="189.0" x2="361.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="357.5" y="217.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">0,2</text><line x1="454.0" y1="189.0" x2="423.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="426.5" y="217.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">0,8</text><line x1="454.0" y1="189.0" x2="485.0" y2="245.0" stroke="#6b7280" stroke-width="1.3"/><text x="481.5" y="217.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">0,2</text><circle cx="268.0" cy="22.0" r="3.5" fill="#333"/><circle cx="144.0" cy="100.0" r="11" fill="#cdebd3" stroke="#555" stroke-width="1.2"/><text x="144.0" y="104.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">P</text><circle cx="392.0" cy="100.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="392.0" y="104.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">V</text><circle cx="82.0" cy="178.0" r="11" fill="#cdebd3" stroke="#555" stroke-width="1.2"/><text x="82.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">P</text><circle cx="206.0" cy="178.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="206.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">V</text><circle cx="330.0" cy="178.0" r="11" fill="#cdebd3" stroke="#555" stroke-width="1.2"/><text x="330.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">P</text><circle cx="454.0" cy="178.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="454.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">V</text><circle cx="51.0" cy="256.0" r="11" fill="#cdebd3" stroke="#555" stroke-width="1.2"/><text x="51.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">P</text><circle cx="113.0" cy="256.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="113.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">V</text><circle cx="175.0" cy="256.0" r="11" fill="#cdebd3" stroke="#555" stroke-width="1.2"/><text x="175.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">P</text><circle cx="237.0" cy="256.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="237.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">V</text><circle cx="299.0" cy="256.0" r="11" fill="#cdebd3" stroke="#555" stroke-width="1.2"/><text x="299.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">P</text><circle cx="361.0" cy="256.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="361.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">V</text><circle cx="423.0" cy="256.0" r="11" fill="#cdebd3" stroke="#555" stroke-width="1.2"/><text x="423.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">P</text><circle cx="485.0" cy="256.0" r="11" fill="#f6c6c2" stroke="#555" stroke-width="1.2"/><text x="485.0" y="260.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">V</text><text x="51.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">PPP</text><text x="113.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">PPV</text><text x="175.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">PVP</text><text x="237.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">PVV</text><text x="299.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">VPP</text><text x="361.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">VPV</text><text x="423.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">VVP</text><text x="485.0" y="286.0" text-anchor="middle" font-size="11.5" fill="#444">VVV</text></svg></div>
+        Pfadregel, z. B. \(P(VPP)=0{,}2\cdot0{,}8\cdot0{,}8=0{,}128\):
+        <table class="vt"><tr><th>Ergebnis</th><th>PPP</th><th>PPV</th><th>PVP</th><th>PVV</th><th>VPP</th><th>VPV</th><th>VVP</th><th>VVV</th></tr><tr><td>\(P\)</td><td>0,512</td><td>0,128</td><td>0,128</td><td>0,032</td><td>0,128</td><td>0,032</td><td>0,032</td><td>0,008</td></tr></table>
+        Kontrolle: Die Summe ist 1.</div>
+      <div class="st"><b class="lab">b) Summenregel:</b> \(E=\{PPV,PVP,VPP\}\), also \(P(E)=3\cdot0{,}128=0{,}384\).<br>
+        \(F=\{PPP,PPV,PVP,VPP\}\), also \(P(F)=0{,}512+0{,}384=0{,}896\).</div>
+      <div class="st"><b class="lab">c)</b> \(G\): „Der Bus ist an höchstens einem Tag pünktlich.“ \(P(G)=0{,}008+3\cdot0{,}032=0{,}104\).</div>
+    </div>
+    <div class="stepbar"><button class="btn primary" data-next>Nächster Schritt</button><button class="btn" data-all>Alles zeigen</button></div>
+  </div>
+
+  <div class="card M">
+    <h3><span class="badge bM">MUSTER 3</span> Ziehen ohne Zurücklegen</h3>
+    <p>In einer Schublade liegen vier schwarze (s) und zwei graue (g) Socken. Im Dunkeln werden nacheinander zwei Socken herausgenommen.<br>
+    a) Zeichnen Sie ein Baumdiagramm und bestimmen Sie die Wahrscheinlichkeitsverteilung.<br>
+    b) Berechnen Sie die Wahrscheinlichkeit dafür, ein passendes Paar (gleiche Farbe) zu erhalten.<br>
+    c) Vergleichen Sie mit dem Ergebnis, wenn die erste Socke vor dem zweiten Zug zurückgelegt würde.</p>
+    <div class="steps">
+      <div class="st"><b class="lab">a) Erste Stufe:</b> \(P(s)=\tfrac46\), \(P(g)=\tfrac26\).<br><b class="lab">Zweite Stufe:</b> Es liegen nur noch 5 Socken in der Schublade. Nach einer schwarzen Socke sind es 3 schwarze und 2 graue, nach einer grauen 4 schwarze und 1 graue.
+        <div class="tree"><svg viewBox="0 0 288 256" width="288" height="256" font-family="Georgia,serif" font-size="13" role="img" aria-label="Baumdiagramm"><line x1="144.0" y1="22.0" x2="82.0" y2="89.0" stroke="#6b7280" stroke-width="1.3"/><text x="101.0" y="61.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">4/6</text><line x1="144.0" y1="22.0" x2="206.0" y2="89.0" stroke="#6b7280" stroke-width="1.3"/><text x="187.0" y="61.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">2/6</text><line x1="82.0" y1="111.0" x2="51.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="54.5" y="139.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">3/5</text><line x1="82.0" y1="111.0" x2="113.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="109.5" y="139.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">2/5</text><line x1="206.0" y1="111.0" x2="175.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="178.5" y="139.0" text-anchor="end" fill="#1a3a6b" font-size="12.5">4/5</text><line x1="206.0" y1="111.0" x2="237.0" y2="167.0" stroke="#6b7280" stroke-width="1.3"/><text x="233.5" y="139.0" text-anchor="start" fill="#1a3a6b" font-size="12.5">1/5</text><circle cx="144.0" cy="22.0" r="3.5" fill="#333"/><circle cx="82.0" cy="100.0" r="11" fill="#9aa0a6" stroke="#555" stroke-width="1.2"/><text x="82.0" y="104.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">s</text><circle cx="206.0" cy="100.0" r="11" fill="#e5e7eb" stroke="#555" stroke-width="1.2"/><text x="206.0" y="104.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">g</text><circle cx="51.0" cy="178.0" r="11" fill="#9aa0a6" stroke="#555" stroke-width="1.2"/><text x="51.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">s</text><circle cx="113.0" cy="178.0" r="11" fill="#e5e7eb" stroke="#555" stroke-width="1.2"/><text x="113.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">g</text><circle cx="175.0" cy="178.0" r="11" fill="#9aa0a6" stroke="#555" stroke-width="1.2"/><text x="175.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">s</text><circle cx="237.0" cy="178.0" r="11" fill="#e5e7eb" stroke="#555" stroke-width="1.2"/><text x="237.0" y="182.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#222">g</text><text x="51.0" y="208.0" text-anchor="middle" font-size="11.5" fill="#444">ss</text><text x="113.0" y="208.0" text-anchor="middle" font-size="11.5" fill="#444">sg</text><text x="175.0" y="208.0" text-anchor="middle" font-size="11.5" fill="#444">gs</text><text x="237.0" y="208.0" text-anchor="middle" font-size="11.5" fill="#444">gg</text></svg></div></div>
+      <div class="st"><b class="lab">a) Pfadregel:</b> \(P(ss)=\tfrac46\cdot\tfrac35=\tfrac{12}{30}\), \(P(sg)=\tfrac46\cdot\tfrac25=\tfrac{8}{30}\), \(P(gs)=\tfrac26\cdot\tfrac45=\tfrac{8}{30}\), \(P(gg)=\tfrac26\cdot\tfrac15=\tfrac{2}{30}\).
+        <table class="vt"><tr><th>\(e\)</th><th>ss</th><th>sg</th><th>gs</th><th>gg</th></tr><tr><td>\(P(e)\)</td><td>\(\frac{12}{30}=\frac25\)</td><td>\(\frac{8}{30}=\frac{4}{15}\)</td><td>\(\frac{8}{30}=\frac{4}{15}\)</td><td>\(\frac{2}{30}=\frac{1}{15}\)</td></tr></table></div>
+      <div class="st"><b class="lab">b) Summenregel:</b> Paar \(=\{ss,gg\}\): \(P=\tfrac{12}{30}+\tfrac{2}{30}=\tfrac{14}{30}=\tfrac{7}{15}\approx0{,}467\).</div>
+      <div class="st"><b class="lab">c) Mit Zurücklegen:</b> \(P=\tfrac46\cdot\tfrac46+\tfrac26\cdot\tfrac26=\tfrac{20}{36}=\tfrac59\approx0{,}556\). Ohne Zurücklegen ist ein Paar seltener, weil nach der ersten Socke von deren Farbe eine weniger in der Schublade liegt.</div>
+    </div>
+    <div class="stepbar"><button class="btn primary" data-next>Nächster Schritt</button><button class="btn" data-all>Alles zeigen</button></div>
+  </div>
+
+  <!-- ================= STUFE A ================= -->
+  <h2 class="sec" id="stufeA">Stufe A · Grundlagen</h2>
+
+  <div class="card A">
+    <h3><span class="badge bA">A1</span> Ein Glücksrad – zwei Ergebnismengen <span style="color:var(--ink-soft);font-size:.85rem;font-weight:400">→ wie Muster 1</span></h3>
+    <svg class="wheel" width="120" height="120" viewBox="0 0 120 120" aria-label="Glücksrad mit zehn Feldern"><path d="M60 60 L60.0 2.0 A58 58 0 0 1 94.1 13.1 Z" fill="#8fb8e3" stroke="#fff" stroke-width="2"/><text x="72.4" y="27.0" text-anchor="middle" font-size="14" font-weight="700" fill="#333">1</text><path d="M60 60 L94.1 13.1 A58 58 0 0 1 115.2 42.1 Z" fill="#8fb8e3" stroke="#fff" stroke-width="2"/><text x="92.4" y="41.5" text-anchor="middle" font-size="14" font-weight="700" fill="#333">2</text><path d="M60 60 L115.2 42.1 A58 58 0 0 1 115.2 77.9 Z" fill="#8fb8e3" stroke="#fff" stroke-width="2"/><text x="100.0" y="65.0" text-anchor="middle" font-size="14" font-weight="700" fill="#333">3</text><path d="M60 60 L115.2 77.9 A58 58 0 0 1 94.1 106.9 Z" fill="#8fb8e3" stroke="#fff" stroke-width="2"/><text x="92.4" y="88.5" text-anchor="middle" font-size="14" font-weight="700" fill="#333">4</text><path d="M60 60 L94.1 106.9 A58 58 0 0 1 60.0 118.0 Z" fill="#9fd3a6" stroke="#fff" stroke-width="2"/><text x="72.4" y="103.0" text-anchor="middle" font-size="14" font-weight="700" fill="#333">5</text><path d="M60 60 L60.0 118.0 A58 58 0 0 1 25.9 106.9 Z" fill="#9fd3a6" stroke="#fff" stroke-width="2"/><text x="47.6" y="103.0" text-anchor="middle" font-size="14" font-weight="700" fill="#333">6</text><path d="M60 60 L25.9 106.9 A58 58 0 0 1 4.8 77.9 Z" fill="#9fd3a6" stroke="#fff" stroke-width="2"/><text x="27.6" y="88.5" text-anchor="middle" font-size="14" font-weight="700" fill="#333">7</text><path d="M60 60 L4.8 77.9 A58 58 0 0 1 4.8 42.1 Z" fill="#f2d46b" stroke="#fff" stroke-width="2"/><text x="20.0" y="65.0" text-anchor="middle" font-size="14" font-weight="700" fill="#333">8</text><path d="M60 60 L4.8 42.1 A58 58 0 0 1 25.9 13.1 Z" fill="#f2d46b" stroke="#fff" stroke-width="2"/><text x="27.6" y="41.5" text-anchor="middle" font-size="14" font-weight="700" fill="#333">9</text><path d="M60 60 L25.9 13.1 A58 58 0 0 1 60.0 2.0 Z" fill="#f2d46b" stroke="#fff" stroke-width="2"/><text x="47.6" y="27.0" text-anchor="middle" font-size="14" font-weight="700" fill="#333">10</text><circle cx="60" cy="60" r="5" fill="#333"/></svg>
+    <p>Das Glücksrad hat zehn gleich große Felder. Die Felder 1 bis 4 sind blau, 5 bis 7 grün und 8 bis 10 gelb. Es wird einmal gedreht.</p>
+    <div class="sub">a) Geben Sie die Ergebnismenge und die Wahrscheinlichkeitsverteilung an, wenn man (1) auf die Zahl, (2) auf die Farbe achtet.<br>
+    b) Berechnen Sie die Wahrscheinlichkeiten der Ereignisse \(E\): „Die Zahl ist gerade.“ und \(F\): „Das Feld ist blau oder gelb.“<br>
+    c) Geben Sie an, wie oft man bei 200 Drehungen etwa „Grün“ erwarten kann.</div>
+    <details class="tip"><summary>Tipp</summary>Gleich große Felder bedeuten: jede Zahl hat die Wahrscheinlichkeit \(\tfrac{1}{10}\). Die Wahrscheinlichkeit einer Farbe erhält man mit der Summenregel aus den Zahlen. Für c): Anzahl der Drehungen mal Wahrscheinlichkeit.</details>
+    <details class="sol"><summary>Lösung</summary>
+      a) (1) \(S=\{1;2;\ldots;10\}\), jede Zahl hat die Wahrscheinlichkeit \(\tfrac{1}{10}\).<br>
+      (2) \(S=\{\text{blau},\text{grün},\text{gelb}\}\): <table class="vt"><tr><th>\(e\)</th><th>blau</th><th>grün</th><th>gelb</th></tr><tr><td>\(P(e)\)</td><td>\(0{,}4\)</td><td>\(0{,}3\)</td><td>\(0{,}3\)</td></tr></table>
+      b) \(E=\{2;4;6;8;10\}\): \(P(E)=\tfrac{5}{10}=0{,}5\).  &emsp; \(F=\{1;2;3;4;8;9;10\}\): \(P(F)=0{,}4+0{,}3=0{,}7\).<br>
+      c) \(200\cdot0{,}3=60\). Man kann etwa 60-mal Grün erwarten.
+    </details>
+  </div>
+
+  <div class="card A">
+    <h3><span class="badge bA">A2</span> Zwei Würfel – Sechs oder keine Sechs?</h3>
+    <p>Zwei Würfel werden nacheinander geworfen. Man achtet nur darauf, ob eine Sechs (6) fällt oder keine Sechs (k).</p>
+    <div class="sub">a) Zeichnen Sie ein Baumdiagramm und bestimmen Sie die Wahrscheinlichkeitsverteilung für \(S=\{66,\ 6k,\ k6,\ kk\}\).<br>
+    b) Berechnen Sie die Wahrscheinlichkeit dafür, dass genau eine Sechs fällt.<br>
+    c) Bestimmen Sie die Wahrscheinlichkeitsverteilung für die Anzahl der Sechsen \(S'=\{0;1;2\}\).</div>
+    <details class="tip"><summary>Tipp</summary>An jedem Knoten: Sechs mit \(\tfrac16\), keine Sechs mit \(\tfrac56\). „Genau eine Sechs“ gehört zu zwei Pfaden.</details>
+    <details class="sol"><summary>Lösung</summary>
+      a) <table class="vt"><tr><th>\(e\)</th><th>66</th><th>6k</th><th>k6</th><th>kk</th></tr><tr><td>\(P(e)\)</td><td>\(\frac{1}{36}\)</td><td>\(\frac{5}{36}\)</td><td>\(\frac{5}{36}\)</td><td>\(\frac{25}{36}\)</td></tr></table>
+      b) \(\{6k,\,k6\}\): \(P=\tfrac{5}{36}+\tfrac{5}{36}=\tfrac{10}{36}=\tfrac{5}{18}\approx0{,}278\).<br>
+      c) <table class="vt"><tr><th>Anzahl Sechsen</th><th>0</th><th>1</th><th>2</th></tr><tr><td>\(P\)</td><td>\(\frac{25}{36}\)</td><td>\(\frac{10}{36}\)</td><td>\(\frac{1}{36}\)</td></tr></table>
+    </details>
+  </div>
+
+  <div class="card A">
+    <h3><span class="badge bA">A3</span> Ziehen mit Zurücklegen</h3>
+    <p>In einem Säckchen liegen vier grüne (g) und sechs rote (r) Murmeln. Es werden zwei Murmeln <strong>mit Zurücklegen</strong> gezogen.</p>
+    <div class="sub">a) Zeichnen Sie ein Baumdiagramm und bestimmen Sie die Wahrscheinlichkeitsverteilung für \(S=\{gg,gr,rg,rr\}\).<br>
+    b) Geben Sie das Ereignis \(E\): „Es wird mindestens eine grüne Murmel gezogen.“ als Menge an und berechnen Sie \(P(E)\).<br>
+    c) Beschreiben Sie das Ereignis \(F=\{gg,rg\}\) in Worten und berechnen Sie \(P(F)\).<br>
+    d) Tom sagt: „Das Ergebnis \(gr\) bedeutet: eine grüne und eine rote Murmel.“ Nehmen Sie Stellung.</div>
+    <details class="tip"><summary>Tipp</summary>Mit Zurücklegen: In beiden Stufen gilt \(P(g)=0{,}4\) und \(P(r)=0{,}6\). Bei d): Spielt bei \(gr\) die Reihenfolge eine Rolle?</details>
+    <details class="sol"><summary>Lösung</summary>
+      a) <table class="vt"><tr><th>\(e\)</th><th>gg</th><th>gr</th><th>rg</th><th>rr</th></tr><tr><td>\(P(e)\)</td><td>\(0{,}16\)</td><td>\(0{,}24\)</td><td>\(0{,}24\)</td><td>\(0{,}36\)</td></tr></table>
+      b) \(E=\{gg,gr,rg\}\): \(P(E)=0{,}16+0{,}24+0{,}24=0{,}64\).<br>
+      c) \(F\): „Die zweite Murmel ist grün.“ \(P(F)=0{,}16+0{,}24=0{,}4\).<br>
+      d) Nicht ganz: \(gr\) heißt „zuerst grün, dann rot“. „Eine grüne und eine rote Murmel“ ist das Ereignis \(\{gr,rg\}\) mit \(P=0{,}48\).
+    </details>
+  </div>
+
+  <!-- ================= STUFE B ================= -->
+  <h2 class="sec" id="stufeB">Stufe B · Anwendung</h2>
+
+  <div class="card B">
+    <h3><span class="badge bB">B1</span> Drei Ampeln auf dem Schulweg <span style="color:var(--ink-soft);font-size:.85rem;font-weight:400">→ wie Muster 2</span></h3>
+    <p>Auf Tims Schulweg liegen drei Ampeln. Sie zeigen unabhängig voneinander mit den Wahrscheinlichkeiten \(0{,}6\), \(0{,}5\) und \(0{,}8\) Grün (G), sonst Rot (R).</p>
+    <div class="sub">a) Zeichnen Sie ein Baumdiagramm und berechnen Sie die Wahrscheinlichkeit dafür, dass alle drei Ampeln Grün zeigen.<br>
+    b) Berechnen Sie die Wahrscheinlichkeit dafür, dass genau zwei Ampeln Grün zeigen.<br>
+    c) Berechnen Sie die Wahrscheinlichkeit dafür, dass höchstens eine Ampel Grün zeigt.<br>
+    d) Geben Sie an, an wie vielen von 200 Schultagen Tim etwa nur grüne Ampeln hat.</div>
+    <details class="tip"><summary>Tipp</summary>Die drei Stufen haben unterschiedliche Äste: 1. Ampel \(0{,}6/0{,}4\), 2. Ampel \(0{,}5/0{,}5\), 3. Ampel \(0{,}8/0{,}2\). „Genau zwei“ gehört zu drei Pfaden (GGR, GRG, RGG). Probe: a) + b) + c) ergibt 1.</details>
+    <details class="sol"><summary>Lösung</summary>
+      a) \(P(GGG)=0{,}6\cdot0{,}5\cdot0{,}8=0{,}24\).<br>
+      b) \(P(GGR)+P(GRG)+P(RGG)=0{,}6\cdot0{,}5\cdot0{,}2+0{,}6\cdot0{,}5\cdot0{,}8+0{,}4\cdot0{,}5\cdot0{,}8=0{,}06+0{,}24+0{,}16=0{,}46\).<br>
+      c) \(P(RRR)+P(GRR)+P(RGR)+P(RRG)=0{,}04+0{,}06+0{,}04+0{,}16=0{,}30\). Probe: \(0{,}24+0{,}46+0{,}30=1\) ✓.<br>
+      d) \(200\cdot0{,}24=48\). An etwa 48 Tagen.
+    </details>
+  </div>
+
+  <div class="card B">
+    <h3><span class="badge bB">B2</span> Zwei Lose ziehen <span style="color:var(--ink-soft);font-size:.85rem;font-weight:400">→ wie Muster 3</span></h3>
+    <p>In einer Lostrommel liegen 10 Lose, davon 3 Gewinne (G) und 7 Nieten (N). Mia zieht nacheinander zwei Lose, ohne das erste zurückzulegen.</p>
+    <div class="sub">a) Zeichnen Sie ein Baumdiagramm und berechnen Sie die Wahrscheinlichkeiten dafür, dass Mia zwei Gewinne, genau einen Gewinn bzw. keinen Gewinn zieht.<br>
+    b) Berechnen Sie dieselben Wahrscheinlichkeiten, wenn das erste Los zurückgelegt wird. Vergleichen Sie.<br>
+    c) Max meint: „Wer als Zweiter zieht, hat eine kleinere Gewinnchance, weil vielleicht schon ein Gewinn weg ist.“ Untersuchen Sie, ob Max recht hat.</div>
+    <details class="tip"><summary>Tipp</summary>Ohne Zurücklegen liegen beim zweiten Zug nur noch 9 Lose in der Trommel. Für c): Das Ereignis „Das zweite Los ist ein Gewinn“ gehört zu den Pfaden GG und NG.</details>
+    <details class="sol"><summary>Lösung</summary>
+      a) \(P(GG)=\tfrac{3}{10}\cdot\tfrac29=\tfrac{6}{90}\approx0{,}067\); genau ein Gewinn: \(P(GN)+P(NG)=\tfrac{3}{10}\cdot\tfrac79+\tfrac{7}{10}\cdot\tfrac39=\tfrac{42}{90}\approx0{,}467\); \(P(NN)=\tfrac{7}{10}\cdot\tfrac69=\tfrac{42}{90}\approx0{,}467\).<br>
+      b) Mit Zurücklegen: \(0{,}3^2=0{,}09\); \(2\cdot0{,}3\cdot0{,}7=0{,}42\); \(0{,}7^2=0{,}49\). Ohne Zurücklegen sind zwei gleiche Lose seltener, „genau ein Gewinn“ häufiger.<br>
+      c) \(P(\text{2. Los Gewinn})=P(GG)+P(NG)=\tfrac{6}{90}+\tfrac{21}{90}=\tfrac{27}{90}=0{,}3\). Das ist dieselbe Chance wie beim ersten Los – Max hat nicht recht. Ist ein Gewinn schon weg, sinkt die Chance; ist eine Niete weg, steigt sie.
+    </details>
+  </div>
+
+  <div class="card B">
+    <h3><span class="badge bB">B3</span> Wahrscheinlichkeiten aus Versuchsreihen festlegen</h3>
+    <p>Eine Reißzwecke bleibt beim Werfen mit der Spitze nach oben (O) oder schräg auf der Seite (S) liegen. Zwei Gruppen haben gezählt:</p>
+    <table class="vt"><tr><th></th><th>Würfe</th><th>davon O</th></tr><tr><td>Gruppe 1</td><td>40</td><td>26</td></tr><tr><td>Gruppe 2</td><td>360</td><td>222</td></tr></table>
+    <div class="sub">a) Berechnen Sie die relativen Häufigkeiten für O in beiden Gruppen und insgesamt.<br>
+    b) Legen Sie eine Wahrscheinlichkeitsverteilung für einmaliges Werfen fest. Begründen Sie Ihre Wahl.<br>
+    c) Geben Sie an, wie oft die Reißzwecke bei 50 Würfen etwa mit der Spitze nach oben liegen bleibt.<br>
+    d) Die Reißzwecke wird zweimal geworfen. Berechnen Sie die Wahrscheinlichkeit dafür, dass sie beide Male gleich liegen bleibt.</div>
+    <details class="tip"><summary>Tipp</summary>Für eine Reißzwecke gibt es keine Symmetrie. Die Wahrscheinlichkeit legt man deshalb über eine möglichst lange Versuchsreihe fest – also über alle Würfe zusammen.</details>
+    <details class="sol"><summary>Lösung</summary>
+      a) Gruppe 1: \(\tfrac{26}{40}=0{,}65\); Gruppe 2: \(\tfrac{222}{360}\approx0{,}617\); insgesamt \(\tfrac{248}{400}=0{,}62\).<br>
+      b) \(P(O)=0{,}62\), \(P(S)=0{,}38\). Die Gesamtzahl von 400 Würfen ist die längste Versuchsreihe; bei nur 40 Würfen schwankt die relative Häufigkeit stärker.<br>
+      c) \(50\cdot0{,}62=31\). Etwa 31-mal.<br>
+      d) \(P(OO)+P(SS)=0{,}62^2+0{,}38^2=0{,}3844+0{,}1444=0{,}5288\approx0{,}53\).
+    </details>
+  </div>
+
+  <!-- ================= STUFE C ================= -->
+  <h2 class="sec" id="stufeC">Stufe C · Vertiefung</h2>
+
+  <div class="card C">
+    <h3><span class="badge bC">C1</span> Wahr oder falsch?</h3>
+    <p>Entscheiden Sie und begründen Sie – gegebenenfalls mit einem Gegenbeispiel.</p>
+    <div class="sub">a) Wirft man eine Münze zweimal, so sind „zweimal Wappen“, „einmal Wappen“ und „keinmal Wappen“ gleich wahrscheinlich.<br>
+    b) Die Wahrscheinlichkeiten an den Ästen, die von einem Knoten ausgehen, ergeben zusammen immer 1.<br>
+    c) Beim Ziehen ohne Zurücklegen ist die Wahrscheinlichkeit für „Rot“ beim zweiten Zug immer kleiner als beim ersten.<br>
+    d) Die Wahrscheinlichkeiten aller Pfade eines Baumdiagramms ergeben zusammen 1.</div>
+    <details class="tip"><summary>Tipp</summary>a) Zeichne das Baumdiagramm und fasse die Ergebnisse zusammen. c) Schau dir B2 c) an.</details>
+    <details class="sol"><summary>Lösung</summary>
+      a) <span class="no">Falsch:</span> \(P(WW)=\tfrac14\), \(P(\text{einmal W})=P(WZ)+P(ZW)=\tfrac12\), \(P(ZZ)=\tfrac14\).<br>
+      b) <span class="ok">Wahr:</span> Von einem Knoten aus tritt genau einer der möglichen Fälle ein.<br>
+      c) <span class="no">Falsch:</span> Nur wenn beim ersten Zug Rot kam, sinkt die Wahrscheinlichkeit. Insgesamt ist sie beim zweiten Zug gleich groß (vgl. B2 c).<br>
+      d) <span class="ok">Wahr:</span> Die Pfade gehören zu allen Ergebnissen der Ergebnismenge; deren Wahrscheinlichkeiten haben die Summe 1.
+    </details>
+  </div>
+
+  <div class="card C">
+    <h3><span class="badge bC">C2</span> Ein Glücksrad entwerfen</h3>
+    <p>Ein Glücksrad hat die Farben Rot, Weiß und Schwarz. Der Zeiger bleibt mit 40 % auf „Weiß oder Rot“ und mit 75 % auf „Weiß oder Schwarz“ stehen.</p>
+    <div class="sub">a) Bestimmen Sie die Wahrscheinlichkeiten der drei Farben und die Winkel der Felder.<br>
+    b) Untersuchen Sie, ob es ein Glücksrad gibt, bei dem der Zeiger mit 30 % auf „Weiß oder Rot“ und mit 60 % auf „Weiß oder Schwarz“ stehen bleibt.</div>
+    <details class="tip"><summary>Tipp</summary>Nenne die Wahrscheinlichkeiten \(r\), \(w\), \(s\). Es gilt \(r+w+s=1\), \(w+r=0{,}4\) und \(w+s=0{,}75\). Winkel: Wahrscheinlichkeit mal 360°.</details>
+    <details class="sol"><summary>Lösung</summary>
+      a) Aus \(w+r=0{,}4\) folgt \(s=1-0{,}4=0{,}6\). Aus \(w+s=0{,}75\) folgt \(r=0{,}25\). Damit \(w=0{,}15\).<br>
+      Winkel: Rot \(0{,}25\cdot360°=90°\), Weiß \(54°\), Schwarz \(216°\).<br>
+      b) Dann wäre \(s=0{,}7\), \(r=0{,}4\) und \(w=1-0{,}7-0{,}4=-0{,}1\). Eine Wahrscheinlichkeit kann nicht negativ sein – ein solches Glücksrad gibt es nicht.
+    </details>
+  </div>
+
+  <div class="card C">
+    <h3><span class="badge bC">C3</span> Zwei Urnen</h3>
+    <p>Urne 1 enthält 2 rote und 3 blaue Kugeln, Urne 2 enthält 4 rote und 1 blaue Kugel. Ein Münzwurf entscheidet, aus welcher Urne eine Kugel gezogen wird.</p>
+    <div class="sub">a) Berechnen Sie die Wahrscheinlichkeit dafür, eine rote Kugel zu ziehen.<br>
+    b) Lea meint: „Man kann auch alle Kugeln in eine Urne werfen – die Wahrscheinlichkeit für Rot bleibt gleich.“ Prüfen Sie Leas Aussage.<br>
+    c) Urne 2 enthält nun nur noch 1 rote und 1 blaue Kugel. Untersuchen Sie, ob Leas Idee jetzt noch stimmt, und erklären Sie.</div>
+    <details class="tip"><summary>Tipp</summary>Erste Stufe: Urne 1 oder Urne 2 (je \(\tfrac12\)). Zweite Stufe: rot oder blau – mit den Anteilen der gewählten Urne.</details>
+    <details class="sol"><summary>Lösung</summary>
+      a) \(P(\text{rot})=\tfrac12\cdot\tfrac25+\tfrac12\cdot\tfrac45=0{,}2+0{,}4=0{,}6\).<br>
+      b) Zusammen: 6 rote von 10 Kugeln, also \(0{,}6\). Hier stimmt es.<br>
+      c) Zweistufig: \(\tfrac12\cdot\tfrac25+\tfrac12\cdot\tfrac12=0{,}45\). Zusammen: 3 rote von 7 Kugeln, \(\tfrac37\approx0{,}429\). Leas Idee stimmt nicht mehr: Jede Urne wird mit \(\tfrac12\) gewählt, aber in der gemeinsamen Urne zählt Urne 1 mit 5 von 7 Kugeln stärker. Nur bei gleich vielen Kugeln in beiden Urnen kommt dasselbe heraus.
+    </details>
+  </div>
+
+  <p style="color:var(--ink-soft);font-size:.92rem">Teil 2 dieser Übung (Gegenereignis, Vierfeldertafel) folgt nach den Simulationen „Marens Würfel“ und „Herz oder Bild?“.</p>
+
+  <!-- ================= CHECKLISTE ================= -->
+  <h2 class="sec" id="check">Das kann ich</h2>
+  <div class="card">
+    <ul class="checklist">
+      <li><input type="checkbox"><span>Ich kann zu einem Zufallsexperiment eine passende Ergebnismenge angeben – auch verschiedene für dasselbe Experiment.</span><span class="ztag bA">A1 · M1</span></li>
+      <li><input type="checkbox"><span>Ich kann ein Baumdiagramm zeichnen und die Wahrscheinlichkeiten an die Äste schreiben.</span><span class="ztag bA">A2 · A3</span></li>
+      <li><input type="checkbox"><span>Ich kann mit der Pfadregel die Wahrscheinlichkeit eines Ergebnisses berechnen.</span><span class="ztag bA">A2 · B1</span></li>
+      <li><input type="checkbox"><span>Ich kann ein Ereignis in Worten und als Menge angeben und seine Wahrscheinlichkeit mit der Summenregel berechnen.</span><span class="ztag bA">A3 · B1</span></li>
+      <li><input type="checkbox"><span>Ich kann Ziehen mit und ohne Zurücklegen unterscheiden und im Baumdiagramm darstellen.</span><span class="ztag bB">B2</span></li>
+      <li><input type="checkbox"><span>Ich kann Wahrscheinlichkeiten aus Versuchsreihen festlegen und Anzahlen vorhersagen.</span><span class="ztag bB">B3</span></li>
+      <li><input type="checkbox"><span>Ich kann Aussagen über Wahrscheinlichkeiten begründet beurteilen.</span><span class="ztag bC">C1 · C2 · C3</span></li>
+    </ul>
+  </div>
+</div>
+<footer>FBG Schwerte · Mathematik GK · Kapitel VII.1 · eigene Aufgaben, inhaltlich passend zu Buch S. 218–226</footer>
+
+<script>
+window.addEventListener('load',()=>{
+  renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+  document.querySelectorAll('.card.M').forEach(card=>{
+    const steps=[...card.querySelectorAll('.st')]; let k=0;
+    const nb=card.querySelector('[data-next]'), ab=card.querySelector('[data-all]');
+    const upd=()=>{ steps.forEach((s,i)=>s.classList.toggle('show',i<k)); nb.disabled=k>=steps.length; nb.textContent=k>=steps.length?'Alle Schritte gezeigt':`Nächster Schritt (${k+1}/${steps.length})`; };
+    nb.onclick=()=>{ k=Math.min(steps.length,k+1); upd(); };
+    ab.onclick=()=>{ k=steps.length; upd(); };
+    upd();
+  });
+});
+</script>
+<!-- OneNote-Export -->
+<div class="onbar" id="onbar">
+  <span id="on-count">0 ausgewählt</span>
+  <label title="Lösung mit ins Bild übernehmen"><input type="checkbox" id="on-sol"> mit Lösung</label>
+  <button class="go" id="on-go" type="button">📋 Als Bild für OneNote kopieren</button>
+  <button class="clr" id="on-clr" type="button">Auswahl aufheben</button>
+</div>
+<div class="ontoast" id="ontoast"></div>
+<div class="onmodal" id="onmodal"><div class="box">
+  <p style="margin:0 0 8px"><b>Kopieren direkt in die Zwischenablage ist in diesem Browser nicht möglich.</b> Bild mit Rechtsklick (bzw. lange tippen) kopieren oder speichern und in OneNote einfügen.</p>
+  <img id="on-img" alt="Aufgaben als Bild">
+  <p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a id="on-dl" download="aufgaben.png" class="on-copy" style="text-decoration:none">⬇ Bild speichern</a><button class="on-copy" id="on-close" type="button">Schließen</button></p>
+</div></div>
+<div id="on-stage" aria-hidden="true"></div>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script>
+/* ---------- OneNote-Export: Aufgaben als Bild kopieren (wie LK-Materialien) ---------- */
+(function(){
+  var SRC=document.body.getAttribute('data-on-src')||document.title;
+  var cards=[].slice.call(document.querySelectorAll('.wrap .card.M, .wrap .card.A, .wrap .card.B, .wrap .card.C'));
+  var bar=document.getElementById('onbar'), cnt=document.getElementById('on-count');
+  function picked(){ return cards.filter(function(c){ return c.classList.contains('picked'); }); }
+  function updBar(){ var n=picked().length; cnt.textContent=n+(n===1?' Aufgabe':' Aufgaben')+' ausgewählt'; bar.classList.toggle('show',n>0); }
+  cards.forEach(function(card){
+    var head=card.querySelector('h3'); if(!head) return;
+    var tools=document.createElement('span'); tools.className='tools';
+    tools.innerHTML='<label class="on-pick" title="Für den gemeinsamen Export auswählen"><input type="checkbox"><span>auswählen</span></label><button class="on-copy" type="button" title="Diese Aufgabe als Bild für OneNote kopieren">📋 OneNote</button>';
+    head.appendChild(tools);
+    var cb=tools.querySelector('input');
+    cb.addEventListener('change',function(){ card.classList.toggle('picked',cb.checked); updBar(); });
+    tools.querySelector('.on-copy').addEventListener('click',function(){ exportCards([card], document.getElementById('on-sol').checked); });
+  });
+  document.getElementById('on-clr').addEventListener('click',function(){ cards.forEach(function(c){ c.classList.remove('picked'); var i=c.querySelector('.on-pick input'); if(i) i.checked=false; }); updBar(); });
+  document.getElementById('on-go').addEventListener('click',function(){ exportCards(picked(), document.getElementById('on-sol').checked); });
+  document.getElementById('on-close').addEventListener('click',function(){ document.getElementById('onmodal').classList.remove('show'); });
+  function toast(t,bad){ var el=document.getElementById('ontoast'); el.textContent=t; el.classList.toggle('bad',!!bad); el.style.display='block'; clearTimeout(el._t); el._t=setTimeout(function(){ el.style.display='none'; },3200); }
+
+  function buildStage(list, withSol){
+    var stage=document.getElementById('on-stage'); stage.innerHTML='';
+    list.forEach(function(card){
+      var item=document.createElement('div'); item.className='ex-item';
+      var lvl=['A','B','C'].filter(function(c){ return card.classList.contains(c); })[0]||'';
+      var h=card.querySelector('h3').cloneNode(true); var t=h.querySelector('.tools'); if(t) t.remove();
+      var title=document.createElement('div'); title.className='ex-title '+lvl; title.textContent=h.textContent.replace(/\s+/g,' ').trim(); item.appendChild(title);
+      [].slice.call(card.children).forEach(function(el){
+        if(el.tagName==='H3'||el.tagName==='DETAILS'||el.classList.contains('stepbar')) return;
+        if(el.classList.contains('steps')){ if(withSol){ var bx=document.createElement('div'); bx.className='ex-sol'; bx.innerHTML='<div class="ex-sol-h">Lösung</div>'; bx.appendChild(el.cloneNode(true)); item.appendChild(bx); } return; }
+        item.appendChild(el.cloneNode(true));
+      });
+      if(withSol){ var sol=card.querySelector('details.sol'); if(sol){ var box=document.createElement('div'); box.className='ex-sol'; box.innerHTML='<div class="ex-sol-h">Lösung</div>'; [].slice.call(sol.childNodes).forEach(function(n){ if(n.nodeName!=='SUMMARY') box.appendChild(n.cloneNode(true)); }); item.appendChild(box); } }
+      stage.appendChild(item);
+    });
+    var src=document.createElement('div'); src.className='ex-src'; src.textContent=SRC+' · FBG Schwerte'; stage.appendChild(src);
+    stage.querySelectorAll('.katex .rlap').forEach(function(r){ var o=r.closest('.mrel'); o=o&&o.parentElement; if(o&&o.classList.contains('mrel')&&o.textContent==='\uE020='){ o.innerHTML='<span class="mrel" style="font-family:KaTeX_Main,Cambria Math,serif">\u2260</span>'; } });
+    return stage;
+  }
+  /* KaTeX-Schriften einmalig als data-URLs einbetten, damit Formeln im Bild exakt wie auf der Seite aussehen */
+  var fontCSS=null;
+  function toDataURL(blob){ return new Promise(function(res,rej){ var fr=new FileReader(); fr.onload=function(){ res(fr.result); }; fr.onerror=rej; fr.readAsDataURL(blob); }); }
+  function katexFontCSS(){
+    if(fontCSS!==null) return Promise.resolve(fontCSS);
+    var link=document.querySelector('link[href*="katex"]'); if(!link){ fontCSS=''; return Promise.resolve(''); }
+    var href=link.href;
+    return fetch(href).then(function(r){ return r.text(); }).then(function(css){
+      var faces=css.match(/@font-face\{[^}]*\}/g)||[];
+      return Promise.all(faces.map(function(face){
+        var m=face.match(/url\(([^)]+?\.woff2)\)/); if(!m) return '';
+        var url=new URL(m[1].replace(/["']/g,''),href).href;
+        return fetch(url).then(function(r){ return r.blob(); }).then(toDataURL).then(function(d){
+          return face.replace(/src:[^;}]*/,'src:url('+d+') format("woff2")');
+        }).catch(function(){ return ''; });
+      }));
+    }).then(function(list){ fontCSS=list.join('\n'); return fontCSS; }).catch(function(){ fontCSS=''; return ''; });
+  }
+  if(window.fetch) setTimeout(katexFontCSS,1500);
+
+  function exportCards(list, withSol){
+    if(!list.length) return;
+    if(!window.htmlToImage){ toast('Export-Bibliothek nicht geladen (Internetverbindung?)',true); return; }
+    var stage=buildStage(list, withSol);
+    var opts={pixelRatio:2, backgroundColor:'#ffffff', cacheBust:false, width:stage.offsetWidth, height:stage.offsetHeight, style:{position:'static',left:'0',top:'0'}};
+    var blobPromise=katexFontCSS().then(function(css){ if(css) opts.fontEmbedCSS=css; return htmlToImage.toBlob(stage,opts); });
+    var done=function(){ toast('✓ Kopiert – in OneNote mit Strg+V einfügen'); };
+    var fallback=function(){
+      blobPromise.then(function(b){ var url=URL.createObjectURL(b); document.getElementById('on-img').src=url; document.getElementById('on-dl').href=url; document.getElementById('onmodal').classList.add('show'); })
+        .catch(function(){ toast('Bild konnte nicht erzeugt werden',true); });
+    };
+    try{
+      if(navigator.clipboard && window.ClipboardItem){
+        navigator.clipboard.write([new ClipboardItem({'image/png':blobPromise})]).then(done,fallback);
+      } else fallback();
+    }catch(e){ fallback(); }
+  }
+  window.__onExport={buildStage:buildStage, exportCards:exportCards};
+})();
+</script>
+
+</body>
+</html>
