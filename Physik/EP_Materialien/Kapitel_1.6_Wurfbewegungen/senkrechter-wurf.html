@@ -1,13 +1,12 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
+<!DOCTYPE html>
+<html lang="de"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
 <title>Senkrechter Wurf</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* Layout: iPad app — teal bar with view buttons, transport bar (play, step, time slider), then view = big scene/charts left + side panel right (stacked in portrait) */
@@ -45,9 +44,12 @@ button{font:inherit}
 .tabs{display:flex;gap:6px;margin-left:auto;margin-right:auto;background:rgba(0,0,0,.18);padding:4px;border-radius:14px}
 .tab{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--bar-ink);padding:8px 16px;border-radius:10px;cursor:pointer;font-weight:700;min-height:46px;font-size:.98rem}
 .tab svg{width:20px;height:20px;flex:none}
+.tab{min-width:0}.tab .lab{min-width:0;overflow-wrap:break-word}
+button,input,summary,a{touch-action:manipulation}
+#charts{cursor:crosshair;touch-action:pan-y}
 .tab[aria-selected="true"]{background:var(--surface);color:var(--ink)}
 @media (max-width:900px){ .tabs{order:3;width:100%;margin:0} .tab{flex:1;justify-content:center;padding:8px 6px} }
-@media (max-width:520px){ .tab .lab{font-size:.82rem} .tab svg{display:none} .brand small{display:none} }
+@media (max-width:520px){ .tab .lab{font-size:.78rem} .tab{padding:8px 4px} .tab svg{display:none} .brand small{display:none} }
 
 /* Transport */
 .transport{background:var(--surface);border-bottom:1px solid var(--line);padding-block:8px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -173,28 +175,28 @@ details.more > div{padding:0 14px 12px;display:flex;flex-direction:column;gap:8p
 
 <div class="app">
   <header class="bar">
-    <a class="iconlink" href="index.html" aria-label="Zurück zu Kapitel 1.6">← Zurück</a>
+    <a class="iconlink" href="https://mohr-fbg.github.io/Unterrichtsmaterialien/Physik/EP_Materialien/Kapitel_1.6_Wurfbewegungen/index.html" aria-label="Zurück zu Kapitel 1.6">← Zurück</a>
     <div class="brand"><small>Kapitel 1.6</small><b>Senkrechter Wurf</b></div>
     <nav class="tabs" role="tablist" aria-label="Bereiche der Simulation">
-      <button class="tab" role="tab" id="tab-auftrag" aria-selected="true" data-view="auftrag">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span class="lab">Aufträge</span></button>
-      <button class="tab" role="tab" id="tab-versuch" aria-selected="false" data-view="versuch">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V9h5v12"/><path d="M3 21h18"/><circle cx="15" cy="5" r="2"/><path d="M15 9v8" stroke-dasharray="2 2"/></svg><span class="lab">Versuch</span></button>
-      <button class="tab" role="tab" id="tab-diag" aria-selected="false" data-view="diag">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 3v17h17"/><path d="M5 17C8 4 13 4 19 17"/></svg><span class="lab">Diagramme &amp; Gleichungen</span></button>
-      <button class="tab" role="tab" id="tab-ewh" aria-selected="false" data-view="ewh">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="lab">Erwartungshorizont</span></button>
+      <button class="tab" role="tab" id="tab-auftrag" aria-selected="true" aria-controls="view-auftrag" data-view="auftrag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></svg><span class="lab">Aufträge</span></button>
+      <button class="tab" role="tab" id="tab-versuch" aria-selected="false" tabindex="-1" aria-controls="view-versuch" data-view="versuch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V9h5v12"></path><path d="M3 21h18"></path><circle cx="15" cy="5" r="2"></circle><path d="M15 9v8" stroke-dasharray="2 2"></path></svg><span class="lab">Versuch</span></button>
+      <button class="tab" role="tab" id="tab-diag" aria-selected="false" tabindex="-1" aria-controls="view-diag" data-view="diag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 3v17h17"></path><path d="M5 17C8 4 13 4 19 17"></path></svg><span class="lab">Diagramme &amp; Gleichungen</span></button>
+      <button class="tab" role="tab" id="tab-ewh" aria-selected="false" tabindex="-1" aria-controls="view-ewh" data-view="ewh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg><span class="lab">Erwartungs&shy;horizont</span></button>
     </nav>
     
   </header>
 
   <div class="transport" id="transport" hidden>
-    <button class="tbtn primary" id="playBtn" type="button"></button>
-    <button class="tbtn" id="resetBtn" type="button" aria-label="Zurück auf t = 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
-    <button class="tbtn" id="backBtn" type="button" aria-label="0,1 Sekunden zurück">−0,1 s</button>
-    <button class="tbtn" id="fwdBtn" type="button" aria-label="0,1 Sekunden vor">+0,1 s</button>
-    <div class="tclock" id="clock">t = 0,00 s</div>
-    <div class="tslider"><span>0 s</span><input type="range" id="tSlider" min="0" max="1000" value="0" aria-label="Zeitpunkt wählen"><span id="tEnd">2,0 s</span></div>
+    <button class="tbtn primary" id="playBtn" type="button" title="Start / Pause (Leertaste)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>Nochmal</button>
+    <button class="tbtn" id="resetBtn" type="button" aria-label="Zurück auf t = 0" title="Zurück auf t = 0 (Pos1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></button>
+    <button class="tbtn" id="backBtn" type="button" aria-label="0,1 Sekunden zurück" title="0,1 s zurück (Pfeil links)">−0,1 s</button>
+    <button class="tbtn" id="fwdBtn" type="button" aria-label="0,1 Sekunden vor" title="0,1 s vor (Pfeil rechts)">+0,1 s</button>
+    <div class="tclock" id="clock">t = 2,77 s</div>
+    <div class="tslider"><span>0 s</span><input type="range" id="tSlider" min="0" max="1000" value="0" aria-label="Zeitpunkt wählen"><span id="tEnd">2,8 s</span></div>
     <div class="seg" role="group" aria-label="Wiedergabegeschwindigkeit" id="speedSeg" style="min-width:190px">
       <button type="button" data-v="1" aria-pressed="false">Echtzeit</button>
       <button type="button" data-v="0.25" aria-pressed="true">Zeitlupe</button>
@@ -203,27 +205,32 @@ details.more > div{padding:0 14px 12px;display:flex;flex-direction:column;gap:8p
 
   <div class="views">
     <!-- VERSUCH -->
-    <section class="view" id="view-versuch" role="tabpanel" aria-labelledby="tab-versuch" hidden>
+    <section class="view" id="view-versuch" role="tabpanel" aria-labelledby="tab-versuch" hidden="">
       <div class="stage" id="stage"><canvas id="scene" aria-label="Simulation: Ball wird von einem Aussichtsturm senkrecht geworfen"></canvas></div>
       <aside class="side" aria-label="Einstellungen">
         <div class="group">
           <div class="group-title">Wurfart</div>
           <div class="modes" id="modes">
-            <button class="mode" type="button" data-v="oben" aria-pressed="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34V8" stroke="currentColor" stroke-width="3" fill="none"/><path d="M12 15l8-9 8 9" stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="20" cy="34" r="4.5" fill="#e0601f"/></svg>nach oben</button>
-            <button class="mode" type="button" data-v="unten" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6v26" stroke="currentColor" stroke-width="3" fill="none"/><path d="M12 25l8 9 8-9" stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="20" cy="6" r="4.5" fill="#8a3fc4"/></svg>nach unten</button>
-            <button class="mode" type="button" data-v="vergleich" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="9" cy="20" r="4.5" fill="#e0601f"/><circle cx="20" cy="20" r="4.5" fill="#2a64c9"/><circle cx="31" cy="20" r="4.5" fill="#8a3fc4"/><path d="M9 13V5M31 27v8" stroke="currentColor" stroke-width="2.5"/></svg>Vergleich</button>
+            <button class="mode" type="button" data-v="oben" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34V8" stroke="currentColor" stroke-width="3" fill="none"></path><path d="M12 15l8-9 8 9" stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round"></path><circle cx="20" cy="34" r="4.5" fill="#e0601f"></circle></svg>nach oben</button>
+            <button class="mode" type="button" data-v="unten" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6v26" stroke="currentColor" stroke-width="3" fill="none"></path><path d="M12 25l8 9 8-9" stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round"></path><circle cx="20" cy="6" r="4.5" fill="#8a3fc4"></circle></svg>nach unten</button>
+            <button class="mode" type="button" data-v="vergleich" aria-pressed="true"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="9" cy="20" r="4.5" fill="#e0601f"></circle><circle cx="20" cy="20" r="4.5" fill="#2a64c9"></circle><circle cx="31" cy="20" r="4.5" fill="#8a3fc4"></circle><path d="M9 13V5M31 27v8" stroke="currentColor" stroke-width="2.5"></path></svg>Vergleich</button>
           </div>
-          <p class="note" id="modeNote"></p>
+          <p class="note" id="modeNote">Drei Bälle starten gleichzeitig: nach oben geworfen, fallen gelassen und nach unten geworfen – alle mit demselben Betrag v₀.</p>
         </div>
         <div class="group">
           <div class="group-title">Einstellungen</div>
           <div class="ctl">
-            <label for="vRange"><span>Abwurfgeschwindigkeit <i>v</i><sub>0</sub></span> <output id="vOut">10,0 m/s</output></label>
+            <label for="vRange"><span id="vLab">Abwurfgeschwindigkeit <i>v</i><sub>0</sub></span> <output id="vOut">10,0 m/s</output></label>
             <input type="range" id="vRange" min="0" max="20" step="0.5" value="10">
+          </div>
+          <label class="check" id="linkRow" hidden><input type="checkbox" id="chkLink" checked> gleiches <i>v</i><sub>0</sub> für oben und unten</label>
+          <div class="ctl" id="v2Ctl" hidden>
+            <label for="v2Range"><span>Abwurfgeschwindigkeit nach unten <i>v</i><sub>0</sub></span> <output id="v2Out">10,0 m/s</output></label>
+            <input type="range" id="v2Range" min="0" max="20" step="0.5" value="10">
           </div>
           <div class="ctl">
             <label for="hRange"><span>Abwurfhöhe <i>h</i></span> <output id="hOut">10,0 m</output></label>
-            <input type="range" id="hRange" min="0" max="30" step="0.5" value="10">
+            <input type="range" id="hRange" min="1" max="30" step="0.5" value="10">
           </div>
           <div class="ctl">
             <span class="lbl" id="axLbl"><span>Koordinatensystem: positive Richtung</span></span>
@@ -235,16 +242,16 @@ details.more > div{padding:0 14px 12px;display:flex;flex-direction:column;gap:8p
         </div>
         <div class="group">
           <div class="group-title">Anzeigen</div>
-          <label class="check"><input type="checkbox" id="chkV" checked><span class="sw" style="background:var(--vcol)"></span> Geschwindigkeitspfeil <i>v</i></label>
+          <label class="check"><input type="checkbox" id="chkV" checked=""><span class="sw" style="background:var(--vcol)"></span> Geschwindigkeitspfeil <i>v</i></label>
           <label class="check"><input type="checkbox" id="chkA"><span class="sw" style="background:var(--acol)"></span> Beschleunigungspfeil <i>a</i></label>
-          <label class="check"><input type="checkbox" id="chkS" checked> Stroboskop (alle 0,1 s)</label>
+          <label class="check"><input type="checkbox" id="chkS" checked=""> Stroboskop (alle 0,1 s)</label>
           <label class="check"><input type="checkbox" id="chkM"> Besondere Punkte markieren</label>
           <label class="check"><input type="checkbox" id="chkU"> Überlagerung zeigen</label>
           <p class="note">„Überlagerung“ zeigt, wo der Ball ohne Erdanziehung wäre (gleichförmige Bewegung), und den Fallweg ½·<i>g</i>·<i>t</i>², um den er davon abweicht.</p>
         </div>
         <div class="group">
           <div class="group-title">Messwerte zum Zeitpunkt <i>t</i></div>
-          <table class="readout" id="readout"></table>
+          <table class="readout" id="readout"><tbody><tr><th>Ball</th><th><i>y</i> in m</th><th><i>v</i><sub>y</sub> in m/s</th><th><i>a</i><sub>y</sub> in m/s²</th></tr><tr><td><span class="dot" style="background:#e0601f"></span>nach oben</td><td>0,00</td><td>0,00</td><td>0</td></tr><tr><td><span class="dot" style="background:#2a64c9"></span>fallen gel.</td><td>0,00</td><td>0,00</td><td>0</td></tr><tr><td><span class="dot" style="background:#8a3fc4"></span>nach unten</td><td>0,00</td><td>0,00</td><td>0</td></tr></tbody></table>
           <button class="btn" id="copyScene" type="button">Bild kopieren (für OneNote)</button>
         </div>
       </aside>
@@ -259,15 +266,16 @@ details.more > div{padding:0 14px 12px;display:flex;flex-direction:column;gap:8p
       <aside class="side" aria-label="Bewegungsgleichungen">
         <div class="group">
           <h2>Bewegungsgleichungen</h2>
-          <div class="seg" role="group" aria-label="Ball wählen" id="ballSeg" hidden></div>
-          <dl class="given" id="given"></dl>
-          <div class="eqcard"><div class="lab">Zeit-Ort-Gesetz</div><div class="eq" id="eqY"></div><div class="eqnum" id="numY"></div></div>
-          <div class="eqcard"><div class="lab">Zeit-Geschwindigkeit-Gesetz</div><div class="eq" id="eqV"></div><div class="eqnum" id="numV"></div></div>
-          <div class="eqcard"><div class="lab">Beschleunigung</div><div class="eq" id="eqA"></div><div class="eqnum" id="numA"></div></div>
-          <p class="note">Die Zahlenwerte gelten für den eingestellten Zeitpunkt <i>t</i>. Verschieben Sie den Zeitregler und beobachten Sie, wie sich die einzelnen Terme ändern.</p>
+          <div class="seg" role="group" aria-label="Ball wählen" id="ballSeg"><button type="button" data-v="0" aria-pressed="true"><span class="dot" style="background:#e0601f"></span>nach oben</button><button type="button" data-v="1" aria-pressed="false"><span class="dot" style="background:#2a64c9"></span>fallen gelassen</button><button type="button" data-v="2" aria-pressed="false"><span class="dot" style="background:#8a3fc4"></span>nach unten</button></div>
+          <dl class="given" id="given"><dt>Achse</dt><dd>nach oben positiv, Ursprung am Boden</dd>
+    <dt><i>y</i><sub>0</sub></dt><dd>10,0 m</dd><dt><i>v</i><sub>y,0</sub></dt><dd>+10,0 m/s</dd><dt><i>g</i></dt><dd>9,81 m/s²</dd></dl>
+          <div class="eqcard"><div class="lab">Zeit-Ort-Gesetz</div><div class="eq" id="eqY"><i>y</i>(<i>t</i>) = <i>y</i><sub>0</sub> + <i>v</i><sub>y,0</sub>·<i>t</i> − ½·<i>g</i>·<i>t</i>²</div><div class="eqnum" id="numY"><i>y</i>(2,77 s) = 10,00 m + 27,74 m − 37,74 m <br>= <span class="res">0,00 m</span></div></div>
+          <div class="eqcard"><div class="lab">Zeit-Geschwindigkeit-Gesetz</div><div class="eq" id="eqV"><i>v</i><sub>y</sub>(<i>t</i>) = <i>v</i><sub>y,0</sub> − <i>g</i>·<i>t</i></div><div class="eqnum" id="numV"><i>v</i><sub>y</sub>(2,77 s) = +10,00 m/s − 27,21 m/s <br>= <span class="res">−17,21 m/s</span></div></div>
+          <div class="eqcard"><div class="lab">Beschleunigung</div><div class="eq" id="eqA"><i>a</i><sub>y</sub> = −<i>g</i></div><div class="eqnum" id="numA"><i>a</i><sub>y</sub> = <span class="res">−9,81 m/s²</span> (konstant)<br><span style="color:var(--muted)">Der Ball liegt am Boden; die Gleichungen gelten nur bis zum Aufprall.</span></div></div>
+          <p class="note">Die Zahlenwerte gelten für den eingestellten Zeitpunkt <i>t</i>. Verschieben Sie den Zeitregler und beobachten Sie, wie sich die einzelnen Terme ändern. Sie können auch direkt ins Diagramm tippen oder darin ziehen.</p>
         </div>
         <div class="group">
-          <details class="more" id="kenn"><summary>Kennwerte (für Schnelle)</summary><div id="kennBody"></div></details>
+          <details class="more" id="kenn"><summary>Kennwerte (für Schnelle)</summary><div id="kennBody"><p><b>Steigzeit</b> <i>t</i><sub>S</sub> = <i>v</i><sub>0</sub> / <i>g</i> = 1,02 s</p><p><b>Steighöhe</b> über dem Abwurfpunkt: <i>v</i><sub>0</sub>² / (2<i>g</i>) = 5,10 m</p><p><b>Wurfzeit</b> bis zum Aufprall: 2,77 s</p><p><b>Aufprallgeschwindigkeit</b>: |<i>v</i>| = √(<i>v</i><sub>0</sub>² + 2<i>gh</i>) = 17,21 m/s</p></div></details>
           <button class="btn" id="copyChart" type="button">Diagramme kopieren (für OneNote)</button>
         </div>
       </aside>
@@ -342,9 +350,9 @@ details.more > div{padding:0 14px 12px;display:flex;flex-direction:column;gap:8p
       </div>
     </section>
     <!-- ERWARTUNGSHORIZONT -->
-    <section class="taskview" id="view-ewh" role="tabpanel" aria-labelledby="tab-ewh" hidden>
+    <section class="taskview" id="view-ewh" role="tabpanel" aria-labelledby="tab-ewh" hidden="">
       <div class="lock" id="lock">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
         <h1>Erwartungshorizont</h1>
         <p>Dieser Bereich wird von Ihrer Lehrkraft freigeschaltet.</p>
         <form class="lockrow" id="lockForm" autocomplete="off">
@@ -353,7 +361,7 @@ details.more > div{padding:0 14px 12px;display:flex;flex-direction:column;gap:8p
         </form>
         <p class="lockmsg" id="lockMsg" role="status"></p>
       </div>
-      <div class="tasks" id="ewhContent" hidden>
+      <div class="tasks" id="ewhContent" hidden="">
         <div class="intro">
           <h1>Erwartungshorizont</h1>
           <p>Die Arbeitsaufträge mit den erwarteten Ergebnissen zur gemeinsamen Besprechung.</p>
@@ -454,37 +462,53 @@ const $$ = s => [...document.querySelectorAll(s)];
 const fmt = (v,d) => { const r = (Math.abs(v) < 0.5*Math.pow(10,-d) ? 0 : v).toFixed(d).replace('.', ','); return r.replace(/^-/, '−'); };
 const sgn = (v,d) => (v > 0 && Math.abs(v) >= 0.5*Math.pow(10,-d) ? '+' : '') + fmt(v,d);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),3200); }
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),3600); }
 
 /* ---------- Zustand ---------- */
 const S = { mode:'oben', v0:10, h:10, axis:'up', t:0, playing:false, speed:0.25,
-  showV:true, showA:false, strobe:true, marks:false, overlay:false, eqBall:0, view:'auftrag' };
+  v0dn:10, link:true, showV:true, showA:false, strobe:true, marks:false, overlay:false, eqBall:0, view:'auftrag' };
 const BALLCOL = {up:'#e0601f', fall:'#2a64c9', down:'#8a3fc4'};
 function balls(){
   if (S.mode === 'oben') return [{k:'up', name:'Ball', d:1, col:BALLCOL.up}];
   if (S.mode === 'unten') return [{k:'down', name:'Ball', d:-1, col:BALLCOL.down}];
   return [{k:'up', name:'nach oben', d:1, col:BALLCOL.up},{k:'fall', name:'fallen gelassen', d:0, col:BALLCOL.fall},{k:'down', name:'nach unten', d:-1, col:BALLCOL.down}];
 }
-const v0d = b => b.d * S.v0;                                   // Anfangsgeschwindigkeit nach oben (vorzeichenbehaftet)
+const sep = () => S.mode === 'vergleich' && !S.link;          // getrennte Abwurfgeschwindigkeiten im Vergleich
+const speedOf = b => b.d === 0 ? 0 : (b.d < 0 && sep() ? S.v0dn : S.v0);
+const v0d = b => b.d * speedOf(b);                                   // Anfangsgeschwindigkeit nach oben (vorzeichenbehaftet)
 const tW = b => (v0d(b) + Math.sqrt(v0d(b)*v0d(b) + 2*G*S.h)) / G;
 function phys(b, t){                                           // physikalische Höhe z über dem Boden, vz nach oben
   const T = tW(b);
-  if (t >= T) return {z:0, vz:0, az:0, landed:true, tc:T};
-  return {z:S.h + v0d(b)*t - 0.5*G*t*t, vz:v0d(b) - G*t, az:-G, landed:false, tc:t};
+  if (t > T + 1e-9) return {z:0, vz:0, az:0, landed:true, rest:true};                   // danach: Ball liegt am Boden
+  if (t >= T - 1e-9) return {z:0, vz:v0d(b) - G*T, az:-G, landed:true, rest:false};    // genau im Aufprallmoment
+  return {z:S.h + v0d(b)*t - 0.5*G*t*t, vz:v0d(b) - G*t, az:-G, landed:false, rest:false};
 }
 function ax(p){ return S.axis === 'up' ? {y:p.z, v:p.vz, a:p.az} : {y:S.h - p.z, v:-p.vz, a:-p.az}; }
 function tEnd(){ return Math.max(0.05, ...balls().map(tW)); }
 function zTop(){ return Math.max(S.h, ...balls().map(b => b.d > 0 ? S.h + S.v0*S.v0/(2*G) : S.h)); }
 
 /* ---------- Ansicht ---------- */
+const TABS = $$('.tab');
 function showView(name){
   S.view = name;
-  $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.view === name)));
+  TABS.forEach(t => { const on = t.dataset.view === name; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
   ['versuch','diag','auftrag','ewh'].forEach(v => $('view-' + v).hidden = name !== v);
-  $('transport').hidden = name === 'auftrag' || name === 'ewh';
+  const sim = name === 'versuch' || name === 'diag';
+  $('transport').hidden = !sim;
+  if (!sim) stop();
   draw();
 }
-$$('.tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
+TABS.forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
+document.querySelector('.tabs').addEventListener('keydown', e => {        // Pfeiltasten zwischen den Reitern
+  const i = TABS.indexOf(document.activeElement); if (i < 0) return;
+  let j = null;
+  if (e.key === 'ArrowRight') j = (i + 1) % TABS.length;
+  else if (e.key === 'ArrowLeft') j = (i - 1 + TABS.length) % TABS.length;
+  else if (e.key === 'Home') j = 0;
+  else if (e.key === 'End') j = TABS.length - 1;
+  if (j === null) return;
+  e.preventDefault(); e.stopPropagation(); TABS[j].focus(); showView(TABS[j].dataset.view);
+});
 
 function bindSeg(el, cb){ el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [...el.querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', String(x===b))); cb(b.dataset.v); }); }
 function setSeg(el, v){ [...el.querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v))); }
@@ -492,18 +516,19 @@ function setSeg(el, v){ [...el.querySelectorAll('button')].forEach(x => x.setAtt
 const NOTES = {
   oben:'Der Ball wird mit v₀ senkrecht nach oben geworfen.',
   unten:'Der Ball wird mit v₀ senkrecht nach unten geworfen.',
-  vergleich:'Drei Bälle starten gleichzeitig: nach oben geworfen, fallen gelassen und nach unten geworfen – alle mit demselben Betrag v₀.'
+  vergleich:'Drei Bälle starten gleichzeitig aus derselben Höhe: einer wird mit v₀ nach oben geworfen, einer fallen gelassen und einer mit v₀ nach unten geworfen.'
 };
 $('modes').addEventListener('click', e => {
   const b = e.target.closest('.mode'); if (!b) return;
   S.mode = b.dataset.v; $$('.mode').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  S.axis = S.mode === 'unten' ? 'down' : 'up'; setSeg($('axisSeg'), S.axis);
-  S.eqBall = 0; paramsChanged();
+  S.eqBall = 0; paramsChanged();                                // die gewählte Achsenrichtung bleibt erhalten
 });
 $('vRange').addEventListener('input', e => { S.v0 = Number(e.target.value); paramsChanged(); });
+$('v2Range').addEventListener('input', e => { S.v0dn = Number(e.target.value); paramsChanged(); });
+$('chkLink').addEventListener('change', e => { S.link = e.target.checked; S.v0dn = S.v0; paramsChanged(); });
 $('hRange').addEventListener('input', e => { S.h = Number(e.target.value); paramsChanged(); });
 bindSeg($('axisSeg'), v => { S.axis = v; draw(); });
-bindSeg($('speedSeg'), v => S.speed = Number(v));
+bindSeg($('speedSeg'), v => { S.speed = Number(v); });
 $('chkV').addEventListener('change', e => { S.showV = e.target.checked; draw(); });
 $('chkA').addEventListener('change', e => { S.showA = e.target.checked; draw(); });
 $('chkS').addEventListener('change', e => { S.strobe = e.target.checked; draw(); });
@@ -513,39 +538,66 @@ $('chkU').addEventListener('change', e => { S.overlay = e.target.checked; draw()
 function paramsChanged(){
   const minH = balls().some(b => b.d < 0) ? 1 : 0;
   $('hRange').min = String(minH);
-  if (S.h < minH){ S.h = minH; $('hRange').value = String(minH); }
+  if (S.h < minH) S.h = minH;
+  $('hRange').value = String(S.h); $('vRange').value = String(S.v0);
   $('vOut').textContent = fmt(S.v0,1) + ' m/s'; $('hOut').textContent = fmt(S.h,1) + ' m';
-  $('modeNote').textContent = NOTES[S.mode];
+  $('modeNote').textContent = sep() ? 'Drei Bälle starten gleichzeitig aus derselben Höhe: einer wird nach oben geworfen, einer fallen gelassen und einer nach unten geworfen. Die beiden Abwurfgeschwindigkeiten sind getrennt eingestellt.' : NOTES[S.mode];
+  $('linkRow').hidden = S.mode !== 'vergleich'; $('chkLink').checked = S.link; $('v2Ctl').hidden = !sep();
+  $('vLab').innerHTML = sep() ? 'Abwurfgeschwindigkeit nach oben <i>v</i><sub>0</sub>' : 'Abwurfgeschwindigkeit <i>v</i><sub>0</sub>';
+  $('v2Range').value = String(S.v0dn); $('v2Out').textContent = fmt(S.v0dn,1) + ' m/s';
   stop(); S.t = 0; renderBallSeg(); draw();
 }
 
 /* ---------- Wiedergabe ---------- */
-let last = null;
+let last = null, rafId = 0;
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const ICON_AGAIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
 function setPlayLabel(){
   const done = S.t >= tEnd() - 1e-9;
-  $('playBtn').innerHTML = S.playing
-    ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Pause'
-    : (done ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Nochmal' : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>' + (S.t > 0 ? 'Weiter' : 'Werfen'));
+  const html = S.playing ? ICON_PAUSE + 'Pause' : (done ? ICON_AGAIN + 'Nochmal' : ICON_PLAY + (S.t > 0 ? 'Weiter' : 'Werfen'));
+  const b = $('playBtn'); if (b._html !== html){ b.innerHTML = html; b._html = html; }
 }
-function stop(){ S.playing = false; last = null; setPlayLabel(); }
-$('playBtn').addEventListener('click', () => {
+function stop(){ S.playing = false; last = null; if (rafId){ cancelAnimationFrame(rafId); rafId = 0; } setPlayLabel(); }
+function play(){
   if (S.playing){ stop(); return; }
   if (S.t >= tEnd() - 1e-9) S.t = 0;
-  S.playing = true; last = null; setPlayLabel(); requestAnimationFrame(loop);
-});
-$('resetBtn').addEventListener('click', () => { stop(); S.t = 0; draw(); });
-$('backBtn').addEventListener('click', () => { stop(); S.t = Math.max(0, Math.round((S.t - 0.1)*100)/100); draw(); });
-$('fwdBtn').addEventListener('click', () => { stop(); S.t = Math.min(tEnd(), Math.round((S.t + 0.1)*100)/100); draw(); });
-$('tSlider').addEventListener('input', e => { stop(); S.t = Number(e.target.value)/1000 * tEnd(); draw(); });
+  S.playing = true; last = null; setPlayLabel();
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(loop);
+}
+function setT(t){ stop(); S.t = Math.min(tEnd(), Math.max(0, t)); draw(); }
+function step(dt){ setT(Math.round((S.t + dt)*100)/100); }
+$('playBtn').addEventListener('click', play);
+$('resetBtn').addEventListener('click', () => setT(0));
+$('backBtn').addEventListener('click', () => step(-0.1));
+$('fwdBtn').addEventListener('click', () => step(0.1));
+$('tSlider').addEventListener('input', e => setT(Number(e.target.value)/1000 * tEnd()));
 function loop(ts){
+  rafId = 0;
   if (!S.playing) return;
   if (last == null) last = ts;
-  const dt = Math.min(0.05, (ts - last)/1000); last = ts;
+  const dt = Math.min(0.05, Math.max(0, (ts - last)/1000)); last = ts;
   S.t = Math.min(tEnd(), S.t + dt*S.speed);
-  if (S.t >= tEnd()){ S.playing = false; setPlayLabel(); }
+  if (S.t >= tEnd()) S.playing = false;
   draw();
-  if (S.playing) requestAnimationFrame(loop);
+  if (S.playing) rafId = requestAnimationFrame(loop);
 }
+// Tastatur: Leertaste = Start/Pause, Pfeiltasten = Schritt (mit Umschalt: 0,01 s), Pos1/Ende = Anfang/Ende
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (S.view !== 'versuch' && S.view !== 'diag') return;
+  const el = e.target, tag = el && el.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (el && el.isContentEditable)) return;
+  let kbd = false; try { kbd = !!(el && el.matches && el.matches(':focus-visible')); } catch(_){}
+  const key = e.key;
+  if ((tag === 'BUTTON' || tag === 'SUMMARY' || tag === 'A') && kbd && (key === ' ' || key === 'Enter')) return;   // Knöpfe bleiben per Tastatur bedienbar
+  if (key === ' ' || key === 'Spacebar'){ e.preventDefault(); play(); }
+  else if (key === 'ArrowRight'){ e.preventDefault(); step(e.shiftKey ? 0.01 : 0.1); }
+  else if (key === 'ArrowLeft'){ e.preventDefault(); step(e.shiftKey ? -0.01 : -0.1); }
+  else if (key === 'Home'){ e.preventDefault(); setT(0); }
+  else if (key === 'End'){ e.preventDefault(); setT(tEnd()); }
+});
 
 /* ---------- Canvas-Helfer ---------- */
 function prep(cv){
@@ -554,7 +606,9 @@ function prep(cv){
   if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
   return {ctx:cv.getContext('2d'), W, H, dpr};
 }
-function niceStep(range, target){ const raw = range/target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/p; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p; }
+function niceStep(range, target){ const raw = Math.max(range, 1e-9)/target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/p; return (f<=1?1:f<=2?2:f<=5?5:10)*p; }
+function decOf(st){ for (let d = 0; d < 4; d++){ const m = st*Math.pow(10, d); if (Math.abs(m - Math.round(m)) < 1e-6) return d; } return 3; }
+function ticksIn(lo, hi, st){ const out = []; for (let i = Math.ceil(lo/st - 1e-9); i*st <= hi + 1e-9; i++) out.push(i*st); return out; }
 function arrow(ctx, x1, y1, x2, y2, col, w, head){
   const L = Math.hypot(x2-x1, y2-y1); if (L < 2) return;
   const ux = (x2-x1)/L, uy = (y2-y1)/L, hh = Math.min(head, L*0.6);
@@ -562,27 +616,61 @@ function arrow(ctx, x1, y1, x2, y2, col, w, head){
   ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux*hh*0.8, y2 - uy*hh*0.8); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ux*hh - uy*hh*0.55, y2 - uy*hh + ux*hh*0.55); ctx.lineTo(x2 - ux*hh + uy*hh*0.55, y2 - uy*hh - ux*hh*0.55); ctx.closePath(); ctx.fill();
 }
-function label(ctx, txt, x, y, opts){
-  opts = opts || {}; const fs = opts.fs || 14;
-  ctx.font = `${opts.bold===false?400:700} ${fs}px "Atkinson Hyperlegible", sans-serif`;
-  const w = ctx.measureText(txt).width, pad = fs*0.4;
-  let bx = opts.align === 'right' ? x - w - pad*2 : (opts.align === 'center' ? x - w/2 - pad : x);
-  const by = y - fs*0.75 - pad*0.6;
-  ctx.fillStyle = opts.bg || 'rgba(255,255,255,0.9)';
-  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, w + pad*2, fs*1.5, 6) : ctx.rect(bx, by, w+pad*2, fs*1.5); ctx.fill();
-  if (opts.border){ ctx.strokeStyle = opts.border; ctx.lineWidth = 1.5; ctx.stroke(); }
-  ctx.fillStyle = opts.col || '#0f2a2c'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-  ctx.fillText(txt, bx + pad, by + fs*0.75);
+function roundR(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function shade(hex){ const n = parseInt(hex.slice(1),16); const f = 0.45; return `rgb(${Math.round((n>>16&255)*f)},${Math.round((n>>8&255)*f)},${Math.round((n&255)*f)})`; }
+// Beschriftungen als Etiketten
+const TAGFONT = fs => `700 ${fs}px "Atkinson Hyperlegible", sans-serif`;
+function tagSize(ctx, txt, fs){ ctx.font = TAGFONT(fs); return {w: Math.ceil(ctx.measureText(txt).width + fs*0.9), h: Math.ceil(fs*1.55)}; }
+function drawTag(ctx, r, txt, o){
+  const fs = o.fs, k = o.k || 1;
+  ctx.font = TAGFONT(fs);
+  ctx.fillStyle = o.bg || 'rgba(255,255,255,0.93)';
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(r.x, r.y, r.w, r.h, Math.min(6*k, r.h/2)); else ctx.rect(r.x, r.y, r.w, r.h);
+  ctx.fill();
+  if (o.border){ ctx.strokeStyle = o.border; ctx.lineWidth = 1.5*k; ctx.stroke(); }
+  ctx.fillStyle = o.col || '#0f2a2c'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(txt, r.x + fs*0.45, r.y + r.h/2 + fs*0.05);
+}
+function ovl(a, b){ return Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)); }
+// Platziert Etiketten so, dass sie möglichst nichts verdecken
+function makePlacer(W, H, m){
+  const occ = [];
+  return {
+    block(r, wt){ if (r) occ.push({x:r.x, y:r.y, w:r.w, h:r.h, wt: wt == null ? 1 : wt}); },
+    place(w, h, cands){
+      let best = null, bestCost = Infinity;
+      cands.forEach((c, i) => {
+        const r = {x: Math.min(Math.max(c.x, m), W - m - w), y: Math.min(Math.max(c.y, m), H - m - h), w, h};
+        let cost = i*2 + (Math.abs(r.x - c.x) + Math.abs(r.y - c.y))*0.5;
+        for (const o of occ) cost += ovl(r, o)*o.wt;
+        if (cost < bestCost - 1e-9){ bestCost = cost; best = r; }
+      });
+      occ.push({...best, wt: 1});
+      return best;
+    }
+  };
+}
+// Stapelt Etiketten in einer Spalte ohne Überlappung, möglichst nah an der gewünschten Höhe
+function stackCol(items, yMin, yMax, gap){
+  items.sort((a, b) => (a.y - b.y) || (a.ord - b.ord));
+  for (let i = 0; i < items.length; i++) items[i].y = Math.max(items[i].y, yMin, i ? items[i-1].y + items[i-1].h + gap : -Infinity);
+  for (let i = items.length - 1; i >= 0; i--) items[i].y = Math.min(items[i].y, yMax - items[i].h, i < items.length - 1 ? items[i+1].y - gap - items[i].h : Infinity);
+  for (let i = 0; i < items.length; i++) items[i].y = Math.max(items[i].y, yMin);
+  return items;
 }
 
 /* ---------- Szene ---------- */
 function drawScene(cv, compact){
   const {ctx, W, H, dpr} = prep(cv);
-  const k = dpr;
+  const k = dpr, bs = balls(), up = S.axis === 'up';
   const top = Math.max(zTop()*1.08 + 1.5, S.h + 3, 6);
-  const groundPx = H*0.9, topPx = H*0.05;
+  const groundPx = H*0.87, topPx = H*0.05;
   const sc = (groundPx - topPx)/top;
-  const Y = z => groundPx - z*sc;
+  const Y = z => groundPx - z*sc;                              // Ort y: Unterkante des Balls
+  const R = Math.max(7*k, Math.min(0.45*sc, 14*k));             // Radius des gezeichneten Balls
+  const BY = z => Y(z) - R;                                     // Mittelpunkt des gezeichneten Balls
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
   // Himmel
   const sky = ctx.createLinearGradient(0,0,0,groundPx);
   sky.addColorStop(0,'#8cc5ea'); sky.addColorStop(1,'#e4f3fb');
@@ -597,211 +685,351 @@ function drawScene(cv, compact){
   ctx.fillStyle = '#6fae5a'; ctx.fillRect(0, groundPx, W, H - groundPx);
   ctx.fillStyle = '#5a9a47'; ctx.fillRect(0, groundPx, W, Math.max(3, 4*k));
 
-  const bs = balls();
   const lane = compact ? W*0.10 : Math.min(W*0.075, 46*k);
-  const towerR = W*(compact ? 0.42 : 0.40);       // rechte Kante der Plattform
+  const towerR = W*(compact ? 0.42 : 0.40);                     // rechte Kante der Plattform
   const towerL = towerR - Math.min(W*0.2, 130*k);
   const x0 = towerR + lane*0.9;
   const bx = i => x0 + i*lane;
-  // Turm
-  const platY = Y(S.h);
-  ctx.fillStyle = '#9b6b43';
-  const legW = Math.max(5*k, (towerR-towerL)*0.08);
-  ctx.fillRect(towerL + legW*0.5, platY, legW, groundPx - platY);
-  ctx.fillRect(towerR - legW*1.5, platY, legW, groundPx - platY);
-  ctx.strokeStyle = '#7d5434'; ctx.lineWidth = Math.max(2, 2.5*k);
-  const nCross = Math.max(1, Math.floor((groundPx - platY)/ (towerR-towerL)));
-  for (let i=0; i<nCross; i++){
-    const y1 = platY + i*(groundPx-platY)/nCross, y2 = platY + (i+1)*(groundPx-platY)/nCross;
-    ctx.beginPath(); ctx.moveTo(towerL + legW, y1); ctx.lineTo(towerR - legW, y2); ctx.moveTo(towerR - legW, y1); ctx.lineTo(towerL + legW, y2); ctx.stroke();
-  }
-  ctx.fillStyle = '#7d5434'; ctx.fillRect(towerL - 6*k, platY - 4*k, towerR - towerL + 12*k, 9*k);
-  // Geländer
-  ctx.strokeStyle = '#5c3d24'; ctx.lineWidth = Math.max(2, 2*k);
-  const railH = 1.0*sc > 34*k ? 1.0*sc : 34*k;
-  ctx.beginPath(); ctx.moveTo(towerL - 4*k, platY - railH); ctx.lineTo(towerR + 4*k - 30*k, platY - railH);
-  for (let x = towerL - 4*k; x <= towerR - 26*k; x += 14*k){ ctx.moveTo(x, platY - 4*k); ctx.lineTo(x, platY - railH); }
-  ctx.stroke();
-  // Person
+  const platY = Y(S.h);                                         // Abwurfhöhe
+  // Turm: Die Person hält den Ball in Abwurfhöhe, die Plattform liegt darunter.
   const pH = Math.max(52*k, Math.min(1.75*sc, 110*k));
+  const floorY = Math.min(groundPx, BY(S.h) + pH*0.58);
+  const towerH = groundPx - floorY;
+  if (towerH > 3*k){
+    const legW = Math.max(5*k, (towerR-towerL)*0.08);
+    ctx.fillStyle = '#9b6b43';
+    ctx.fillRect(towerL + legW*0.5, floorY, legW, towerH);
+    ctx.fillRect(towerR - legW*1.5, floorY, legW, towerH);
+    ctx.strokeStyle = '#7d5434'; ctx.lineWidth = Math.max(2, 2.5*k); ctx.lineCap = 'butt';
+    const nCross = Math.max(1, Math.round(towerH/(towerR-towerL)));
+    ctx.beginPath();
+    for (let i=0; i<nCross; i++){
+      const y1 = floorY + i*towerH/nCross, y2 = floorY + (i+1)*towerH/nCross;
+      ctx.moveTo(towerL + legW, y1); ctx.lineTo(towerR - legW, y2); ctx.moveTo(towerR - legW, y1); ctx.lineTo(towerL + legW, y2);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#7d5434'; ctx.fillRect(towerL - 6*k, floorY - 4*k, towerR - towerL + 12*k, 9*k);
+    // Geländer
+    const railH = Math.min(Math.max(1.0*sc, 24*k), pH*0.5);
+    ctx.strokeStyle = '#5c3d24'; ctx.lineWidth = Math.max(2, 2*k);
+    ctx.beginPath(); ctx.moveTo(towerL - 4*k, floorY - railH); ctx.lineTo(towerR - 26*k, floorY - railH);
+    for (let x = towerL - 4*k; x <= towerR - 26*k; x += 14*k){ ctx.moveTo(x, floorY - 4*k); ctx.lineTo(x, floorY - railH); }
+    ctx.stroke();
+  }
+  // Person
   const px = towerR - pH*0.18;
-  ctx.fillStyle = '#1f4e79'; ctx.fillRect(px - pH*0.09, platY - pH*0.48, pH*0.07, pH*0.48); ctx.fillRect(px + pH*0.02, platY - pH*0.48, pH*0.07, pH*0.48);
-  ctx.fillStyle = '#0d7472'; roundR(ctx, px - pH*0.13, platY - pH*0.86, pH*0.26, pH*0.42, pH*0.06); ctx.fill();
-  ctx.fillStyle = '#f2c49b'; ctx.beginPath(); ctx.arc(px, platY - pH*0.95, pH*0.1, 0, 2*Math.PI); ctx.fill();
-  ctx.fillStyle = '#3b2a1a'; ctx.beginPath(); ctx.arc(px, platY - pH*0.98, pH*0.1, Math.PI*1.05, Math.PI*1.95); ctx.fill();
+  ctx.fillStyle = '#1f4e79'; ctx.fillRect(px - pH*0.09, floorY - pH*0.48, pH*0.07, pH*0.48); ctx.fillRect(px + pH*0.02, floorY - pH*0.48, pH*0.07, pH*0.48);
+  ctx.fillStyle = '#0d7472'; roundR(ctx, px - pH*0.13, floorY - pH*0.86, pH*0.26, pH*0.42, pH*0.06); ctx.fill();
+  ctx.fillStyle = '#f2c49b'; ctx.beginPath(); ctx.arc(px, floorY - pH*0.95, pH*0.1, 0, 2*Math.PI); ctx.fill();
+  ctx.fillStyle = '#3b2a1a'; ctx.beginPath(); ctx.arc(px, floorY - pH*0.98, pH*0.1, Math.PI*1.05, Math.PI*1.95); ctx.fill();
+  const handX = bx(0) - R*0.85, handY = BY(S.h) + R*0.35;       // Hand an der Startposition des Balls
   ctx.strokeStyle = '#0d7472'; ctx.lineWidth = pH*0.06; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(px + pH*0.1, platY - pH*0.78); ctx.lineTo(bx(0) - lane*0.25, platY - pH*0.62); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px + pH*0.1, floorY - pH*0.78); ctx.lineTo(handX, handY); ctx.stroke();
+  ctx.fillStyle = '#f2c49b'; ctx.beginPath(); ctx.arc(handX, handY, pH*0.045, 0, 2*Math.PI); ctx.fill();
 
   // Messlatte (Achse)
+  const AX = '#0d5f5c';
   const axX = W - (compact ? 34 : 56)*k;
-  ctx.strokeStyle = '#0d5f5c'; ctx.fillStyle = '#0d5f5c'; ctx.lineWidth = Math.max(1.5, 2*k);
-  const zMinAx = S.axis === 'up' ? 0 : -0.0, zMaxAx = top - 0.6;
-  ctx.beginPath(); ctx.moveTo(axX, Y(S.axis==='up'?0:Math.min(S.h,top))); ctx.lineTo(axX, S.axis==='up' ? Y(zMaxAx) : groundPx); ctx.stroke();
-  if (S.axis === 'up'){ ctx.beginPath(); ctx.moveTo(axX, Y(top-0.2)); ctx.lineTo(axX - 6*k, Y(top-0.2) + 12*k); ctx.lineTo(axX + 6*k, Y(top-0.2) + 12*k); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(axX, Y(zMaxAx)); ctx.lineTo(axX, Y(top-0.2)); ctx.stroke(); }
-  else { ctx.beginPath(); ctx.moveTo(axX, Y(top-0.6)); ctx.lineTo(axX, groundPx + 2*k); ctx.stroke(); ctx.beginPath(); ctx.moveTo(axX, groundPx + 14*k); ctx.lineTo(axX - 6*k, groundPx + 2*k); ctx.lineTo(axX + 6*k, groundPx + 2*k); ctx.closePath(); ctx.fill(); }
-  const st = niceStep(top, compact ? 5 : 8);
-  ctx.font = `600 ${(compact?10:12)*k}px "JetBrains Mono", monospace`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  if (S.axis === 'up'){
-    for (let z = 0; z <= top - 0.8; z += st){ ctx.fillRect(axX - 6*k, Y(z) - k*0.75, 12*k, 1.5*k); ctx.fillText(fmt(z, st < 1 ? 1 : 0), axX - 9*k, Y(z)); }
-  } else {
-    const sMin = Math.ceil(-(top - 0.8 - S.h)/st)*st;
-    for (let s = sMin; s <= S.h + 1e-9; s += st){ const z = S.h - s; ctx.fillRect(axX - 6*k, Y(z) - k*0.75, 12*k, 1.5*k); ctx.fillText(fmt(s, st < 1 ? 1 : 0), axX - 9*k, Y(z)); }
-  }
-  ctx.font = `700 ${(compact?12:15)*k}px "Atkinson Hyperlegible", sans-serif`; ctx.textAlign = 'right';
-  ctx.fillText('y in m', axX - 12*k, S.axis === 'up' ? Y(top - 0.2) + 6*k : groundPx + 22*k);
+  const yTip = Y(top - 0.2);
+  ctx.strokeStyle = AX; ctx.fillStyle = AX; ctx.lineWidth = Math.max(1.5, 2*k); ctx.lineCap = 'butt';
+  ctx.beginPath();
+  if (up){ ctx.moveTo(axX, Y(0)); ctx.lineTo(axX, yTip + 8*k); }
+  else { ctx.moveTo(axX, Y(top - 0.6)); ctx.lineTo(axX, groundPx + 4*k); }
+  ctx.stroke();
+  ctx.beginPath();
+  if (up){ ctx.moveTo(axX, yTip); ctx.lineTo(axX - 6*k, yTip + 12*k); ctx.lineTo(axX + 6*k, yTip + 12*k); }
+  else { ctx.moveTo(axX, groundPx + 14*k); ctx.lineTo(axX - 6*k, groundPx + 2*k); ctx.lineTo(axX + 6*k, groundPx + 2*k); }
+  ctx.closePath(); ctx.fill();
+  const st = niceStep(top, compact ? 5 : 8), dec = decOf(st);
+  const fsT = (compact ? 10 : 12)*k;
+  ctx.font = `600 ${fsT}px "JetBrains Mono", monospace`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  const zMaxTick = top - 0.2 - (24*k)/sc;                       // Platz für Pfeilspitze und Achsenbeschriftung
+  const tickList = up ? ticksIn(0, zMaxTick, st).map(z => ({z, s:z})) : ticksIn(S.h - zMaxTick, S.h, st).map(s => ({z:S.h - s, s}));
+  let tickW = 0; const tickRects = [];
+  tickList.forEach(t => {
+    const yy = Y(t.z), txt = fmt(t.s, dec), w = ctx.measureText(txt).width;
+    ctx.fillRect(axX - 6*k, yy - k*0.75, 12*k, 1.5*k);
+    ctx.fillText(txt, axX - 9*k, yy);
+    tickW = Math.max(tickW, w);
+    tickRects.push({x: axX - 9*k - w, y: yy - fsT*0.6, w: w + 15*k, h: fsT*1.2});
+  });
+  const fsY = (compact ? 12 : 15)*k;
+  ctx.font = `700 ${fsY}px "Atkinson Hyperlegible", sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  const yLabY = up ? yTip + 6*k : groundPx + 22*k, yLabW = ctx.measureText('y in m').width;
+  ctx.fillText('y in m', axX - 12*k, yLabY);
+  const yLabRect = {x: axX - 12*k - yLabW, y: yLabY - fsY*0.6, w: yLabW, h: fsY*1.2};
   // Ursprung
-  const oz = S.axis === 'up' ? 0 : S.h;
-  ctx.beginPath(); ctx.arc(axX, Y(oz), 4.5*k, 0, 2*Math.PI); ctx.fill();
-  if (!compact) label(ctx, 'Ursprung', axX - 14*k, Y(oz) + (S.axis==='up' ? 24*k : -16*k), {align:'right', fs:11*k, col:'#0d5f5c'});
-  // gestrichelte Abwurfhöhe
+  ctx.fillStyle = AX; ctx.beginPath(); ctx.arc(axX, Y(up ? 0 : S.h), 4.5*k, 0, 2*Math.PI); ctx.fill();
+  // gestrichelte Abwurfhöhe, Maßpfeil für h
+  const showDim = !compact && groundPx - platY > 34*k;
+  const dimX = towerL - 16*k;
   ctx.setLineDash([6*k, 6*k]); ctx.strokeStyle = 'rgba(15,42,44,0.35)'; ctx.lineWidth = 1.2*k;
-  ctx.beginPath(); ctx.moveTo(towerR, platY); ctx.lineTo(axX, platY); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(showDim ? dimX - 6*k : towerR, platY); ctx.lineTo(axX, platY); ctx.stroke(); ctx.setLineDash([]);
+  if (showDim){
+    const m = (platY + groundPx)/2, dc = 'rgba(15,42,44,0.6)';
+    arrow(ctx, dimX, m, dimX, platY + k, dc, 1.6*k, 8*k);
+    arrow(ctx, dimX, m, dimX, groundPx - k, dc, 1.6*k, 8*k);
+  }
 
-  const R = Math.max(7*k, Math.min(0.45*sc, 14*k));
   // Stroboskop
   if (S.strobe){
+    ctx.lineWidth = 1.6*k;
     bs.forEach((b, i) => {
-      for (let tt = 0; tt <= S.t + 1e-9; tt += 0.1){
-        const p = phys(b, tt); if (p.landed && tt > tW(b) + 0.05) break;
-        ctx.strokeStyle = b.col; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.6*k;
-        ctx.beginPath(); ctx.arc(bx(i), Y(p.z) - R*0.0, R*0.8, 0, 2*Math.PI); ctx.stroke(); ctx.globalAlpha = 1;
+      const T = tW(b);
+      ctx.strokeStyle = b.col; ctx.globalAlpha = 0.55;
+      for (let n = 0; n*0.1 <= S.t + 1e-9 && n*0.1 <= T + 1e-9; n++){
+        const p = phys(b, n*0.1);
+        ctx.beginPath(); ctx.arc(bx(i), BY(p.z), R*0.85, 0, 2*Math.PI); ctx.stroke();
       }
+      ctx.globalAlpha = 1;
     });
   }
   // Besondere Punkte
+  const fsL = 12*k, gapL = 4*k, colItems = [];
+  const order = bs.map((b, i) => ({i, T: tW(b)})).sort((a, b) => a.T - b.T).map(o => o.i);   // Reihenfolge der Aufpralle
   if (S.marks){
     bs.forEach((b, i) => {
-      if (b.d > 0){
+      if (b.d > 0 && S.v0 > 0){
         const tS = S.v0/G, zS = S.h + S.v0*S.v0/(2*G);
         if (S.t >= tS - 1e-9){
-          ctx.setLineDash([4*k,4*k]); ctx.strokeStyle = b.col; ctx.lineWidth = 1.5*k; ctx.beginPath(); ctx.moveTo(bx(i) - lane*0.4, Y(zS)); ctx.lineTo(axX, Y(zS)); ctx.stroke(); ctx.setLineDash([]);
-          if (!compact) label(ctx, `Umkehrpunkt: v = 0 · t = ${fmt(tS,2)} s`, axX - 16*k, Y(zS) - 16*k, {fs:12*k, border:b.col, align:'right'});
+          ctx.setLineDash([4*k,4*k]); ctx.strokeStyle = b.col; ctx.lineWidth = 1.5*k;
+          ctx.beginPath(); ctx.moveTo(bx(i) - lane*0.4, Y(zS)); ctx.lineTo(axX, Y(zS)); ctx.stroke(); ctx.setLineDash([]);
+          colItems.push({long:`Umkehrpunkt: v = 0 · t = ${fmt(tS,2)} s`, short:`Umkehrpunkt: t = ${fmt(tS,2)} s`, y: Y(zS) - 3*k, above:true, col:b.col, ord:0});
         }
         const t2 = 2*S.v0/G;
-        if (S.v0 > 0 && t2 < tW(b) && S.t >= t2 - 1e-9 && !compact){
-          label(ctx, `wieder auf Abwurfhöhe: |v| = ${fmt(S.v0,1)} m/s`, axX - 16*k, platY + 22*k, {fs:12*k, border:b.col, align:'right'});
-        }
+        if (t2 < tW(b) - 1e-9 && S.t >= t2 - 1e-9) colItems.push({long:`wieder auf Abwurfhöhe: |v| = ${fmt(S.v0,1)} m/s`, short:`Abwurfhöhe: |v| = ${fmt(S.v0,1)} m/s`, y: platY + 3*k, col:b.col, ord:1});
       }
-      if (S.t >= tW(b) - 1e-9 && !compact){
-        const vI = Math.sqrt(S.v0*S.v0 + 2*G*S.h);
-        label(ctx, `Aufprall: t = ${fmt(tW(b),2)} s, |v| = ${fmt(vI,1)} m/s`, axX - 16*k, groundPx - 46*k - i*26*k, {fs:12*k, border:b.col, align:'right'});
+      if (S.t >= tW(b) - 1e-9){
+        const vI = Math.sqrt(v0d(b)*v0d(b) + 2*G*S.h), r = order.indexOf(i);
+        colItems.push({long:`Aufprall: t = ${fmt(tW(b),2)} s, |v| = ${fmt(vI,1)} m/s`, short:`Aufprall: ${fmt(tW(b),2)} s · ${fmt(vI,1)} m/s`, y: groundPx - 4*k, above:true, rank:r, col:b.col, ord:2 + r});
       }
     });
   }
+  if (!compact && !up) colItems.push({long:'Ursprung', short:'Ursprung', y: platY - 3*k, above:true, col:AX, ord:-1});
+  const tTxt = `t = ${fmt(S.t,2)} s`, fsC = 13*k;
+  const tSz = tagSize(ctx, tTxt, fsC), timeRect = {x: 8*k, y: 8*k, w: tSz.w, h: tSz.h};
+  const colRects = [];
+  const colRight = axX - tickW - 19*k;                          // Etikettenspalte links neben den Skalenwerten
+  if (!compact && colItems.length && !colItems.every(it => it.ord < 0) || (!compact && !up)){
+    const lanesRight = bx(bs.length - 1) + R + 8*k;
+    const measure = key => colItems.forEach(it => { const s = tagSize(ctx, it[key], fsL); it.txt = it[key]; it.w = s.w; it.h = s.h; });
+    measure('long');
+    let fits = colItems.every(it => colRight - it.w >= lanesRight);
+    if (!fits){ measure('short'); fits = colItems.every(it => colRight - it.w >= lanesRight); }
+    colItems.forEach(it => { if (it.above) it.y -= it.h + (it.rank || 0)*(it.h + gapL); });
+    if (fits){
+      const yMin = up ? yLabRect.y + yLabRect.h + 6*k : 6*k, yMax = up ? groundPx - 2*k : yLabRect.y - 4*k;
+      stackCol(colItems, yMin, yMax, gapL);
+      colItems.forEach(it => { it.x = colRight - it.w; });
+    } else {                                                    // schmale Ansicht: Liste oben links unter der Zeit
+      colItems.sort((a, b) => a.ord - b.ord);
+      let y = timeRect.y + timeRect.h + 6*k;
+      colItems.forEach(it => { it.x = timeRect.x; it.y = y; y += it.h + gapL; });
+    }
+    colItems.forEach(it => { const r = {x: it.x, y: it.y, w: it.w, h: it.h}; drawTag(ctx, r, it.txt, {fs: fsL, k, border: it.col}); colRects.push(r); });
+  }
   // Überlagerung
+  const free = [];                                              // frei platzierte Etiketten
   if (S.overlay){
     bs.forEach((b, i) => {
       const t = Math.min(S.t, tW(b));
       const zg = S.h + v0d(b)*t, zr = phys(b, t).z;
-      const gx = bx(i) - lane*0.42;
-      const clampY = z => Math.max(topPx*0.3, Math.min(H - 4*k, Y(z)));
+      const gx = bx(i) - lane*0.42, xb = bx(i) + lane*0.42;
+      const cy = y => Math.max(2*k, Math.min(H - 2*k, y));
       // Geisterball (ohne Erdanziehung)
       ctx.setLineDash([4*k, 3*k]); ctx.strokeStyle = b.col; ctx.lineWidth = 2*k;
-      if (Y(zg) > 0 && Y(zg) < H){ ctx.beginPath(); ctx.arc(bx(i), Y(zg), R, 0, 2*Math.PI); ctx.stroke(); }
+      const gy = BY(zg);
+      if (gy > -R && gy < H + R){ ctx.beginPath(); ctx.arc(bx(i), gy, R, 0, 2*Math.PI); ctx.stroke(); }
       ctx.setLineDash([]);
+      const yg = cy(Y(zg));
       // gleichförmiger Anteil
-      if (Math.abs(zg - S.h) > 0.05) arrow(ctx, gx, Y(S.h), gx, clampY(zg), 'rgba(15,42,44,0.75)', 2.2*k, 9*k);
+      if (Math.abs(zg - S.h) > 0.05) arrow(ctx, gx, platY, gx, yg, 'rgba(15,42,44,0.75)', 2.2*k, 9*k);
       // Fallweg ½gt²
       const fall = 0.5*G*t*t;
       if (fall > 0.05){
-        ctx.strokeStyle = '#d0342c'; ctx.lineWidth = 2.4*k;
-        const xb = bx(i) + lane*0.42, y1 = clampY(zg), y2 = Y(zr);
-        ctx.beginPath(); ctx.moveTo(xb - 5*k, y1); ctx.lineTo(xb + 5*k, y1); ctx.moveTo(xb, y1); ctx.lineTo(xb, y2); ctx.moveTo(xb - 5*k, y2); ctx.lineTo(xb + 5*k, y2); ctx.stroke();
-        if (!compact && i === bs.length - 1) label(ctx, `½·g·t² = ${fmt(fall,2)} m`, xb + 8*k, (y1 + y2)/2, {fs:12*k, border:'#d0342c', col:'#a0201a'});
+        const y2 = Y(zr);
+        ctx.strokeStyle = '#d0342c'; ctx.lineWidth = 2.4*k; ctx.lineCap = 'butt';
+        ctx.beginPath(); ctx.moveTo(xb - 5*k, yg); ctx.lineTo(xb + 5*k, yg); ctx.moveTo(xb, yg); ctx.lineTo(xb, y2); ctx.moveTo(xb - 5*k, y2); ctx.lineTo(xb + 5*k, y2); ctx.stroke();
+        if (!compact && i === bs.length - 1) free.push({txt:`½·g·t² = ${fmt(fall,2)} m`, col:'#a0201a', border:'#d0342c',
+          cands:(w, h) => [{x: xb + 8*k, y: (yg + y2)/2 - h/2}, {x: xb + 8*k, y: y2 - h - 4*k}, {x: xb + 8*k, y: yg + 4*k}, {x: xb - 8*k - w, y: (yg + y2)/2 - h/2}]});
       }
-      if (!compact && i === 0 && Math.abs(zg - S.h) > 0.3) label(ctx, `v₀·t = ${fmt(Math.abs(v0d(b)*t),2)} m`, gx - 8*k, Y(S.h) + (v0d(b) > 0 ? -16*k : 16*k), {fs:12*k, align:'right'});
+      if (!compact && i === 0 && Math.abs(zg - S.h) > 0.3) free.push({txt:`v₀·t = ${fmt(Math.abs(v0d(b)*t),2)} m`, col:'#0f2a2c', border:'rgba(15,42,44,0.55)',
+        cands:(w, h) => { const d = v0d(b) > 0 ? -1 : 1; return [{x: gx - 8*k - w, y: platY + d*14*k - h/2}, {x: gx - 8*k - w, y: (platY + yg)/2 - h/2}, {x: gx - 8*k - w, y: yg - h/2}, {x: gx - w/2, y: platY - d*(h + 6*k) - h/2}]; }});
     });
   }
-  // Bälle + Pfeile
-  const vMax = Math.max(1, Math.sqrt(S.v0*S.v0 + 2*G*S.h));
-  const vScale = (H*0.22)/vMax;
+  // Bälle und Pfeile
+  const vMax = Math.max(1, ...bs.map(b => Math.sqrt(v0d(b)*v0d(b) + 2*G*S.h)));
+  const room = Math.max(20*k, H - 3*k - (groundPx - R));       // Platz unter einem Ball am Boden
+  const vScale = Math.min(H*0.22, room)/vMax;
+  const aLen = Math.min(G*vScale*0.6, room*0.9);
+  const ballRects = [], arrowRects = [];
   bs.forEach((b, i) => {
-    const p = phys(b, S.t), x = bx(i), y = Y(p.z) - (p.landed ? R : 0);
+    const p = phys(b, S.t), x = bx(i), y = BY(p.z);
+    const s = 1 - Math.min(0.7, Math.max(0, p.z)/top);          // Schatten wird mit der Höhe kleiner
+    ctx.fillStyle = `rgba(0,0,0,${(0.2*s).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(x, groundPx + 2*k, R*0.95*s, R*0.3*s, 0, 0, 2*Math.PI); ctx.fill();
     const g = ctx.createRadialGradient(x - R*0.35, y - R*0.4, R*0.1, x, y, R);
     g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, b.col); g.addColorStop(1, shade(b.col));
-    ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.beginPath(); ctx.ellipse(x, groundPx + 2*k, R*0.9, R*0.3, 0, 0, 2*Math.PI); ctx.fill();
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 2*Math.PI); ctx.fill();
-    if (S.showV && !p.landed && Math.abs(p.vz) > 0.05){
+    ballRects.push({x: x - R, y: y - R, w: 2*R, h: 2*R});
+    if (p.rest) return;                                         // liegt am Boden: keine Pfeile mehr
+    if (S.showV && Math.abs(p.vz) > 0.05){
       const len = p.vz*vScale;
-      arrow(ctx, x, y, x, y - len, css('--vcol') || '#15935a', 4*k, 13*k);
-      if (!compact) label(ctx, `v = ${fmt(Math.abs(p.vz),1)} m/s`, x + R + 6*k, y - len*0.6, {fs:12*k, col:'#0f6b3f'});
+      arrow(ctx, x, y, x, y - len, '#15935a', 4*k, 13*k);
+      arrowRects.push({x: x - 4*k, y: Math.min(y, y - len), w: 8*k, h: Math.abs(len)});
+      if (!compact) free.push({txt:`v = ${fmt(Math.abs(p.vz),1)} m/s`, col:'#0f6b3f', cands:(w, h) => {
+        const tip = y - len, mid = y - len*0.55;
+        return [{x: x + R + 5*k, y: mid - h/2}, {x: x - R - 5*k - w, y: mid - h/2},
+          {x: x - w/2, y: len > 0 ? tip - h - 4*k : tip + 4*k},
+          {x: x + R + 5*k, y: y - h/2}, {x: x - R - 5*k - w, y: y - h/2},
+          {x: x + R + 5*k, y: tip - h/2}, {x: x - R - 5*k - w, y: tip - h/2}]; }});
     }
-    if (S.showA && !p.landed){
-      const len = G*vScale*0.6;
-      arrow(ctx, x + (S.showV ? -R*1.6 : 0), y, x + (S.showV ? -R*1.6 : 0), y + len, '#d0342c', 4*k, 13*k);
-      if (!compact && i === 0) label(ctx, 'a = g', x + (S.showV ? -R*1.6 : 0), y + len + 16*k, {fs:12*k, col:'#a0201a', align:'center'});
+    if (S.showA){
+      const xa = x + (S.showV ? -R*1.6 : 0);
+      arrow(ctx, xa, y, xa, y + aLen, '#d0342c', 4*k, 13*k);
+      arrowRects.push({x: xa - 4*k, y, w: 8*k, h: aLen});
+      if (!compact && i === 0) free.push({txt:'a = g', col:'#a0201a', cands:(w, h) => [{x: xa - w/2, y: y + aLen + 4*k}, {x: xa - 8*k - w, y: y + aLen*0.6 - h/2}, {x: xa + 8*k, y: y + aLen*0.6 - h/2}, {x: xa - w/2, y: y - R - h - 4*k}]});
     }
   });
   if (compact){
     ctx.font = `700 ${12*k}px "JetBrains Mono", monospace`; ctx.fillStyle = '#0f2a2c'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('t = ' + fmt(S.t,2) + ' s', 8*k, 8*k);
+    ctx.fillText(tTxt, 8*k, 8*k);
+    return {W, H};
   }
+  // Etiketten platzieren: Zeit, Ursprung, h, Werte an den Pfeilen
+  const P = makePlacer(W, H, 3*k);
+  colRects.forEach(r => P.block(r, 1));
+  tickRects.forEach(r => P.block(r, 1));
+  P.block(yLabRect, 1); P.block(timeRect, 1);
+  ballRects.forEach(r => P.block(r, 1));
+  arrowRects.forEach(r => P.block(r, 0.6));
+  drawTag(ctx, timeRect, tTxt, {fs: fsC, k, col: '#0f2a2c'});
+  const items = !up ? [] : [{txt:'Ursprung', fs: 11*k, col: AX, cands:(w, h) => up
+    ? [{x: axX - w - 8*k, y: Y(0) + 8*k}, {x: colRight - w, y: Y(0) + 8*k}, {x: axX - w - 8*k, y: Y(0) - h - 10*k}]
+    : [{x: axX - w - 8*k, y: platY - h - 8*k}, {x: colRight - w, y: platY - h/2}, {x: axX - w - 8*k, y: platY + 8*k}, {x: colRight - w, y: platY - h - 8*k}, {x: colRight - w, y: platY + 8*k}]}];
+  items.push(...free);
+  if (showDim) items.push({txt:`h = ${fmt(S.h,1)} m`, col:'#0f2a2c', cands:(w, h) => { const m = (platY + groundPx)/2; return [{x: dimX - 6*k - w, y: m - h/2}, {x: dimX + 8*k, y: m - h/2}, {x: dimX - 6*k - w, y: platY + 4*k}, {x: dimX - 6*k - w, y: groundPx - h - 4*k}, {x: dimX - 6*k - w, y: platY - h - 4*k}]; }});
+  items.forEach(it => {
+    const fs = it.fs || fsL, s = tagSize(ctx, it.txt, fs);
+    const r = P.place(s.w, s.h, it.cands(s.w, s.h));
+    drawTag(ctx, r, it.txt, {fs, k, col: it.col, border: it.border});
+  });
   return {W, H};
 }
-function roundR(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
-function shade(hex){ const n = parseInt(hex.slice(1),16); const f = 0.45; return `rgb(${Math.round((n>>16&255)*f)},${Math.round((n>>8&255)*f)},${Math.round((n&255)*f)})`; }
 
 /* ---------- Diagramme ---------- */
+let chartGeo = null;
+function unitLabel(ctx, key, fs, col){                          // Achsenbeschriftung mit tiefgestelltem y
+  const parts = key === 'y' ? [['y',0],[' in m',0]] : key === 'v' ? [['v',0],['y',1],[' in m/s',0]] : [['a',0],['y',1],[' in m/s²',0]];
+  const f0 = `700 ${fs}px "Atkinson Hyperlegible", sans-serif`, f1 = `700 ${(fs*0.72).toFixed(1)}px "Atkinson Hyperlegible", sans-serif`;
+  let w = 0; parts.forEach(([t, s]) => { ctx.font = s ? f1 : f0; w += ctx.measureText(t).width; });
+  let x = -w/2; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = col;
+  parts.forEach(([t, s]) => { ctx.font = s ? f1 : f0; ctx.fillText(t, x, s ? fs*0.3 : 0); x += ctx.measureText(t).width; });
+}
 function drawCharts(cv){
   const {ctx, W, H, dpr} = prep(cv); const k = dpr;
-  const ink = css('--ink'), muted = css('--muted'), line = css('--line');
-  ctx.fillStyle = css('--surface'); ctx.fillRect(0,0,W,H);
-  const bs = balls(), T = tEnd(), N = 160;
+  const ink = css('--ink'), muted = css('--muted'), line = css('--line'), surf = css('--surface');
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+  ctx.fillStyle = surf; ctx.fillRect(0,0,W,H);
+  const bs = balls(), T = tEnd(), N = 220, up = S.axis === 'up';
   const panels = [
-    {key:'y', title:'t-y-Diagramm', unit:'y in m', f:(b,t)=>ax(phys(b,t)).y},
-    {key:'v', title:'t-v-Diagramm', unit:'v_y in m/s', f:(b,t)=>ax(phys(b,t)).v},
-    {key:'a', title:'t-a-Diagramm', unit:'a_y in m/s²', f:(b,t)=>ax(phys(b,t)).a}
+    {key:'y', title:'t-y-Diagramm', f:(b,t)=>ax(phys(b,t)).y},
+    {key:'v', title:'t-v-Diagramm', f:(b,t)=>ax(phys(b,t)).v},
+    {key:'a', title:'t-a-Diagramm', f:(b,t)=>ax(phys(b,t)).a}
   ];
-  const ml = 64*k, mr = 18*k, gap = 14*k, mt = 10*k, mb = 34*k;
+  const legH = bs.length > 1 ? 24*k : 0;
+  const ml = 64*k, mr = 18*k, gap = 14*k, mt = 10*k + legH, mb = 38*k;
   const ph = (H - mt - mb - gap*2)/3;
   const X = t => ml + t/T*(W - ml - mr);
-  const tStep = niceStep(T, 6);
+  chartGeo = {ml, mr, W, T};
+  // Legende (Vergleich)
+  if (legH){
+    ctx.font = `700 ${12*k}px "Atkinson Hyperlegible", sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const width = names => names.reduce((s, n) => s + 22*k + ctx.measureText(n).width + 18*k, 0);
+    let names = bs.map(b => b.name);
+    if (width(names) > W - ml - mr) names = ['oben', 'fallen', 'unten'];
+    let x = ml; const y = 8*k + legH/2;
+    bs.forEach((b, i) => {
+      ctx.strokeStyle = b.col; ctx.lineWidth = 3*k; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 16*k, y); ctx.stroke();
+      ctx.fillStyle = ink; ctx.fillText(names[i], x + 22*k, y);
+      x += 22*k + ctx.measureText(names[i]).width + 18*k;
+    });
+  }
+  const tStep = niceStep(T, Math.max(3, Math.min(8, Math.floor((W - ml - mr)/(64*k))))), tDec = decOf(tStep);
+  const tTicks = ticksIn(0, T, tStep);
   panels.forEach((P, pi) => {
     const top = mt + pi*(ph + gap), bot = top + ph;
-    let lo = 0, hi = 0;
-    bs.forEach(b => { for (let i=0;i<=N;i++){ const t = i/N*T; const v = P.key === 'a' ? ax({z:0,vz:0,az:-G}).a : P.f(b, Math.min(t, tW(b) - 1e-9)); lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+    let lo = 0, hi = 0;                                          // Wertebereich aus den Formeln
+    bs.forEach(b => {
+      const zMax = S.h + Math.pow(Math.max(0, v0d(b)), 2)/(2*G), vI = v0d(b) - G*tW(b);
+      const vals = P.key === 'y' ? [S.h, zMax, 0].map(z => up ? z : S.h - z) : P.key === 'v' ? [v0d(b), vI].map(v => up ? v : -v) : [up ? -G : G];
+      vals.forEach(v => { lo = Math.min(lo, v); hi = Math.max(hi, v); });
+    });
     if (P.key === 'a'){ lo = Math.min(lo, -11); hi = Math.max(hi, 11); }
-    const st = niceStep((hi - lo) || 1, 4);
-    lo = Math.floor(lo/st - 1e-9)*st; hi = Math.ceil(hi/st + 1e-9)*st; if (hi === lo) hi = lo + st;
-    const Y = v => bot - (v - lo)/(hi - lo)*ph;
+    const st = niceStep((hi - lo) || 1, 4), dec = decOf(st);
+    lo = Math.floor(lo/st - 1e-9)*st; hi = Math.ceil(hi/st + 1e-9)*st; if (hi - lo < st) hi = lo + st;
+    const Yv = v => bot - (v - lo)/(hi - lo)*ph;
+    const vTicks = ticksIn(lo, hi, st);
     ctx.strokeStyle = line; ctx.lineWidth = k; ctx.beginPath();
-    for (let v = lo; v <= hi + 1e-9; v += st){ ctx.moveTo(ml, Math.round(Y(v))+0.5); ctx.lineTo(W - mr, Math.round(Y(v))+0.5); }
-    for (let t = 0; t <= T + 1e-9; t += tStep){ ctx.moveTo(Math.round(X(t))+0.5, top); ctx.lineTo(Math.round(X(t))+0.5, bot); }
+    vTicks.forEach(v => { const yy = Math.round(Yv(v)) + 0.5; ctx.moveTo(ml, yy); ctx.lineTo(W - mr, yy); });
+    tTicks.forEach(t => { const xx = Math.round(X(t)) + 0.5; ctx.moveTo(xx, top); ctx.lineTo(xx, bot); });
     ctx.stroke();
-    ctx.strokeStyle = ink; ctx.lineWidth = 1.5*k; ctx.beginPath(); ctx.moveTo(ml, top); ctx.lineTo(ml, bot); ctx.moveTo(ml, Y(0)); ctx.lineTo(W - mr, Y(0)); ctx.stroke();
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.5*k; ctx.beginPath(); ctx.moveTo(ml, top); ctx.lineTo(ml, bot); ctx.moveTo(ml, Yv(0)); ctx.lineTo(W - mr, Yv(0)); ctx.stroke();
     ctx.fillStyle = muted; ctx.font = `${11*k}px "JetBrains Mono", monospace`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    const dec = st < 1 ? 1 : 0;
-    for (let v = lo; v <= hi + 1e-9; v += st) ctx.fillText(fmt(v, dec), ml - 6*k, Y(v));
-    ctx.save(); ctx.translate(16*k, (top+bot)/2); ctx.rotate(-Math.PI/2); ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.font = `700 ${12.5*k}px "Atkinson Hyperlegible", sans-serif`;
-    ctx.fillText(P.unit.replace('_y', 'ᵧ'), 0, 0); ctx.restore();
+    vTicks.forEach(v => ctx.fillText(fmt(v, dec), ml - 6*k, Yv(v)));
+    ctx.save(); ctx.translate(16*k, (top+bot)/2); ctx.rotate(-Math.PI/2); unitLabel(ctx, P.key, 12.5*k, ink); ctx.restore();
     // Kurven bis t
     bs.forEach(b => {
-      ctx.strokeStyle = b.col; ctx.lineWidth = 2.8*k; ctx.lineJoin = 'round'; ctx.beginPath();
-      const tEndB = Math.min(S.t, T);
-      const lim = P.key === 'y' ? tEndB : Math.min(tEndB, tW(b) - 1e-9);
-      for (let i=0;i<=N;i++){
-        const t = i/N*lim;
-        const val = t >= tW(b) ? ax({z:0,vz:0,az:0}).y : P.f(b, t);
-        if (i===0) ctx.moveTo(X(t), Y(val)); else ctx.lineTo(X(t), Y(val));
-      }
-      if (P.key === 'y' && tEndB > tW(b)) ctx.lineTo(X(tEndB), Y(ax({z:0,vz:0,az:0}).y));
+      const Tb = tW(b), tc = Math.min(S.t, Tb);
+      ctx.strokeStyle = b.col; ctx.lineWidth = 2.8*k; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath();
+      const n = Math.max(2, Math.ceil(N*tc/T));
+      for (let i = 0; i <= n; i++){ const t = i/n*tc, v = P.f(b, Math.min(t, Tb - 1e-9)); if (i) ctx.lineTo(X(t), Yv(v)); else ctx.moveTo(X(t), Yv(v)); }
+      if (P.key === 'y' && S.t > Tb) ctx.lineTo(X(Math.min(S.t, T)), Yv(up ? 0 : S.h));   // danach liegt der Ball am Boden
       ctx.stroke();
-      if (S.t <= tW(b) + 1e-9){ const v = P.f(b, Math.min(S.t, tW(b) - 1e-9)); ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(X(Math.min(S.t,T)), Y(v), 5*k, 0, 2*Math.PI); ctx.fill(); }
+      if (S.t <= Tb + 1e-9){ const v = P.f(b, Math.min(S.t, Tb - 1e-9)); ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(X(Math.min(S.t, T)), Yv(v), 5*k, 0, 2*Math.PI); ctx.fill(); }
       if (S.marks && b.d > 0 && S.v0 > 0){
-        const tS = S.v0/G; if (S.t >= tS){ const v = P.f(b, tS); ctx.strokeStyle = b.col; ctx.lineWidth = 2*k; ctx.beginPath(); ctx.arc(X(tS), Y(v), 7*k, 0, 2*Math.PI); ctx.stroke(); }
+        const tS = S.v0/G;
+        if (S.t >= tS - 1e-9 && tS < Tb){ const v = P.f(b, tS); ctx.strokeStyle = b.col; ctx.lineWidth = 2*k; ctx.beginPath(); ctx.arc(X(tS), Yv(v), 7*k, 0, 2*Math.PI); ctx.stroke(); }
       }
     });
     // Zeitcursor
-    ctx.strokeStyle = 'rgba(13,116,114,0.6)'; ctx.lineWidth = 1.5*k; ctx.setLineDash([5*k,4*k]); ctx.beginPath(); ctx.moveTo(X(Math.min(S.t,T)), top); ctx.lineTo(X(Math.min(S.t,T)), bot); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = ink; ctx.font = `700 ${12*k}px "Space Grotesk", sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-    ctx.fillText(P.title, W - mr - 4*k, top + 4*k);
+    const xc = X(Math.min(S.t, T));
+    ctx.strokeStyle = 'rgba(13,116,114,0.6)'; ctx.lineWidth = 1.5*k; ctx.setLineDash([5*k,4*k]); ctx.beginPath(); ctx.moveTo(xc, top); ctx.lineTo(xc, bot); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = `700 ${12*k}px "Space Grotesk", sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    const tw = ctx.measureText(P.title).width;
+    ctx.globalAlpha = 0.85; ctx.fillStyle = surf; ctx.fillRect(W - mr - tw - 10*k, top + 2*k, tw + 8*k, 17*k); ctx.globalAlpha = 1;
+    ctx.fillStyle = ink; ctx.fillText(P.title, W - mr - 6*k, top + 4*k);
   });
   ctx.fillStyle = muted; ctx.font = `${11*k}px "JetBrains Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   const bot3 = mt + 3*ph + 2*gap;
-  for (let t = 0; t <= T + 1e-9; t += tStep) ctx.fillText(fmt(t, tStep < 1 ? 1 : 0), X(t), bot3 + 6*k);
+  tTicks.forEach(t => ctx.fillText(fmt(t, tDec), X(t), bot3 + 6*k));
   ctx.fillStyle = ink; ctx.font = `700 ${12.5*k}px "Atkinson Hyperlegible", sans-serif`; ctx.textAlign = 'right';
-  ctx.fillText('t in s', W - mr, bot3 + 20*k);
+  ctx.fillText('t in s', W - mr, bot3 + 21*k);
 }
+// Im Diagramm tippen oder ziehen wählt den Zeitpunkt
+(function(){
+  const cv = $('charts'); let drag = false, touch = false, active = false, sx = 0, sy = 0;
+  function setFrom(e){
+    if (!chartGeo) return;
+    const r = cv.getBoundingClientRect(); if (!r.width) return;
+    const x = (e.clientX - r.left)*(cv.width/r.width);
+    setT((x - chartGeo.ml)/(chartGeo.W - chartGeo.ml - chartGeo.mr)*chartGeo.T);
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag = true; touch = e.pointerType !== 'mouse'; active = !touch; sx = e.clientX; sy = e.clientY;
+    try { cv.setPointerCapture(e.pointerId); } catch(_){}
+    if (!touch) setFrom(e);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!active){ const dx = Math.abs(e.clientX - sx), dy = Math.abs(e.clientY - sy); if (dx > 6 && dx > dy) active = true; else return; }
+    setFrom(e);
+  });
+  cv.addEventListener('pointerup', e => { if (drag && (active || (touch && Math.hypot(e.clientX - sx, e.clientY - sy) < 10))) setFrom(e); drag = false; });
+  cv.addEventListener('pointercancel', () => { drag = false; });
+})();
 
 /* ---------- Seitenleisten ---------- */
 function renderBallSeg(){
@@ -814,7 +1042,7 @@ function updateReadout(){
   const bs = balls();
   let h = `<tr><th>${bs.length>1?'Ball':''}</th><th><i>y</i> in m</th><th><i>v</i><sub>y</sub> in m/s</th><th><i>a</i><sub>y</sub> in m/s²</th></tr>`;
   bs.forEach(b => { const p = phys(b, S.t), q = ax(p);
-    h += `<tr><td><span class="dot" style="background:${b.col}"></span>${bs.length>1?b.name.replace('fallen gelassen','fallen gel.'):'Ball'}</td><td>${fmt(q.y,2)}</td><td>${fmt(q.v,2)}</td><td>${p.landed ? '0' : fmt(q.a,2)}</td></tr>`; });
+    h += `<tr><td><span class="dot" style="background:${b.col}"></span>${bs.length>1?b.name.replace('fallen gelassen','fallen gel.'):'Ball'}</td><td>${fmt(q.y,2)}</td><td>${fmt(q.v,2)}</td><td>${p.az === 0 ? '0' : fmt(q.a,2)}</td></tr>`; });
   $('readout').innerHTML = h;
 }
 function updateEquations(){
@@ -832,17 +1060,22 @@ function updateEquations(){
   const term1 = vy0*t, term2 = 0.5*G*t*t, y = y0 + term1 + (up ? -term2 : term2), v = vy0 + (up ? -G*t : G*t);
   $('numY').innerHTML = `<i>y</i>(${tt} s) = ${fmt(y0,2)} m ${term1 < 0 ? '−' : '+'} ${fmt(Math.abs(term1),2)} m ${sg} ${fmt(term2,2)} m <br>= <span class="res">${fmt(y,2)} m</span>`;
   $('numV').innerHTML = `<i>v</i><sub>y</sub>(${tt} s) = ${sgn(vy0,2)} m/s ${sg} ${fmt(G*t,2)} m/s <br>= <span class="res">${fmt(v,2)} m/s</span>`;
-  $('numA').innerHTML = `<i>a</i><sub>y</sub> = <span class="res">${up?'−':'+'}9,81 m/s²</span> (konstant)${landed ? '<br><span style="color:var(--muted)">Der Ball liegt am Boden; die Gleichungen gelten nur bis zum Aufprall.</span>' : ''}`;
-  const vI = Math.sqrt(S.v0*S.v0 + 2*G*S.h);
+  $('numA').innerHTML = `<i>a</i><sub>y</sub> = <span class="res">${up?'−':'+'}9,81 m/s²</span> (konstant)${landed ? '<br><span style="color:var(--muted)">Der Ball ist am Boden angekommen; die Gleichungen gelten nur bis zum Aufprall.</span>' : ''}`;
+  // Kennwerte für den gewählten Ball
+  const sp = speedOf(b), vI = Math.sqrt(sp*sp + 2*G*S.h), hh = fmt(S.h,1), vv = fmt(sp,1);
   let kh = '';
-  if (b.d > 0) kh += `<p><b>Steigzeit</b> <i>t</i><sub>S</sub> = <i>v</i><sub>0</sub> / <i>g</i> = ${fmt(S.v0/G,2)} s</p><p><b>Steighöhe</b> über dem Abwurfpunkt: <i>v</i><sub>0</sub>² / (2<i>g</i>) = ${fmt(S.v0*S.v0/(2*G),2)} m</p>`;
-  kh += `<p><b>Wurfzeit</b> bis zum Aufprall: ${fmt(T,2)} s</p><p><b>Aufprallgeschwindigkeit</b>: |<i>v</i>| = √(<i>v</i><sub>0</sub>² + 2<i>gh</i>) = ${fmt(vI,2)} m/s</p>`;
+  if (b.d > 0 && S.v0 > 0) kh += `<p><b>Steigzeit</b> <i>t</i><sub>S</sub> = <i>v</i><sub>0</sub> / <i>g</i> = ${fmt(S.v0/G,2)} s</p><p><b>Steighöhe</b> über dem Abwurfpunkt: <i>v</i><sub>0</sub>² / (2<i>g</i>) = ${fmt(S.v0*S.v0/(2*G),2)} m</p>`;
+  kh += `<p><b>Wurfzeit</b> bis zum Aufprall: <i>t</i><sub>W</sub> = ${fmt(T,2)} s</p>`;
+  if (sp === 0) kh += `<p><b>Aufprallgeschwindigkeit</b> (fallen gelassen, <i>v</i><sub>0</sub> = 0): |<i>v</i>| = √(2<i>gh</i>) = √(2 · 9,81 m/s² · ${hh} m) = ${fmt(vI,2)} m/s</p>`;
+  else if (b.d > 0) kh += `<p><b>Aufprallgeschwindigkeit</b> (nach oben geworfen): Der Ball kommt am Abwurfpunkt wieder mit ${vv} m/s nach unten an und fällt dann noch ${hh} m:<br>|<i>v</i>| = √(<i>v</i><sub>0</sub>² + 2<i>gh</i>) = √((${vv} m/s)² + 2 · 9,81 m/s² · ${hh} m) = ${fmt(vI,2)} m/s<br>Kontrolle: |<i>v</i>| = |<i>v</i><sub>0</sub> − <i>g</i>·<i>t</i><sub>W</sub>| = |${vv} − 9,81 · ${fmt(T,2)}| m/s = ${fmt(Math.abs(S.v0 - G*T),2)} m/s</p>`;
+  else kh += `<p><b>Aufprallgeschwindigkeit</b> (nach unten geworfen): |<i>v</i>| = √(<i>v</i><sub>0</sub>² + 2<i>gh</i>) = √((${vv} m/s)² + 2 · 9,81 m/s² · ${hh} m) = ${fmt(vI,2)} m/s<br>Kontrolle: |<i>v</i>| = <i>v</i><sub>0</sub> + <i>g</i>·<i>t</i><sub>W</sub> = (${vv} + 9,81 · ${fmt(T,2)}) m/s = ${fmt(sp + G*T,2)} m/s</p>`;
   $('kennBody').innerHTML = kh;
 }
 function updatePanels(){
-  $('clock').textContent = 't = ' + fmt(S.t,2) + ' s';
-  $('tEnd').textContent = fmt(tEnd(),1) + ' s';
-  $('tSlider').value = String(Math.round(S.t/tEnd()*1000));
+  const T = tEnd(), tt = 't = ' + fmt(S.t,2) + ' s';
+  $('clock').textContent = tt;
+  $('tEnd').textContent = fmt(T,2) + ' s';
+  const sl = $('tSlider'); sl.value = String(Math.round(S.t/T*1000)); sl.setAttribute('aria-valuetext', tt);
   updateReadout(); updateEquations(); setPlayLabel();
 }
 
@@ -861,15 +1094,20 @@ $('lockForm').addEventListener('submit', e => {
 });
 
 /* ---------- Kopieren ---------- */
-function copyCanvas(cv){
+function saveCanvas(cv, name){
+  try { const a = document.createElement('a'); a.download = name; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); return true; }
+  catch(e){ return false; }
+}
+function copyCanvas(cv, name){
+  const fallback = () => toast(saveCanvas(cv, name) ? 'Kopieren ist hier nicht erlaubt. Das Bild wurde stattdessen heruntergeladen.' : 'Kopieren wird hier nicht unterstützt. Nutzen Sie ein Bildschirmfoto.');
   try{
     if (!navigator.clipboard || !window.ClipboardItem) throw 0;
-    const p = new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(), 'image/png'));
-    navigator.clipboard.write([new ClipboardItem({'image/png': p})]).then(() => toast('Bild kopiert. In OneNote einfügen.')).catch(() => toast('Kopieren wurde blockiert. Nutzen Sie ein Bildschirmfoto.'));
-  }catch(e){ toast('Kopieren wird hier nicht unterstützt. Nutzen Sie ein Bildschirmfoto.'); }
+    const p = new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('leer')), 'image/png'));
+    navigator.clipboard.write([new ClipboardItem({'image/png': p})]).then(() => toast('Bild kopiert. In OneNote einfügen.')).catch(fallback);
+  }catch(e){ fallback(); }
 }
-$('copyScene').addEventListener('click', () => copyCanvas($('scene')));
-$('copyChart').addEventListener('click', () => copyCanvas($('charts')));
+$('copyScene').addEventListener('click', () => copyCanvas($('scene'), 'senkrechter-wurf-versuch.png'));
+$('copyChart').addEventListener('click', () => copyCanvas($('charts'), 'senkrechter-wurf-diagramme.png'));
 
 /* ---------- Zeichnen ---------- */
 function draw(){
@@ -877,13 +1115,21 @@ function draw(){
   if (S.view === 'versuch') drawScene($('scene'), false);
   if (S.view === 'diag'){ drawScene($('sceneMini'), true); drawCharts($('charts')); }
 }
-new ResizeObserver(() => draw()).observe(document.querySelector('.views'));
+if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(document.querySelector('.views'));
+else window.addEventListener('resize', draw);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+if (mq){ if (mq.addEventListener) mq.addEventListener('change', draw); else if (mq.addListener) mq.addListener(draw); }
 new MutationObserver(draw).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+// Startzustand: alle Bedienelemente passend zum Zustand S
+$$('.mode').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === S.mode)));
+setSeg($('axisSeg'), S.axis); setSeg($('speedSeg'), String(S.speed));
+$('chkV').checked = S.showV; $('chkA').checked = S.showA; $('chkS').checked = S.strobe; $('chkM').checked = S.marks; $('chkU').checked = S.overlay;
 paramsChanged();
+showView(S.view);
 })();
 </script>
 
-</body>
-</html>
+
+
+</body></html>
