@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathe-LK-Adventskalender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festlich, aber erwachsen – Q2, kein Kinderkram
+   IDEA: ein echter Adventskalender aus Packpapier-Türchen auf Tannengrün, verschnürt wie ein Escape-Room
+   PICTURE: das Türchenraster selbst; darüber die Buchstabenleiste des Lösungssatzes
+   COLOUR and TYPE: Tannengrün (dominant), Packpapier (Support), Weihnachtsrot (Akzent), Gold sparsam; Gloock + Figtree
+   LAYOUT: Titel, Leiste, 6er-Raster (4 / 3 auf schmal) */
+:root{color-scheme:dark;--bg:#0f3528;--bg2:#0a261c;--ink:#f4efe4;--mute:#b9c9bd;--kraft:#cfae7f;--kraft2:#b8925f;--red:#b8142f;--gold:#e8c766;--card:#123f30;--line:#2a5a47}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(ellipse at 20% 0%,#1a4a39 0,transparent 55%),radial-gradient(ellipse at 90% 30%,#14402f 0,transparent 50%),var(--bg);min-height:100vh}
+.band{padding:clamp(22px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3,.num{font-family:Gloock,Georgia,serif;font-weight:400}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>.crumb{padding-top:14px;padding-bottom:0;font-size:14px;color:var(--mute)}.crumb a{color:var(--kraft)}</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05;margin:0;text-wrap:balance}
+.sub{color:var(--mute);margin:.5em 0 0;max-width:60ch}
+.tabs{display:flex;gap:6px;background:var(--bg2);padding:5px;border-radius:999px}
+.tabs a{color:var(--mute);text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:600;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--kraft);color:#2b1d0c}
+.word{display:flex;flex-wrap:wrap;gap:8px 16px;margin:26px 0 8px}.word .w{display:flex;gap:4px}
+.word span{width:clamp(20px,2.8vw,34px);aspect-ratio:3/4;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:6px;font-family:Gloock,serif;font-size:clamp(15px,2vw,22px);color:var(--gold)}
+.word span.on{background:var(--red);border-color:var(--red);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:16px;color:var(--mute);font-size:15px}
+.sw{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:44px}
+.sw input{width:22px;height:22px;accent-color:var(--red)}
+.ghost{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+.ghost:hover,.ghost:focus-visible{border-color:var(--kraft);color:var(--ink)}
+</style>
+<nav class="crumb band" aria-label="Breadcrumb"><a href="../../../index.html">Unterrichtsmaterialien</a> › <a href="../../index.html">Mathematik</a> › <a href="../index.html">Leistungskurs</a> › <span>Adventskalender</span></nav>
+<header class="band" style="padding-bottom:0">
+  <div class="top">
+    <div>
+      <h1>Mathe-LK-Adventskalender</h1>
+      <p class="sub">24 Türchen, 24 Knobeleien. Jedes Türchen öffnet sich nur mit der Lösung des vorigen – und jede Lösung schenkt euch einen Buchstaben.</p>
+    </div>
+    
+  </div>
+  <div class="word" id="word" aria-label="Lösungssatz"></div>
+  <div class="bar">
+    <button class="ghost" id="reset">Fortschritt zurücksetzen</button>
+    <span id="status"></span>
+  </div>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.4vw,16px);perspective:1200px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cell{position:relative;aspect-ratio:1;border-radius:10px;background:var(--bg2);box-shadow:inset 0 2px 10px #0008}
+.door{position:absolute;inset:0;border:0;border-radius:10px;cursor:pointer;transform-origin:left center;backface-visibility:hidden;transition:transform .9s cubic-bezier(.3,.7,.2,1);color:#2b1d0c;display:grid;place-items:center;background:linear-gradient(160deg,var(--kraft),var(--kraft2));box-shadow:0 6px 14px #0006,inset 0 1px 0 #fff5}
+.door.v1{background:linear-gradient(160deg,#c8213c,#8f0f25);color:#fff}
+.door.v2{background:linear-gradient(160deg,#1f5c46,#123f30);color:var(--gold);box-shadow:0 6px 14px #0006,inset 0 0 0 2px #e8c76655}
+.door::before,.door::after{content:"";position:absolute;background:#0000}
+.door.v0::before{left:50%;top:0;bottom:0;width:9%;transform:translateX(-50%);background:var(--red);opacity:.85}
+.door.v0::after{top:50%;left:0;right:0;height:9%;transform:translateY(-50%);background:var(--red);opacity:.85}
+.door .num{position:relative;z-index:1;font-size:clamp(28px,4.6vw,52px);line-height:1;text-shadow:0 1px 0 #fff3}
+.door.v0 .num{background:var(--kraft);padding:2px 10px;border-radius:6px}
+.door .lk{position:absolute;right:8px;bottom:6px;font-size:13px;opacity:.75;z-index:1}
+.door.next{outline:3px solid var(--gold);outline-offset:3px}
+.door:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.cell.open .door{transform:rotateY(-105deg);box-shadow:none}
+.inside{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:2px;border-radius:10px;cursor:pointer;color:var(--ink);background:none;border:0;width:100%}
+.inside b{font-family:Gloock,serif;font-size:clamp(26px,4vw,42px);color:var(--gold);font-weight:400;line-height:1}
+.inside small{font-size:13px;color:var(--mute)}
+.cell:not(.open) .inside{visibility:hidden}
+.gift{margin-top:26px;padding:22px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:none}
+.gift.show{display:block}
+.gift h2{margin:0 0 6px;font-size:32px;color:var(--gold)}
+</style>
+<main id="kalender" class="band">
+  <div class="grid" id="grid"></div>
+  <section class="gift" id="gift"><h2>Bescherung</h2><p id="giftTxt"></p></section>
+</main>
+
+<style>
+#loesungen{display:none}
+body.teach #kalender{display:none}body.teach #loesungen{display:block}
+.note{background:var(--bg2);border-left:4px solid var(--gold);padding:14px 18px;border-radius:6px;color:var(--mute);max-width:80ch}
+.list{display:grid;gap:16px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px 28px}
+@media(max-width:760px){.card{grid-template-columns:minmax(0,1fr)}}
+.card h3{margin:0;font-size:24px;line-height:1.15;grid-column:1/-1}
+.meta{grid-column:1/-1;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.code{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:1px 10px;font-weight:700;white-space:nowrap}
+.letter{display:inline-block;background:var(--gold);color:#2b1d0c;border-radius:6px;padding:1px 9px;font-weight:700}
+.sol{border-left:3px solid var(--line);padding-left:16px}
+.sol p,.card p{margin:.3em 0}
+</style>
+<style>
+.ov{position:fixed;inset:0;background:#031009cc;display:none;place-items:center;padding:16px;z-index:10}
+.ov.show{display:grid}
+.dlg{background:#f7f1e5;color:#1d1a14;border-radius:14px;max-width:680px;width:100%;max-height:92vh;overflow:auto;padding:clamp(20px,4vw,34px);position:relative;box-shadow:0 20px 60px #000a;border-top:10px solid var(--red)}
+.dlg h2{margin:.1em 0 .4em;font-size:clamp(28px,4vw,38px);line-height:1.1}
+.dlg .meta{color:#6b6252}
+.dlg details{margin:14px 0;background:#ece3d0;border-radius:8px;padding:10px 14px}
+.dlg summary{cursor:pointer;font-weight:600}
+.dlg .sol{background:#e2efe7;border-left:4px solid #1f5c46;padding:12px 16px;border-radius:6px;margin-top:14px}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:#6b6252}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.row input{flex:1 1 160px;font-size:18px;padding:10px 14px;border-radius:8px;border:2px solid #cbbd9f;background:#fff;color:#1d1a14;min-height:48px}
+.row input:focus{outline:none;border-color:var(--red)}
+.btn{background:var(--red);color:#fff;border:0;border-radius:8px;padding:10px 20px;font-weight:700;min-height:48px;cursor:pointer}
+.btn:focus-visible{outline:3px solid #1d1a14;outline-offset:2px}
+.msg{min-height:1.5em;margin-top:8px;font-weight:600}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--gold);padding:12px 20px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const D1={"t":"Gauß' Adventskalender","th":"Arithmetik","s":1,"q":"Ein Adventskalender hat 24 Türchen, nummeriert von 1 bis 24. Wie groß ist die Summe aller Türchennummern?","h":"Bilde Paare: 1 + 24, 2 + 23, …"};
+const ENC={"2":{"s":"jGT1vFphk6x2g6wG698O3Q==","i":"EPIFwrgS/SRA79Bg","c":"IybzISfB/0MTP3qnh5DGUHE4OUpBDHBVAA7rAMJVKBdq5OvYw/NtlusqLsM6UPETezPBfDeSVlikhbjv5154JJGaOyXv/IU+Ea63OdtWY7sseLJBQi6TXeh3o0aYazH8JIvgmoUuu3KyFD6OMYdwThQElwZ+hzOjXyUcwbjszJBT95F1qNfOr9snYtivqKVW0duSUqNRyTCHOHQnduKDLtmF1E1sAEPgi9AxuRTxql/gKBvzf/WnPCeVc2kov7s+YTCY9694f/xX3JRZYLoybxrSPtn++ecysfSTddGk75RhHAr4BishLq0XXEZ0cKy8ePYhbwrvUJTlO9C+ZMyWHpp83tuoSdo7BaNcKlqUgoQe24exubgx"},"3":{"s":"LFBixh/+SzCCLueQjOGd6A==","i":"8IxKIyHFZHhs7F8C","c":"TjNNQgcslopAeNSNALX1jfL/LwYjpwpRs3yZfKGzTT7Rxd8gSZcq/JlLWtkyRzHTwoz+zmWdkJi4VkxFdhPBGJ6aIGVrBs06oRV8aw8x67bnPM5+mnUEPoIUiUrgN+CBKN/qJdhKYVlPcrwGvvtQZ8/6L7lVK2XYdT9yfKiw5pp/CaEnYtxt8EmyDL/aX0HuAudZFsPN3csD21wX7/Y1qF8mrotTiPA6t6xxUsekwzxIfGtwa4ka0ND/74xv3GTtSB1LYh/xM3E33y6vp86dApQ0Gti0BrszTpoQwGd3Pk+u8UtwtF5/WCfEyyPrF3UinyyK9iCND4YcWeFamuPh2G4p/BTIKq3rN4i/zR/8A9VZCdaXKhDTD4EeU63p2WD+BozMtuJVoQWgng4R5/P8RUyT1GjdEe/Lp5Xyci6dukF0yDNV4BOecFsP2iIu5QrKUsp5cw1LWbLHMq/RK/iwJvtx8VVJlOOr0Nuzj3ZzlGqJ2KjCIok6zBxd/V8j3aB4Vep3MKESg6qY4gIXj+BuOkzsPki41EorWhyypm+TSdSFqPv7oaw="},"4":{"s":"CQZrnwGGZtA5NviKvndM8w==","i":"7bIQUC+LohzameZU","c":"tZEoYkdY92IcoMDAjmT9nM1V0UaobgaFOLXxpnoomGYp6oISuKNRFu0jIDm3qeZz8b9AvKqJjInUF/IY1OSB3eG47SqC+A5Na+xaQ8DrqfzqsKlAVkU4JOUOUC/g29qr00ZV4ZOmdMQ7tyQO+aQYn7rb4op1WhnxINI8QPGnqYuYguOrfX8P0qv0MVV34pxrhuZQEx8paoiXkhxhiR3GUg5WVjEyG/EIEWaPU+WnJwrnLryEzCtRJCOwXpmWEhvVjF9Fyvey+TKys9cPWOLStKVEgYux0e3LrdtxQOt0AEfYzKNWgxJErSIzqXjED+p8s/8NSc8TuUVawpHM4I1hmmn+KNWlJHopHsfI6I9AD2azcmM6shJAEnrg7d2o1nA7OVXo8MUQk3cw4Pom8caXMI/5okC80cCSKkLKv+vfD/mYD/N/ujJEAQQw8aLlrtnC8J+6BAML5Xl8wF1zcvNVu1uOAUwjRWv2GdcYJj7tucheaVNTUJZXb+RvaLWz95DzpfLPRXwdkM25Vg=="},"5":{"s":"qxJ0B/AjyZ/80mJqZ+eJ4g==","i":"5TVest6nIODmysQ8","c":"2G+69/q64qymG4gw7Q/Oc6IEQDG1Epvb0orOTG65BzIjIr7OX8x6vFpIl3owenVL2FN67EObzX7XdO3Eq9n2yxJsrZRzfD8+zFSPrPRsx54Yg4e3XRcqwnDKUTKmeaWQxqGNl118A7uoIU7qgGthMDRhUla5ICgOR3UgLr2+KmkadMJ5iocZBGbUAx9PlNh6pulX0YJc6GWCYSQmvgO9W9PmL8JicedcqG8SsIZxbqzKkwHVZXCRNmw9PvQ9g2Zmhl2ZQrXlKXL36d0DIS8CkChLuVHpu/mfM6E1Qgydralsw+FWEYTET60ZKeQsdZf11a/3Zy0qAoUB3uZ9R6KvDaRdv/p58CsOXnpNzyN0HkLYtj0zN6Vy5a0+MYjFR6aMONCxoA+H3m8FtFm4069cGCIHEuX05L0b6BJtF8yXPyaIhlsAOy+D5P+n2FdVSl38no0n"},"6":{"s":"dkrJSeOqSGAnQl0fPkF5iA==","i":"vtNvAnh8I9K14+bR","c":"yVimRyKEgkSBPEOwLfUqbVaFx9W4G4aeLyxLv/JQ5vZX+/+aXJrBoESmsgMM6j818AiBpAm4RmQmwisK8BBlXVxryBlGzzCO5nJqIjMVPD4yIsMkyXcp9DDrtYpH1dMOQekVja6t/vF1hPew3uaRaopnrdPcYB31NFoC4ReX0abkZvAGzL3xggb0Ln+aw2U0AMi4PahpZg4g1qSAXQZ95cp8Jct9xmB4/xLu40wAdB73Ocr1v2q5tPjy1VO34jWOKvPdKxZzJ65KZE4Kwda5KMW31ymNLh77b2ys+dAU1zDIGaZ0HLhhggfujWX4MjRocm65tbkFMe2QOyQeLXRPuDS7cLYYI4/7eDfEMqwOapKKRYevNaPzjlcLOXMcmWmkqyMxP3/BnSI0lEWGasr0EsyRc1Lj+S7gHw=="},"7":{"s":"JAb+sMCYClF5vOZmkSE0Bg==","i":"gCpQZ9hOyi0wsEXs","c":"YFy7R2KgeEAfO+7e7Hkqer5ExHPnGU6HpeHx+4S2Cr2DYaxwD26ri+twT8lAakLkPeFgpsXPWVkgb0i8rdSNiOJwMnMAkBLcUCGGho+iqZ061j8uE5RCdJ7Ivaa+JZMC3K562cPAhNvstM9LlXxTd63w3Ugkkq5HMMM/1UIPywTJ50tXG2Ybzfor6rqEmqnNgSj5QY3m9PS7Xe9S+R9mhjMBCNOaqTDCzbJiUNFyglZSGCLkRAv1k1IYsn2qN0m9U9Jmfd7tumUxD8IQWTclZviuSICTIeneVB4K/hgsAaAPEMi+nS/BvStAjQZiVcDUaP7cVPGNa726CrK4+apRWz4qH/Gclde4oCwz+K0nKH/h+h83GT5jy+Dcx++cZYl/trDVkiKePAnXaRnwRxwCpCBOYPNkKbZydgy5kSxd34Yh+wTO9fWK7l/PCyesJLFYs3jwiJ24QVHhw5D94vPlZrpj6OOMduyK2a4gqQ/u4c+YucKoUU4bu+e8+CBwLbSzIYBam2IMNYpG"},"8":{"s":"uZeq/Z1GJHnIRZT7kqU7Ig==","i":"ThhOlS8VZlasT7wk","c":"ads937Sqw3yZ7lJ0Yc6OHns7KmtfgflMJSnh5FJ08QpFC2h2WFGMp3axZB4LO9XgaWNIHqTv/4wLCe6koKri/lZSdReDWFCDOoZiCPtnfh37VsVKw6N1TCnpiURsufG8eRD/uTkjeUr2twDANzf1bKQ9BsIk/BAx+ST7USSGg5VH57iM7+CJ01aRgBBq/LQ4GninWnuQWqJOt7PQB7SXo2bdH/Ak2sc+o7lGcTAIYfQSqG6NR2oF9j2302CRIX4q6lyFiI6bsYCaQD6R0PwbouorcUMN0LFyMcbClI9peiX1lqSvuRdvVgtYmnVhpaj/Cg9P9UBeuiZhRC0+bNIapt9yGMmHF7zJjodrQL9cwJGDavAnBe7ISzrGeAOtcEDm5M8TPric8ZTCBvQdr1eOAVxDtA=="},"9":{"s":"oUZskozlNXNy1BLjca+KwQ==","i":"T6lEwNKJYuBmE8PS","c":"cBtnrOybfnCREBYHcSWrLihRi8fcb1ZBmBVFEugxzhN+/CMqMHPvmqFBXOATEYWi6hycIrRTVsPrphQyuizMwZua6vWK8zurOqxcfDduJGzXELuu7i5COtA/FSUzYMINraltPpgsdlEh+rO0QES41mEbwoAWLh/idaDCRap+fb6Vyc96quluflg4qSu4/WXS9ACzaeL/2UelngfUU6Dvo1+hS03kks2Jb3gHVspWgNvv4MYKQXSGzqOK7/cLXZO7HQVOwt0ZKIH++jWGk26l6XzLEhuxYk/qLMjT0ih6LjnXGvyX2OLyQ2gVdhd8h07KM/yJGvaL25Mg2r8z4iFlQ/Oz4jLvUB/3n3+ntFNtCoSD0j4TYtKLZHYASqR/I8y7HWA4dGBmXyu0OyxuhQmyY76Njqee2D+akkLzMSxYeqMf6PDU9xAw5h/GsgULMgBSCphDxRjJ8slHevr9bBuGbDKm/ZnmOOW8OFffJXyDuZ7xKLxt1sPXz554b1r0mH8BJjQQkwhgNCm8u4+syWDIVImSWOaVWo0FFqfPNQ=="},"10":{"s":"HET/jdeQ2ksUakLzg4tSqA==","i":"n/+r3bw65aQbzE+K","c":"Ru1+r915RTKM7T9NWKCpsuhGPY2fO3bgHnbhMeARYsHCfwklAP5KDNEnPA0XM1TLZu3Ds1H12xsVLahgK00/8OIpD6OzmzWAsbHPz4DxlBrABqjHOTpJPFe2/Go9GGdGabO7jeMjczY6n/vJwe6/p3uKvQ8XCut+F8O67r81Y4WkINEmtpBCmecUIXoyoF2cTDNoK2eWdVbbcAIVJhHpoIJJBnhnIY9nsG0pqc1scyj+Y+zZs+jYwuHJ9k+cN1LF5L6N/tiu0gie2M+Y7RSrHvAjENpNzgAW+z3z0RFOuq+puV4mm+gK50SheEDBIcYDWy7VHARXeMlrPpUHoSvKWR8if6UPiLtwSVb67fTNfK8HJz4TM0O/pT8yb5ml"},"11":{"s":"2dXGsBkfMDfNsm6gRwZqMA==","i":"5c7HLlUqriPl38U9","c":"M//xeDJEXm3AKQzRLcP0x2Rsq9DZkN4Iji6Cq3NthVEG88l6WQI55q3Q0ZXlljNRscX2jDoWO0UuvHp6fJOVTxSlsraxQjzxR0f7+l0MIrpUflBPz4yPFMUo0ekRkNggmLB2HWBxEW8r0yZrQEQE/XgrJnYvAXf6dXyCkihdeIRfizqXexEOXnpQsQ4XQZbAqkf3UgZc6zuRtwKQ7bTymqvtiSUmb5Ma1k1MlZIwy96ObvQpo4kKJJtKyMoNYi2DA+5H1wmcuPuopekQ4qVTJMsdSO0yS1oPyxL+dQhLVw=="},"12":{"s":"V9soIdUhC4Apn4ManBwW9A==","i":"QLjuE6GFUGZqZBZy","c":"TmILSIKNPKuWPFHTGQtQeUSPO5LCigIppNUH2fzqU9LjxfVcq8PPg3VpvIzerD3tOm2T9iUt/DfhV19XDH5h6cZ8POBnQHLY/eWLc2TS0lo7gu4JVmYKvumxNO0whaoNZQ7cjFS22pM+UFOnlcBjqkV5hSDWho+dIfuRDhizBOl0zcimPEhQUoDCWIM0AWLpKs7ILoc4tt/XEMK5OUA+Y7B+7fbO4gCgVwTQX9zi36UViPlypUta8VDF/Je6uVXmseoKHEvNXkILCGehueA9+VCZcT1Lyfc7pePCArX5MYB5jezQXnkDbI9YcZtugIjFEJ6TEn1USfdGFFznp2gVctw51wk3JlpdNgGDQcDgVl2lrh0NQP4ODOfTTbNK1pusJVLutZLRbQdzMIon6RBuC6yitWwUjC/6Ic915clPi6VGaTzm9pimNNL8KsXhtDSS5X34"},"13":{"s":"SIfQ3F8bTSpIQjB7z5IIPQ==","i":"GgUL3+B40jT+CQad","c":"cETYSL2Pt0/ibY5VVQ5VBIIQjWgdQvESpA9sSKBN3g8WeoPFSK8Z5hrKbxwDipE3cycIP2JIlPCQrCfVKpoRNej0lB7+E7P/O3/5a0mFAg8fXBilsrnztGRktYWh0Wf5sGS2YDJXsdzTvHEA2lx4mZWZ18oiwushII5FD4XAnBo5DqNaaPskabRva8esY233BYs4wPmvjP7jhAyxjU9SOE7Q90o/6jQO1zeEGkgWuDHvmeYKWx6cuvgZk/or8HDafQQH5jso0xGrvNaHJ9rPZMoETGyPFZYslNYOSz8sy5Wlga0o1lb0wuXiELxxjeiUxvTiBBlGIGaeoWMQg53HGTcnW88VToagngMfO5Zvj4TddVPpeYiocmGe6ec+xrrSQmnXJAj86nEEYH7dpCQjBKFnOR5kbVg5UzkM+Vcoc9JnOvEE2gPaOdSenV4Y1gU0TyAeK8ymhXB8D3oXh2k2qSzyQSabYXZhROPa7qWQvlNxbjkHhIvEgUoengXmgk/sgg6VzGeb3dS+4TGzAfq/Ye2VH/8UTganj08Kb6HXapnwCw=="},"14":{"s":"zo9hL0N0FQ+2vmZtW05rSg==","i":"v/39ePFF9Is9VuBs","c":"qlbK7eWsdw2Ah7WbTJBnRsMtgy84x+XaF9HT0svcckMpvhPTwdcoYd4BzxWZgADCsUkKt3ExOc+T7JDb3zVT4YeU5aevhncFUXazTAZgQZG5FU0rDYmloW9XM0V6HBq2DZwXWGREE5mHT8VaXzQf1p+hiJqrW3SmfERIkArb9b89HKA1vpR2RaBJpwZswJC2pyJfhXRlpWuzZl0wjGDLbNgJglK+/cGy3qyXSnBd1tVayyV+UhznnK5EOfcASwYVCsGnzx6Do7ecT22noV3SIuavIe0/3hUDL+UnSh96YsOZgiCh89+68eVTJ7oTsDR7JzmuMHpobwU44pGiNQJs43r3tTIGXBQK/6Fg6PUVYlUkjp2kU7OxothcgLuugniCOASB7cTcIROTYfc5jF+JTHZJkAwqqzQ4girSKA9L1BfYkvb0UTuXq8u751Ldgt8c5SXR+wlA4VrKsY/t6pqPvAdvko7tpVZvQG6JsOvB44xJx7dQWcpb02erqxvpcggzE3CvJm2mc0IoTsNsvIAGm/A0qQAO3VXjDgoD9+y8oaL1Qs0WKQ=="},"15":{"s":"DYnKupjcaDdxJRn2fggwRw==","i":"+qrq5BxAlXhwrwUl","c":"fGxTG5NHcVeBJigoaqcZ07DOrt7njnIE10uszLSWMud/fgUpeIS7dRnwMWuPknw74XEmmcJDBcLlZaFa059Jj0NVkTz3J3L6Tz5gF8NyYhJ8LFoJTYMuaL/9pJbr5NiPcYtUNU9N0sympiD+i33BUJDLnIE9CIr70mPsoHiou2Si2dxDwqq+KaodzOynUk0jRVtO7Sq1B09LFk2PwGRx73RXtZQAzCauzc3VExhPSeUZoRIAqjUyFZ/CSEKa6wXqh3FF4aZOBfnFxeC2pXD93U9PTuYKOV56vylEjV084GFCmaI1HsawG3vhlkaQcpzifk0VhgRx5GifdkOLox2ZMa+0TLZocf0VN3yAu81vaL+vz1ElMg/BXvxVIJBSKG7lu3BlaGKjSO/UdhtJ+w5CLc537Ds9PxISYPDD3TDSXMQLdkxmUpQ0x5jpiL0aE23dpkZPOvE="},"16":{"s":"Zyd6YfHZaBgy02V6jdY82g==","i":"Z8bS3DvvoyO4A4N9","c":"POLwmTjD+t8ljO4kdwZY06Kbx5yiZuoShK0/OK+kHQz7b/B33qZO5GG2k30eGpQ1/eWLO8Mh2a/lWNk9VYaAzOODVPZTrn5QXeGVJp+SgjFTUL4qsKr2ZwcU2XyRdDzJ+yEEP4D5eunjC+YUR1O+dUoSOzcVgwGcIxV6T6hJBahLq/o+GEEWK5MWubYO3in/eFDwDgyEpYk/KsvvhY/puJCq+Z/yEFLlGHHHbUQ2Pd5Hta/5coI9U0mynMnr4fmwVBnG2ngKo1Zvj68PN+rGLbshTYecJjnxEhXmZa++ct1IgS+YQAEfBrvOumH1vR8qlVpkU3ChQRexzZzNJseE91lvKtLQJ4012CQGxUUa/0w5zP94begVyvBkik1O95ldGEidmK++NGRtFZvFq7j23fQXclWLCw6Rv95ARX5BEt8zDVUanwwNZrPImuPuK1igbMB2YQGnVluwFizBltq0kzMD+uS1+A3QjCAcY0/d7zsDQknVYxVAn2BOLsOm0M3K+putsf4RnD9n2ZhVVLa2W/pnKv9hLUP2NYC9Fev0Tzk9KxNm85RtDY7np4evxo3k75mVLoiAaurpnUTZVkBIWG/r8RlIm6v3f56L1EIuhzstYh/Rbp+XdekkA2tWi5X/CYFo2mGujiTy/JRciVnB8YL2w0ChcyH5eSy759h42+95OM2gHcBPsEc+/Sv46iT4Wzu5W5xG3aT9maDVqqwlLX5okGA1Rl7f4FV1/myRfpWGXKSxDEL0l5Z5d38="},"17":{"s":"h8ZvuLBOjSNeQif/V/Hu4Q==","i":"HXjo42zS03or7hMn","c":"KAMkMex+Uwy67HJiZBDoG9a/GX/Thl0QeNCECqORi6VgCPlu4z0MRQbKi0s8Yrxbz3tSfe3iresA+8scVjZj/ParSvNUk19Q2tCgCo/VIzmQxNZ/lY8iMUxne6jnMlwISeK781jyW8MDca4M0DxS6NzV6KVeYLmKVYwFi3Iw/EdJrPDFHYnnTdU/QLqyIutjhsiOiep9Rh08XcG/TpAmeplm9638kcseW0eyhpCzF8z1vsG5E95eruBres8Ib09uv1oPrDmQVyuC7A675MkMOWLIBu6TY4zeYmUeSfNr1bcKGiSwLU/vp6miQ2Kg32w+Q+uhH3xdIUJrQkB/SxJj0803zBU5JR3CDdgIJnqWh2w/SCVUNezXkTYK4JBRXZ5l2+kUjpQQa1aZAqvQ2UrsnenIphp8QwDLhwBDuMSNQ8C1vaUOIr48IRvyJVlD+Q2pNZWETK+4eQGXkX6lUHyZ8Vj/yKJk7r88nZC8jgMuUmT+wfxeXFVeJ4jmcHupig=="},"18":{"s":"eO2Um3qQAvnmlvlNrdv4/g==","i":"WocJog1QBeaQDoGF","c":"apmWQeiGTRbmjfJ8uPV+qyyDQeWq9YgWZzTkZQMBXlAIx9tXM7wc5iQ+obDjoKwEUGA63Ia1uYV5M5oyNn+QThjkIDTn9GTpgF5e4xJDsX2p9l3irXezcZSgJqBzSoeRJflXfzZy9CAiQ1pDBM94Rmsqeh7mFrquq0KFfkXnOCSg1Q8MMmZeZ5k+1tIePixjY8ABve6/8MUQocirPqXL1eIXglBBn6lynQUxpV9QyHXWxYnx5VLxXxfLIL09/efy4GbtH7d6feLV7Iz4zuz8iwWG8kFRxicI+wb/PT/x5Qu+tUtvAAreYnYDDug9Y7HJbnF1BTfq7GPWYHvQNUH94kJ4kWZ+aKsEMBMSPAWHegPKx7/B1Efv8A8r8yH8hczQ+TZCY+kNZf04joDtppmXIw=="},"19":{"s":"Q1xRHu36LerDpO2WK2QjaQ==","i":"Uck+LPoNIUOjTzmZ","c":"/d2fJ1vngMn8+WCXx1ok/5k5VJUqTVdLOJ5oR4DgJEryb1WDf3cy52yfjuL734yPvx5GjCDzlb1KuVYeiBkL9mVJ3Z94z/eTEHiIjzw+jQSiajJyAPuL5HEhxfIKNQqA83G3UOhlMlauqT+NtP8l6PNaNJRwGHitV1zr4fsEiWPeeWJpgfX+dhyJ8srXqWbWRfSd2J58gIuZUFpHkBFnUGfg/hi8CEFCqsllWp5hEOQWLPQX41YK1eMTo2EGAMhHIYRpfhPNMsLKIPuhVLfezaxE9MGTRyk65MY70vQ/QEztCIGdo7GdKO8tUQzgXX2xF+af+D4sMlfXH26zO7UE0zeJSbw61lN3mw7FKssw9m+612b1XTS5dip6qVyIPrztr8BaUUSz9nM9Q5S0vwaPgHLkddx6o3ODaxcjGJw+Y11HMq+1JFIQKdlwF0U/OcmnWknhZRW+ITsRZqzqUFO1tUpRj9BwEvzvgJ0VvkDJ449XMYBcxTJEfCKN2ExJ9lLlXus0SHKMrWW/Ufl9hl5tPU5UikFqrgv2eROZ1jkatNLo68PD+otBs3F8fD9frp0="},"20":{"s":"LeMY4ISHqdzjsD7Wx7+tGw==","i":"DZ44XC+vbGuSO7og","c":"cCDxkbxOclxvce9pkNli9kD8VKJdXTks1a9VaXaqMg30327GmFNTk0etT2g6GCz1zqkYbTy+v+2yc5V9WQlIg33BCeXML1QtlhmDLD6POpgxA4YOEUhq4CEeollYw93cneflZaolgFDFImoxr9aLDPKxeaybzk3jfC6xaOR6baWfDHh/zQVrOU9n4z+iFuEBorLxBmYzmsywjUmK9oYShDhowb7lQ+mdB1Q5Axcw0szrA9PJTH1Rki4MI+ygcCh3r463P+T1+Dho6y9QYzmxQX+rsTEf2mImOxoAIhnLsNEZ+imF7BcoXq78TH5966at1F3BAJd+PeG6oOUE5pUPS/A+mODDsfiATltspKd16HqrEniUdO+UiRIFdJ1qR81u6NMDu3qI7V0MapUXkfz1sdutzyepVghwo/ynttHxKWkCgzbld3nIGcZKibaqsaXt5KMVM3Qm501LkN7hjUyIimPp0CyJ3J7HTzCmVHSponoH3neQDxOz0++x8p9kRH6ukmBO46aglx/i9nL972VgoJIkKMD5WvS7CepQHj4CO1F2HZ9WTxYljqSIuK849BF0cW8iTVSy+vOA0TpleWibLqFjc9H4DoPgBH0C1PjLx5ukYJz5HCT+nyix0w=="},"21":{"s":"fjCYlIKtXQ3E/d92TKfe/g==","i":"MC/BuRBDS86+Ovs9","c":"cAgCCpm6ajsmu7rm140pkYHWjFghVVRwL8ypXq/82ksoPgj78Oh5H7VUXzfroh6IfpUlDENxSgZ2P51hOxd9wfyDCgN+bvSO7ZHyirBULx1oe1LMxNkm0biiHyF+Y5wPPXT4J3FUvUOCzbmlQ49v+1gTrje9NmJLMi7jopk0v4kCzVSzN5o5DeO7eAD4DdNTyUU+MY3NKCsiRFGlIQjctQp7c2N7vbKEkiuuqIDUNQYuJ+gF4m8yC2PNxSEj2RN47qVADrFiyM0P4i+YGAG9GT2VPRrUXQPVRvdj/1ZX8RES6+jDM1UoAJdgYFZPW2ZC4nGjH3s/YQ3jboDiZRZ6v46YfoQ0fuXf9OuH9Kae8iAmqPTXNS0uVaBnskiirxK4TYHAJZuCwFKq5JCum2Zk9+jpVjJnwWZ20mr9yfSQJG7t7cZh4ETcbnKRd+8IBwEiXuVqSzNXQ3A2MZYkiL0Rb4lQ+fBzCI3mF1BeOyBGScweDKjcgjUUq5z7kH5h0YnN5eYoUgc1IKI1VX9IwjnslBA9sRXHlJ1pjWCZSrXzx1GqdhsiG/qnQfgwn/2LVzxCJT+4a4x3hoM32t8F2g6z7kaPGdg1DcVM7Hmdn6CA8YSE2s403w4kwAcTDOBvDPAd1dFnt+SmHdF+t1SZXqIwrSfvjHchen9nnvQRYePPbkrJDxWaCwHNbw0662sfekGMBG87hbiHy112xjkPNmoQCeuUxp9uWe4lzVyp"},"22":{"s":"pV/ONA1+W9KwiSlCZbEJeQ==","i":"y7mMAA1XJPDd383F","c":"2S/4bWiY7QnnJOhYxCBlXPOxCrkHIYTJdstXn9mkEi/UOzacJm4qmqygiqQUDixjvrb+3pkXB2ChD+Yv/vLswI2GmjPGUjN8UTi9Rb6LcEs1QbWyb2+c0AesnsSgenEbWM0Q6ReD4etg0Uh56x95uYo1VP5qS67KHJAWoEQ9sPTtwcYLlzld068SrZZ0Ib+Sw2mdi62ZVG2ANNg3IrAeThvMvaETGmUTyiMMkrLbStuJmorWpKna1nZvvPAmVXCe83lHW4M0SX2rWl3hUUVJlw9rrAxO2+eAfgr8S2qYyM432FoMAO6a0sHrzg=="},"23":{"s":"93lNu8flKljMhbESG7kx8A==","i":"NqW3vcreMFt3gvK6","c":"kqceZFMGn9QdNesS/RVrToWTCdmtu7BlxIc+3lDGngFenpt/y5MWxaOpdpH3/lKUXCr3GZYTvm5+W6IYjSR85tgOGFQEb8M7iEXkVQLLzz/zpJiXkItXqbCoWdEW+TgYGO1GgfHgD4WKRKfg/cJ5RItl3JHSr+h6z8NFMjoOm72WtdlWK815EsMF919BC8YKmB92EWae+XYeHOAi0XMlKjKU9GDyRjjFxeaYpcOGGR+BIqgnww5Z0H40ZetC6vP8eWPzhYa6qjeMvqHuspKNXznxZ4+3cCRSKcRrlIL7DLzExmafKOqFApZ+hqTQ+whHjI6q"},"24":{"s":"pPOBLKATzl8S3oWH+3nFXQ==","i":"sWVMNj0e1S60UNAv","c":"scGz8PDvlkLN2qNF5Y/97Kh77UMz4STo4Zkn1+QTR5C5wlIXz1Jw61cn8puuCIRz36wsQUxovHiNm89el+PXKAhyUqtYorCGek/2LnL5v0pocbiHKV9e9ShdSnLkw8kZHf9tH6oHxKb286ATMvL1E62n8n2mxl/kGkii9BW47qto7xgYuGVp7w+yZNnICEnOBtXLz6ulgD3HcDnLOv94NrulaDs41Jde6Q3WvIb+4GzjbVonIIJF+Q0axQsW7LJ0QneM3F5TjXV1UBfo/z2fEAiI5nWISsd37nnW6wbYWCjl6fEuuJkysro34dcS2Qj3/2Qx1cggVnS+1cNDkeGOyb/IVAd3ptpg2EC0T7dlu28W/1FD/bn1ZojsHJ66L8C7+EUZTZliRWkvXP4GX38QVT8h7T0MrDbussFfqzyNm3WVCpjep5KI4RscsiEY3tYqyHVUcPvCFsxpaNK/5qgLrFS8G87ptTPYBUfLe30pL0ni9QLOIssN8b9aoy0YfnLSEiH2Tvs5O2+g7qBKuEcGNrGdyl3/AO/Z/ZG7pCJMclAyF8rET4OOzzXX2c/ywHGoCqjcPj3jcnu458Z5tuzddt0MH/6asL2khLYUM45q4yXIeVTW4wANTyxNC24GU++YdESl9oB4qNVvhg64KOJbqawH58BdUfHf1gSdN/YjQ9d8CYo0V8dOX1u5Ksj2g81Kk23mP8pRjZsenp7mBg=="},"25":{"s":"vVQ8RrHPhjwa0cawFNVvLA==","i":"3qUiSjxlSQDvazXN","c":"hcPOOnS3vAkkeFPkfa1Glw96H9nPuw2+ZUIOL/ofjskX9yorMnTu4bb7qu7PmXIJUcwSnxusvyHtUdQZLHFMIvdAVq7pKt4h9bjLHjICW+XhusNioUGqfvZxlfttwC+Y79ukaDieXglwPuVqMZ3Gu5fsGMF5vgkxDSCKciTcNb823Lu8xmRk4BaIVV/MwWnn6/Gqkkg5EiIlZBDeAXnLoYSbgEDW"}};
+const ITER=60000;
+const WORDS=[6,4,3,5,6];
+const ORDER=[13,7,21,2,18,10,4,24,15,1,9,20,6,16,11,23,3,19,8,14,22,5,12,17];
+const START=new Date(2026,11,21), KEY="mathe-lk-advent-2026";
+let st={opened:0,codes:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.opened=="number"&&Array.isArray(s.codes))st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const dec={1:D1};let fin=null;
+const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
+const norm=v=>{let t=String(v).trim().replace(/\s/g,"");if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");t=t.replace(",",".").replace(/[^0-9.\-]/g,"");return t===""||isNaN(+t)?null:String(+t)};
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(e,code){
+  try{
+    const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveKey"]);
+    const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(e.s),iterations:ITER,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+    const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(e.i)},k,b64(e.c));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }catch(x){return null}
+}
+const letter=n=>n<24?(dec[n+1]&&dec[n+1].pl):(fin&&fin.pl);
+const solved=()=>st.codes.length;
+
+function renderWord(){
+  let h="",i=0;
+  WORDS.forEach(w=>{h+='<div class="w">';for(let j=0;j<w;j++,i++){const l=letter(i+1);h+=`<span class="${l?"on":""}">${l||""}</span>`}h+='</div>'});
+  $("word").innerHTML=h;
+  $("status").textContent=solved()===24?"Alle 24 Aufgaben gelöst!":`Gelöst: ${solved()} von 24`;
+}
+function renderGrid(){
+  $("grid").innerHTML=ORDER.map((n,i)=>{
+    const open=n<=st.opened&&dec[n], next=n===st.opened+1;
+    return `<div class="cell${open?" open":""}" data-n="${n}">
+      <button class="inside" data-n="${n}" tabindex="${open?0:-1}" aria-label="Aufgabe ${n} ansehen"><b>${letter(n)||"?"}</b><small>${open?dec[n].th:""}</small></button>
+      <button class="door v${i%3}${next?" next":""}" data-n="${n}" aria-label="Türchen ${n}${open?" (offen)":""}"><span class="num">${n}</span>${!open&&!next?'<span class="lk" aria-hidden="true">🔒</span>':""}</button></div>`}).join("");
+  $("gift").classList.toggle("show",!!fin);
+  if(fin)$("giftTxt").innerHTML=fin.msg;
+  renderWord();
+}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2800)}
+function close(){$("ov").classList.remove("show")}
+function show(html,focusSel){$("dlg").innerHTML=`<button class="x" aria-label="Schließen" id="xb">×</button>`+html;$("ov").classList.add("show");$("xb").onclick=close;const f=$("dlg").querySelector(focusSel||".x");f&&f.focus()}
+function wrong(msg){const m=$("msg");m.textContent=msg;m.style.color="#b8142f";$("dlg").classList.remove("shake");void $("dlg").offsetWidth;$("dlg").classList.add("shake")}
+
+function form(btn,onCode){
+  const f=async()=>{
+    const c=norm($("code").value);
+    if(c===null)return wrong("Bitte eine Zahl eingeben.");
+    const b=$("chk");b.disabled=true;b.textContent="Prüfe …";
+    const ok=await onCode(c);
+    if(!ok){b.disabled=false;b.textContent=btn;wrong("Leider falsch – rechnet noch einmal nach.")}
+  };
+  $("chk").onclick=f;$("code").onkeydown=e=>{if(e.key==="Enter")f()};
+}
+function showTask(n){
+  const p=dec[n];
+  let foot="";
+  if(n===st.opened&&solved()<n){
+    foot= n<24
+      ? `<p style="margin-top:16px">Gefunden? Eure Lösung ist der Code für <b>Türchen ${n+1}</b>.</p><div class="row"><button class="btn" id="go">Türchen ${n+1} öffnen</button></div>`
+      : `<p style="margin-top:16px">Letzte Lösung eingeben – dann folgt die Bescherung:</p><div class="row"><input id="code" inputmode="decimal" autocomplete="off" aria-label="Lösung"><button class="btn" id="chk">Prüfen</button></div><div class="msg" id="msg"></div>`;
+  }
+  show(`<div class="meta">Türchen ${n} · ${p.th} · <span aria-label="Schwierigkeit ${p.s} von 5">${stars(p.s)}</span></div><h2>${p.t}</h2><p>${p.q}</p><details><summary>Tipp anzeigen</summary><p>${p.h}</p></details>${foot}`,n===24?"#code":"#go");
+  if($("go"))$("go").onclick=()=>askCode(n+1);
+  if(n===24&&$("chk"))form("Prüfen",async c=>{
+    const r=await unlock(ENC[25],c);if(!r)return false;
+    fin=r;st.codes[23]=c;save();close();renderGrid();toast("Bescherung! Alle Türchen geknackt.");$("gift").scrollIntoView({behavior:"smooth"});return true});
+}
+function askCode(n){
+  show(`<div class="meta">Türchen ${n} ist verschlossen</div><h2>Code eingeben</h2><p>Der Code ist die Lösung von <b>Türchen ${n-1}</b> (${dec[n-1].t}). Nur die Zahl, ohne Einheit.</p><div class="row"><input id="code" inputmode="decimal" autocomplete="off" aria-label="Code"><button class="btn" id="chk">Öffnen</button></div><div class="msg" id="msg"></div>`,"#code");
+  form("Öffnen",async c=>{
+    const r=await unlock(ENC[n],c);if(!r)return false;
+    dec[n]=r;st.codes[n-2]=c;close();openDoor(n);return true});
+}
+function openDoor(n){
+  st.opened=Math.max(st.opened,n);save();renderGrid();
+  setTimeout(()=>showTask(n),matchMedia("(prefers-reduced-motion:reduce)").matches?0:750);
+}
+$("grid").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-n]");if(!b)return;
+  const n=+b.dataset.n;
+  if(n<=st.opened&&dec[n])return showTask(n);
+  if(n!==st.opened+1)return toast(`Erst Türchen ${st.opened+1} öffnen!`);
+  if(n===1){if(new Date()<START)return toast("Geduld! Türchen 1 öffnet sich am 21. Dezember.");return openDoor(1)}
+  askCode(n);
+});
+$("ov").addEventListener("click",e=>{if(e.target.id==="ov")close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+$("reset").onclick=()=>{st={opened:0,codes:[]};for(const k in dec)if(k!=="1")delete dec[k];fin=null;save();renderGrid();toast("Fortschritt zurückgesetzt.")};
+
+(async()=>{
+  renderGrid();
+  if(!window.crypto||!crypto.subtle){toast("Bitte die Seite über https öffnen.");return}
+  for(let n=2;n<=st.opened;n++){
+    const r=st.codes[n-2]&&await unlock(ENC[n],st.codes[n-2]);
+    if(!r){st.opened=n-1;st.codes.length=n-2;save();break}
+    dec[n]=r;
+  }
+  if(st.codes.length>=24)fin=await unlock(ENC[25],st.codes[23]);
+  if(!fin&&st.codes.length>23)st.codes.length=23;
+  renderGrid();
+})();
+}
+
+</script>
+</body>
+</html>
