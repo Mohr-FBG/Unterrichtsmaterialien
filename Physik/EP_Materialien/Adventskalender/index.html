@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physik-Adventskalender EP</title>
+<meta name="claude:search" content="Ein interaktiver Adventskalender mit 24 physikalischen Knobelaufgaben für die Einführungsphase (EP): erst Knobeleien aus der Mittelstufe, dann Aufgaben zu gleichförmigen und beschleunigten Bewegungen, freiem Fall und Wurfbewegungen bis zum Niveau der Physik-Olympiade. Die Türchen sind Eiskristalle unter einem Nachthimmel mit Skisprungschanze und Serienbild-Wurfparabel; sie öffnen sich nacheinander erst nach richtiger Lösung. Mit Fehlerzähler, Rangstufen, Bonus-Spiel Schneeball-Parabel und PIN-geschützter Lehreransicht.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0b2a33,#061c22);--deep:light-dark(#071d24,#03121a);--paper:#f4fbfb;--ink:#10262b;--light:#effafa;--red:#e0245e;--gold:#ffd25a;--teal:#14b8a6;--l1:#14b8a6;--l2:#4a7cff;--l3:#f08a24;--aur:#5ef2d6;--muted:#55707a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--light);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Unbounded",Impact,sans-serif;font-weight:900;line-height:1.05;margin:0;letter-spacing:.01em}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+a.backlink{display:inline-block;color:#dff;font-weight:700;text-decoration:none;background:#0006;border:2px solid #ffffff44;border-radius:12px;padding:6px 12px;margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;overflow:hidden;background:linear-gradient(#03141a,#0b3440 55%,#14566a);min-height:370px}
+.hero svg.scene{position:absolute;inset:auto 0 0 0;width:100%;height:56%;display:block}
+.hero .in{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:18px 16px 0;display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between;align-items:flex-start}
+.hero h1{font-size:clamp(30px,6vw,52px);color:#fff;text-shadow:0 0 24px #5ef2d666}
+.hero h1 span{color:var(--aur)}
+.hero p{margin:6px 0 0;max-width:540px;font-weight:700;color:#e3f6f4}
+.rank{background:#03161ce0;border:2px solid #ffffff38;box-shadow:0 6px 18px #0007;border-radius:16px;padding:10px 16px;backdrop-filter:blur(4px);text-align:right}
+.rank b{display:block;font-family:"Unbounded",sans-serif;font-weight:900;font-size:20px;color:var(--aur)}
+.rank small{color:#f2fbfa;display:block;font-weight:700}
+.rank .err{display:inline-block;margin-top:6px;background:var(--red);color:#fff;border-radius:99px;padding:2px 12px;font-weight:900;font-size:15px}
+.rank .err.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.35)}}
+.snow{position:absolute;inset:0;pointer-events:none;z-index:1}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,340px)}}
+.strobe circle{animation:blink 3.2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+.ghost{background:#0006;border:2px solid #ffffff55;color:#fff;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:700}
+</style>
+<section class="hero">
+  <div class="snow" id="snow"></div>
+  <svg class="scene" viewBox="0 0 1200 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="#fff"><circle cx="80" cy="30" r="1.4"/><circle cx="300" cy="18" r="1"/><circle cx="520" cy="40" r="1.6"/><circle cx="700" cy="14" r="1.2"/><circle cx="1010" cy="26" r="1.4"/><circle cx="1150" cy="44" r="1"/><circle cx="870" cy="50" r="1"/></g>
+    <circle cx="1060" cy="40" r="22" fill="#fff6d8" opacity=".9"/>
+    <path d="M0 150 L120 70 L220 130 L340 50 L470 140 L600 80 L720 150 L860 60 L1000 140 L1100 90 L1200 130 V230 H0Z" fill="#0d3a47"/>
+    <path d="M340 50 l-24 18 l14 -3 l10 9 l12 -10 l12 4z M860 60 l-22 16 l12 -2 l10 8 l10 -8 l12 3z M120 70 l-18 13 l10 -2 l8 7 l9 -7 l10 2z" fill="#e9f7f7"/>
+    <path d="M40 120 L150 105 Q215 100 232 124 L240 132 L240 230 L40 230Z" fill="#164c5c"/>
+    <path d="M40 120 L150 105 Q215 100 232 124 L240 132" stroke="#e9f7f7" stroke-width="5" fill="none"/>
+    <g class="strobe" fill="#ffd25a">
+      <circle cx="262" cy="131" r="5"/><circle cx="308" cy="137" r="5" style="animation-delay:.2s"/><circle cx="354" cy="148" r="5" style="animation-delay:.4s"/><circle cx="400" cy="165" r="5" style="animation-delay:.6s"/><circle cx="446" cy="188" r="5" style="animation-delay:.8s"/>
+    </g>
+    <path d="M262 131 Q354 138 470 205" stroke="#ffd25a" stroke-width="1.5" stroke-dasharray="4 6" fill="none" opacity=".7"/>
+    <g transform="translate(446 188) rotate(18)"><path d="M-22 10 H24" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/><path d="M-4 8 L4 -8 L14 -14" stroke="#e9f7f7" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="18" cy="-18" r="5" fill="#ffd25a"/></g>
+    <text x="300" y="120" fill="#ffd25a" font-size="11" font-family="Nunito" font-weight="700" opacity=".85">Δt = 0,2 s</text>
+    <path d="M0 200 Q300 178 600 196 T1200 188 V230 H0Z" fill="#eaf6f6"/>
+    <g fill="#0b2f39"><path d="M700 198 l16 -50 l16 50z"/><path d="M740 196 l12 -38 l12 38z"/><path d="M1080 194 l18 -56 l18 56z"/><path d="M1130 196 l13 -40 l13 40z"/></g>
+    <g><rect x="900" y="160" width="70" height="36" fill="#2d4a55"/><path d="M890 162 l45 -28 l45 28z" fill="#f2fbfa"/><rect x="912" y="170" width="14" height="12" fill="#ffd25a"/><rect x="944" y="170" width="14" height="12" fill="#ffd25a"/></g>
+  </svg>
+  <div class="in">
+    <div>
+      <a class="backlink" href="../index.html">← Zurück zur EP-Übersicht</a>
+      <h1>Physik-<span>Advents</span>kalender <small style="font-size:.5em;opacity:.85">EP</small></h1>
+      <p>24 Eiskristalle, 24 Knobeleien: erst Klassiker aus der Mittelstufe, dann Bewegungen, Fallen und Werfen bis zum Olympiade-Niveau. Jeder Kristall funkelt erst, wenn ihr den vorherigen geknackt habt.</p>
+    </div>
+    <div class="rank" aria-live="polite"><small>Euer Rang</small><b id="rank">Neuschnee</b><small id="ptxt">0 von 24 gelöst</small><span class="err" id="etxt">0 Fehler</span></div>
+  </div>
+</section>
+
+<style>
+.track{max-width:1240px;margin:0 auto;padding:18px 16px 4px}
+.rail{position:relative;height:18px;border-radius:99px;background:var(--deep);border:2px solid #ffffff2a}
+.rail i{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;background:linear-gradient(90deg,var(--l1),var(--l2) 50%,var(--l3));transition:width .8s}
+.sled{position:absolute;top:-14px;left:0;width:40px;height:40px;transform:translateX(-20px);transition:left .8s}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;font-size:14px;font-weight:700}
+.lv span{display:flex;align-items:center;gap:6px}
+.lv span::before{content:"";width:14px;height:14px;border-radius:4px;flex:none;background:var(--c)}
+.tb{display:flex;justify-content:flex-end;margin-top:8px}
+</style>
+<div class="track">
+  <div class="rail"><i id="pbar"></i>
+    <svg class="sled" id="sled" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#f8ffff" stroke="#9fd9d4" stroke-width="2"/><path d="M11 16a9 9 0 0 1 8-6" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="25" cy="24" r="2" fill="#cfeeee"/><circle cx="16" cy="26" r="1.5" fill="#cfeeee"/></svg>
+  </div>
+  <div class="lv"><span style="--c:var(--l1)">1–8 Mittelstufe ★</span><span style="--c:var(--l2)">9–16 Bewegungen ★★</span><span style="--c:var(--l3)">17–24 Olympiade ★★★</span></div>
+</div>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
+@media(max-width:420px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.door{aspect-ratio:1/.95;border:0;background:none;position:relative;padding:0;color:#fff;transition:transform .25s,filter .25s;filter:drop-shadow(0 6px 10px #0007)}
+.door[data-l="1"]{--box:var(--l1);--box2:#05534a}
+.door[data-l="2"]{--box:var(--l2);--box2:#14286e}
+.door[data-l="3"]{--box:var(--l3);--box2:#6e3000}
+.door .ball{position:absolute;left:4%;right:4%;top:2%;aspect-ratio:1.1547;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:radial-gradient(circle at 34% 26%,#ffffffd0 0 4%,#ffffff40 11%,transparent 24%),linear-gradient(60deg,transparent 46%,#ffffff30 47% 53%,transparent 54%),linear-gradient(-60deg,transparent 46%,#ffffff30 47% 53%,transparent 54%),linear-gradient(0deg,transparent 46%,#ffffff22 47% 53%,transparent 54%),radial-gradient(circle at 50% 45%,var(--box) 35%,var(--box2) 100%);display:grid;place-items:center}
+.door .no{font-family:"Unbounded",sans-serif;font-weight:900;font-size:clamp(18px,3.4vw,32px);text-shadow:0 2px 0 #0006;position:relative}
+.door .st{position:absolute;left:0;right:0;bottom:-2px;text-align:center;color:#fff;font-size:12px;letter-spacing:2px;text-shadow:0 1px 0 #0007}
+.door:hover{transform:rotate(-4deg) scale(1.03)}
+.door.lock{filter:grayscale(.85) brightness(.55) drop-shadow(0 6px 10px #0007)}
+.door.lock .no::after{content:"";position:absolute;right:-16px;bottom:-8px;width:18px;height:18px;border-radius:5px;background:#3a3a3a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M6 8V6a3 3 0 0 1 6 0v2' stroke='white' stroke-width='2' fill='none'/%3E%3Crect x='4' y='8' width='10' height='7' rx='1.5' fill='white'/%3E%3C/svg%3E") center/14px no-repeat}
+.door.next{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 6px #5ef2d6) drop-shadow(0 6px 10px #0007);transform:rotate(-3deg)}50%{filter:drop-shadow(0 0 22px #5ef2d6) drop-shadow(0 6px 10px #0007);transform:rotate(3deg)}}
+@keyframes bob{50%{transform:translateY(-5px) rotate(1.5deg)}}
+.door.done{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--box) 75%,transparent)) drop-shadow(0 6px 10px #0007)}
+.door.done .no::before{content:"★";position:absolute;left:50%;top:-1.05em;transform:translateX(-50%);font-size:.55em;color:var(--gold)}
+.door.done .st{letter-spacing:0;font-weight:900;font-size:clamp(10px,1.5vw,13px);line-height:1.15;padding:0 2px}
+.door.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.toast{min-height:28px;margin:14px 2px 0;font-weight:900;color:var(--gold)}
+.final{display:none;margin-top:18px;background:linear-gradient(135deg,#0f766e,#2b4fb8 55%,#f08a24);border-radius:20px;padding:26px;text-align:center}
+.final h2{font-size:clamp(34px,6vw,54px);color:#fff}
+.final p{font-weight:700;font-size:18px;margin:8px 0 0}
+.play{margin-top:16px;background:var(--aur);color:var(--ink);border:0;border-radius:16px;padding:14px 26px;min-height:56px;font-family:"Unbounded",sans-serif;font-size:24px;box-shadow:0 5px 0 #0005;animation:bob 1.6s ease-in-out infinite}
+.gov{position:fixed;inset:0;background:#02090c;display:none;z-index:30;flex-direction:column;align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:8px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.gov.on{display:flex}
+body.gl{overflow:hidden;position:fixed;inset:0}
+#gc{display:block;width:min(100%,calc((100vh - 100px)*16/9));width:min(100%,calc((100dvh - 100px)*16/9));aspect-ratio:16/9;border-radius:14px;touch-action:none;background:#071a22;box-shadow:0 0 0 3px #ffffff22}
+.gctl{display:flex;gap:10px;justify-content:space-between;align-items:center;width:min(100%,calc((100dvh - 100px)*16/9));flex-wrap:wrap}
+.gg{display:flex;gap:8px;align-items:center}
+.gg .lbl{font-weight:900;color:#cdeeea;font-size:15px;min-width:22px;text-align:center}
+.gctl button{min-width:64px;min-height:60px;border-radius:16px;border:0;font-weight:900;font-size:22px;background:#ffffff2e;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.gctl button.on{background:#ffffff66}
+.gctl .throw{background:var(--red);padding:0 28px;font-size:22px}
+.gctl .gx{background:none;border:2px solid #ffffff55;font-size:15px;min-width:0;min-height:48px;padding:0 12px}
+.ghint{display:none;color:#dfeeea;font-weight:700;font-size:15px}
+@media (orientation:portrait) and (max-width:1100px){.ghint{display:block}}
+.sumbox{background:var(--paper);color:var(--ink);border-radius:16px;padding:16px;margin-top:16px;text-align:left}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px;margin-bottom:12px}
+.kpis div{background:#0000000d;border-radius:12px;padding:8px 12px}
+.kpis b{display:block;font-family:"Unbounded",sans-serif;font-weight:900;font-size:30px;line-height:1.1}
+.kpis span{font-size:13px;font-weight:700;color:var(--muted)}
+.ebars{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:90px;margin-top:4px}
+.ebars i{display:block;border-radius:4px 4px 0 0;min-height:3px;background:var(--c)}
+.elab{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;font-size:11px;text-align:center;color:var(--muted);font-weight:700}
+.elab b{display:block;color:var(--ink)}
+.sumbox h3{font-size:20px;margin:4px 0 6px}
+.sumbox p{font-size:14px;margin:8px 0 0;font-weight:400}
+footer{text-align:center;color:#9fc4c2;font-size:13px;padding:0 16px 30px}
+footer a{color:#cfeeea}
+</style>
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="toast" id="toast" aria-live="polite"></div>
+  <div class="final" id="final"><h2>Frohe Weihnachten, Physik-Profis!</h2><p>Alle 24 Kristalle funkeln. Ihr habt den höchsten Rang erreicht: Galilei-Elf.</p><button class="play" id="playBtn">Bonus-Level starten: Schneeball-Parabel</button><div id="sum"></div></div>
+  <div class="tb"><button class="ghost" id="teacherBtn">Lehreransicht</button></div>
+</main>
+<footer><a href="../index.html">← Zurück zur EP-Übersicht</a> · Physik EP · Friedrich-Bährens-Gymnasium Schwerte</footer>
+
+<style>
+.ov{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:14px;z-index:9}
+.ov.on{display:grid}
+.card{background:var(--paper);color:var(--ink);border-radius:20px;max-width:660px;width:100%;max-height:92vh;overflow:auto;position:relative;border-top:14px solid var(--box,var(--red))}
+.card .pad{padding:18px 22px 20px}
+.card h2{font-size:clamp(30px,5vw,42px);color:var(--box,var(--red))}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.tag{background:#0001;border-radius:99px;padding:3px 11px;font-size:13px;font-weight:700}
+.tag.l{background:var(--box);color:#fff}
+.q{font-size:17px}
+.q b{font-size:19px;display:block;margin-bottom:4px}
+.opts{display:grid;gap:9px;margin:16px 0}
+.opt{text-align:left;background:#fff;border:3px solid #d3e6e6;border-radius:14px;padding:11px 15px;min-height:48px;color:var(--ink);font-weight:700;transition:transform .15s,border-color .15s}
+.opt:hover{border-color:var(--box);transform:translateX(4px)}
+.numrow{display:flex;gap:10px;align-items:center;margin:16px 0;flex-wrap:wrap}
+.numrow input{font-size:20px;font-weight:700;padding:10px 12px;border-radius:12px;border:3px solid #d3e6e6;width:170px;min-height:48px}
+.unit{font-weight:900;font-size:18px}
+.btn{background:var(--box,var(--red));color:#fff;border:0;border-radius:12px;padding:10px 20px;min-height:48px;font-weight:900}
+.btn2{background:none;border:2px solid currentColor;color:#1f5a55;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:700}
+.x{position:absolute;right:8px;top:6px;background:none;border:0;font-size:30px;color:var(--muted);width:44px;height:44px}
+.fb{margin-top:10px;font-weight:900;min-height:24px}
+.fb.no{color:var(--red)}.fb.ok{color:#1d7a44}
+.hint{background:#fff1c2;border-radius:12px;padding:10px 14px;margin-top:10px;display:none;font-weight:600}
+.ex{background:#e1f5ef;border-radius:12px;padding:12px 14px;margin-top:10px}
+.up{background:var(--gold);color:var(--ink);border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:900}
+.pin input{letter-spacing:8px;text-align:center}
+.conf{position:fixed;left:50%;top:40%;width:10px;height:14px;border-radius:2px;z-index:20;pointer-events:none;animation:pop 1.1s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes pop{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
+<div class="gov" id="gov" role="dialog" aria-modal="true" aria-label="Bonus-Spiel Schneeball-Parabel">
+  <canvas id="gc" width="960" height="540"></canvas>
+  <div class="gctl">
+    <div class="gg"><span class="lbl">α</span><button id="aDn" aria-label="Winkel kleiner">−</button><button id="aUp" aria-label="Winkel größer">+</button></div>
+    <div class="gg"><span class="lbl">v₀</span><button id="vDn" aria-label="Geschwindigkeit kleiner">−</button><button id="vUp" aria-label="Geschwindigkeit größer">+</button></div>
+    <div class="gg"><button class="gx" id="gFull">Vollbild</button><button class="gx" id="gClose">Beenden</button></div>
+    <div class="gg"><button class="throw" id="gThrow">Werfen!</button></div>
+  </div>
+  <div class="ghint" id="ghint">Tipp: iPad quer halten, dann wird das Spielfeld größer.</div>
+</div>
+
+<style>
+#teacher{display:none;max-width:1240px;margin:0 auto;padding:22px 16px 50px}
+#teacher .tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+#teacher .tools .btn2{color:var(--light)}
+#teacher h2{font-size:clamp(30px,5vw,44px)}
+#teacher > p{margin:6px 0 18px;max-width:780px}
+.lvh{font-size:26px;margin:26px 0 10px;color:var(--gold)}
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.ti{background:var(--paper);color:var(--ink);border-radius:16px;padding:16px 18px;border-top:8px solid var(--box)}
+.ti h3{font-size:20px;color:var(--box)}
+.ti ol{margin:6px 0;padding-left:22px}
+.ti .right{font-weight:900;color:#1d7a44}
+.ti .sol{background:var(--box);color:#fff;border-radius:10px;padding:7px 11px;font-weight:900;margin:10px 0 6px}
+.ti .sol span{font-weight:400}
+.ti small{color:var(--muted);display:block;margin-top:6px}
+</style>
+<section id="teacher">
+  <div class="tools">
+    <button class="btn2" id="backBtn">Zurück zum Kalender</button>
+    <button class="btn2" id="resetBtn">Fortschritt zurücksetzen</button>
+    <button class="btn2" id="allBtn">Alle Kristalle freischalten (Test)</button>
+    <button class="btn2" id="testGame">Bonus-Spiel testen</button>
+  </div>
+  <h2>Lehreransicht: Aufgaben und Lösungen</h2>
+  <p>Stufe 1 greift Knobeleien aus der Mittelstufe auf (Optik, Akustik, Dichte, Druck, Elektrostatik, Mechanik, Radioaktivität). Stufe 2 bezieht sich auf UV1 (Klett 1.1–1.4: gleichförmige und gleichmäßig beschleunigte Bewegung, freier Fall). Stufe 3 bringt Olympiade-Klassiker und Wurfbewegungen (1.5/1.6); Kräfte und Newton’sche Gesetze kommen bewusst noch nicht vor. Zwei Aufgaben sind an Multiple-Choice-Aufgaben der PhysikOlympiade (IPhO-Auswahlwettbewerb) angelehnt. Gerechnet wird mit g = 9,81 m/s²; Zahlenantworten werden mit Toleranz akzeptiert (Bereich in Klammern, g = 10 m/s² ist jeweils mit abgedeckt).</p>
+  <div id="tsum"></div>
+  <div id="tlist"></div>
+</section>
+
+<script>
+{
+const Q=[
+// Stufe 1: Mittelstufe
+{t:"Weißer Schnee",f:"Optik",q:"Eis ist durchsichtig, Schnee besteht aus Eis. Warum ist Schnee trotzdem weiß?",type:"mc",o:["Schnee enthält weißen Kalk aus der Luft.","An den unzähligen Grenzflächen der Eiskristalle wird das Licht aller Farben in alle Richtungen reflektiert und gestreut.","Schnee leuchtet selbst ein wenig.","Schnee verschluckt alle Farben außer Weiß."],a:1,h:"Ein einzelner Eiswürfel ist klar, zerstoßenes Eis wirkt weiß. Was ist anders?",x:"Jede Kristalloberfläche reflektiert einen Teil des Lichts. Bei Millionen Grenzflächen wird alles Licht mehrfach gestreut und kommt in alle Richtungen zurück, alle Farben gleich stark: Wir sehen Weiß. Genauso wirken zerstoßenes Glas, Zucker oder Bierschaum weiß."},
+{t:"Wintergewitter",f:"Akustik",q:"Bei einem seltenen Wintergewitter siehst du einen Blitz und hörst den Donner 6 Sekunden später. Wie weit ist das Gewitter ungefähr entfernt? (Schall: etwa 340 m/s)",type:"mc",o:["etwa 60 m","etwa 340 m","etwa 2 km","etwa 6 km"],a:2,h:"Das Licht ist praktisch sofort da. Der Schall braucht für jeden Kilometer knapp 3 s.",x:"s = v · t = 340 m/s · 6 s ≈ 2 000 m. Faustregel: Sekunden zwischen Blitz und Donner durch 3 teilen ergibt die Entfernung in km."},
+{t:"Eiswürfel im Punsch",f:"Dichte",q:"Fast alle Stoffe sind im festen Zustand dichter als im flüssigen. Trotzdem schwimmt der Eiswürfel oben im Kinderpunsch. Warum?",type:"mc",o:["Im Eis sind immer Luftbläschen, ohne Luft würde es sinken.","Wasser dehnt sich beim Gefrieren aus, Eis hat deshalb eine kleinere Dichte als flüssiges Wasser.","Der Zucker im Punsch trägt das Eis.","Kalte Dinge steigen immer nach oben."],a:1,h:"Denkt an die Flasche, die im Gefrierfach platzt.",x:"Wasser ist eine Ausnahme (Anomalie des Wassers): Beim Gefrieren ordnen sich die Moleküle in einem sperrigen Gitter an, das Volumen wächst um etwa 9 %. Eis hat daher eine Dichte von etwa 0,92 g/cm³ und schwimmt. Deshalb frieren Seen von oben zu."},
+{t:"Der Trinkhalm",f:"Druck",q:"Wie gelangt der Kakao eigentlich durch den Trinkhalm in deinen Mund?",type:"mc",o:["Der Mund saugt den Kakao mit einer Saugkraft hoch.","Du verringerst den Druck im Halm, der äußere Luftdruck drückt den Kakao hinein.","Der Kakao steigt durch die Wärme nach oben.","Der Halm wirkt wie ein Magnet."],a:1,h:"Auf dem Mond (ohne Luft) würde das Trinken mit Halm nicht funktionieren.",x:"Beim „Saugen“ vergrößerst du den Mundraum, der Druck im Halm sinkt. Der Luftdruck auf die Oberfläche im Becher ist nun größer und schiebt den Kakao nach oben. Es gibt keine „Saugkraft“, nur einen Druckunterschied."},
+{t:"Ballon an der Wand",f:"Elektrostatik",q:"Ein Luftballon wird am Wollpulli gerieben und bleibt danach an der (ungeladenen) Wand kleben. Warum?",type:"mc",o:["Der Ballon ist magnetisch geworden.","Der geladene Ballon verschiebt die Ladungen in der Wand (Influenz), die ungleichnamigen Ladungen sind näher und ziehen stärker an.","Die Wand ist immer positiv geladen.","Durch die Reibung ist die Ballonhaut klebrig geworden."],a:1,h:"Die Wand ist insgesamt neutral. Aber sind ihre Ladungen auch gleichmäßig verteilt, wenn der Ballon in der Nähe ist?",x:"Der Ballon nimmt Elektronen auf und ist negativ geladen. In der Wand werden die Ladungen leicht verschoben: Positive Ladung liegt näher am Ballon als negative. Die Anziehung aus der Nähe überwiegt die Abstoßung aus der Ferne."},
+{t:"Feuer aus Eis",f:"Optik",q:"Ein Polarforscher hat Streichhölzer, aber kein Feuerzeug mehr, und alle Hölzer sind nass. Er schleift einen klaren Eisblock zurecht. Kann er damit bei Sonnenschein Feuer machen?",type:"mc",o:["Nein, Eis kühlt das Licht ab.","Ja, eine nach außen gewölbte Eislinse bündelt das Sonnenlicht wie eine Lupe im Brennpunkt.","Ja, aber nur, wenn das Eis nach innen gewölbt ist.","Nein, Licht wird von Eis nur reflektiert."],a:1,h:"Was macht eine Sammellinse mit parallelem Sonnenlicht?",x:"Eine konvexe Linse aus klarem Eis bricht das Licht wie eine Glaslinse und sammelt es im Brennpunkt. Die Linse selbst bleibt kalt, weil klares Eis kaum Licht absorbiert. Der Trick funktioniert wirklich!"},
+{t:"Der Baum aufs Dach",f:"Mechanik",q:"Ein Weihnachtsbaum (200 N) wird mit einem Flaschenzug aus einer festen und einer losen Rolle 6 m hoch aufs Vordach gezogen. Was stimmt (ohne Reibung und Rollengewicht)?",type:"mc",o:["Man braucht 100 N und muss 6 m Seil ziehen.","Man braucht 100 N und muss 12 m Seil ziehen.","Man braucht 200 N und muss 3 m Seil ziehen.","Man braucht 50 N und muss 6 m Seil ziehen."],a:1,h:"Goldene Regel der Mechanik: Was man an Kraft spart, muss man an … zusetzen.",x:"Die lose Rolle hängt an zwei Seilstücken, jedes trägt 100 N. Dafür muss man doppelt so viel Seil ziehen: 12 m. Die Arbeit bleibt gleich: 100 N · 12 m = 200 N · 6 m = 1 200 J."},
+{t:"Strahlende Kekse?",f:"Radioaktivität",q:"Eine radioaktive Probe enthält 800 000 instabile Kerne. Die Halbwertszeit beträgt 1 Tag. Wie viele dieser Kerne sind nach 3 Tagen noch nicht zerfallen?",type:"num",u:"Kerne",a:100000,r:[100000,100000],h:"Nach jeder Halbwertszeit ist noch die Hälfte übrig. Dreimal halbieren!",x:"800 000 → 400 000 → 200 000 → 100 000. Nach 3 Halbwertszeiten ist noch ⅛ übrig, nicht etwa „nichts mehr“."},
+// Stufe 2: Bewegungen
+{t:"Rentier-Tempo",f:"Gleichförmige Bewegung",q:"Rudolph galoppiert mit 72 km/h über die Tundra. Wie viele Meter legt er pro Sekunde zurück?",type:"num",u:"m/s",a:20,r:[19.9,20.1],h:"1 m/s = 3,6 km/h.",x:"72 km/h : 3,6 = 20 m/s, denn 72 000 m in 3 600 s sind 20 m in jeder Sekunde."},
+{t:"Hin und zurück",f:"Durchschnittsgeschwindigkeit · Knobelklassiker",q:"Ein Pistenbully fährt mit 10 km/h den Berg hinauf und auf derselben Strecke mit 30 km/h wieder hinunter. Wie groß ist seine Durchschnittsgeschwindigkeit für Hin- und Rückweg?",type:"num",u:"km/h",a:15,r:[14.9,15.1],h:"Vorsicht, nicht einfach den Mittelwert bilden! Nehmt eine Strecke an, z. B. 30 km, und rechnet die Zeiten aus.",x:"Bei 30 km pro Richtung: bergauf 3 h, bergab 1 h. Insgesamt 60 km in 4 h, also 15 km/h. Der langsame Teil dauert länger und zählt deshalb stärker."},
+{t:"Schlitten-Begegnung",f:"Gleichförmige Bewegung",q:"Zwei Schlitten sind 1,2 km voneinander entfernt und fahren gleichzeitig aufeinander zu: der eine mit 5 m/s, der andere mit 7 m/s. Nach wie vielen Sekunden treffen sie sich?",type:"num",u:"s",a:100,r:[99,101],h:"Wie schnell schrumpft der Abstand zwischen den beiden pro Sekunde?",x:"Der Abstand nimmt um 5 m/s + 7 m/s = 12 m/s ab. t = 1 200 m : 12 m/s = 100 s. Treffpunkt: 500 m vom ersten Startpunkt entfernt."},
+{t:"Der Schneepflug-Zug",f:"Beschleunigte Bewegung",q:"Ein Zug fährt mit 30 m/s und bremst gleichmäßig, bis er nach 20 s steht. Wie lang ist sein Bremsweg?",type:"num",u:"m",a:300,r:[299,301],h:"Im t-v-Diagramm ist der Weg die Fläche unter der Geraden. Oder: s = ½ · a · t² mit a = Δv/Δt.",x:"a = 30 m/s : 20 s = 1,5 m/s². Bremsweg s = ½ · 30 m/s · 20 s = 300 m (Dreiecksfläche im t-v-Diagramm)."},
+{t:"Der Eiszapfen",f:"Freier Fall",q:"Ein Eiszapfen löst sich von der Dachrinne eines 20 m hohen Hauses. Mit welcher Geschwindigkeit trifft er unten auf? Gebt das Ergebnis in km/h an (ohne Luftwiderstand).",type:"num",u:"km/h",a:71.3,r:[69,73],h:"Erst die Fallzeit aus s = ½ · g · t², dann v = g · t. Am Ende mal 3,6.",x:"t = √(2 · 20 m : 9,81 m/s²) ≈ 2,02 s, v = 9,81 m/s² · 2,02 s ≈ 19,8 m/s ≈ 71 km/h. So schnell wie ein Auto auf der Landstraße!"},
+{t:"Der Lineal-Reaktionstest",f:"Freier Fall",q:"Du hältst ein Lineal senkrecht, deine Partnerin hat die Finger an der 0-cm-Marke. Ohne Vorwarnung lässt du los, sie fängt es bei 20 cm. Wie groß war ihre Reaktionszeit?",type:"num",u:"s",a:0.2,r:[0.19,0.21],h:"Das Lineal fällt frei aus der Ruhe: s = ½ · g · t². Nach t umstellen.",x:"t = √(2 · 0,20 m : 9,81 m/s²) ≈ 0,20 s. Mit diesem Trick könnt ihr eure Reaktionszeit ganz ohne Stoppuhr messen."},
+{t:"Galileis ungerade Zahlen",f:"Beschleunigte Bewegung",q:"Ein Rodelschlitten startet aus der Ruhe und wird gleichmäßig beschleunigt. In der 1. Sekunde legt er 2 m zurück. Wie viele Meter legt er allein in der 3. Sekunde zurück?",type:"num",u:"m",a:10,r:[9.9,10.1],h:"Gesucht ist s(3 s) − s(2 s). Galilei fand: Die Wege in aufeinanderfolgenden Sekunden verhalten sich wie 1 : 3 : 5 : …",x:"Aus ½ · a · (1 s)² = 2 m folgt a = 4 m/s². s(3 s) = 18 m, s(2 s) = 8 m, Differenz 10 m. Das passt zur Folge 2 m : 6 m : 10 m = 1 : 3 : 5."},
+{t:"Doppelt so schnell",f:"Anhalteweg",q:"Ein Auto fährt auf Schnee doppelt so schnell wie vorher und bremst mit derselben Verzögerung. Um welchen Faktor wird der Bremsweg (ohne Reaktionsweg) länger?",type:"num",u:"-fach",a:4,r:[4,4],h:"Bremsweg: s = v² / (2a). Was passiert mit v²?",x:"Doppelte Geschwindigkeit, also vierfacher Bremsweg, denn s = v²/(2a). Aus 50 km/h statt 25 km/h wird der Bremsweg viermal so lang. Darum ist Rasen auf Schnee so gefährlich."},
+// Stufe 3: Olympiade
+{t:"Die Verfolgung",f:"Bewegungen · Olympiade-Stil",q:"Ein Motorschlitten rast mit konstant 20 m/s an einem stehenden Polizeischlitten vorbei. Im selben Moment startet die Polizei mit 2 m/s² gleichmäßig beschleunigt. Nach wie vielen Sekunden hat sie ihn eingeholt?",type:"num",u:"s",a:20,r:[19.9,20.1],h:"Stellt für beide das Zeit-Ort-Gesetz auf und setzt die Orte gleich: 20 m/s · t = ½ · 2 m/s² · t².",x:"20 t = t² → t = 20 s (t = 0 ist der Startmoment). Die Polizei hat dann 40 m/s, also doppelt so viel wie der Raser. Das gilt immer, wenn man aus dem Stand ein gleichförmig bewegtes Fahrzeug einholt."},
+{t:"Das fliegende Rentier",f:"Bewegungen · Olympiade-Klassiker",q:"Wieder die zwei Schlitten aus Kristall 11 (1,2 km Abstand, 5 m/s und 7 m/s). Ein Rentier fliegt mit 15 m/s vom einen Schlitten zum anderen, wendet sofort, fliegt zurück, und so weiter, bis sich die Schlitten treffen. Welche Strecke fliegt das Rentier insgesamt?",type:"num",u:"m",a:1500,r:[1490,1510],h:"Nicht die einzelnen Flugstücke addieren! Wie lange ist das Rentier insgesamt unterwegs?",x:"Die Schlitten treffen sich nach 100 s. So lange fliegt das Rentier ununterbrochen mit 15 m/s: 15 m/s · 100 s = 1 500 m. Der Legende nach hat John von Neumann die schwere Version (unendliche Reihe) blitzschnell im Kopf gelöst."},
+{t:"Schneeball senkrecht",f:"Senkrechter Wurf",q:"Ein Schneeball wird senkrecht nach oben geworfen und nach 4,0 s wieder in derselben Höhe aufgefangen. Wie hoch ist er über die Abwurfhöhe gestiegen?",type:"num",u:"m",a:19.6,r:[19.2,20.2],h:"Steigzeit = Fallzeit. Vom Umkehrpunkt aus fällt der Ball frei.",x:"Er steigt 2,0 s und fällt 2,0 s. Vom Umkehrpunkt aus: h = ½ · 9,81 m/s² · (2,0 s)² ≈ 19,6 m. Abwurfgeschwindigkeit: v₀ = g · 2 s ≈ 19,6 m/s."},
+{t:"Bescherung von oben",f:"Waagerechter Wurf",q:"Der Weihnachtsschlitten fliegt in 45 m Höhe waagerecht mit 20 m/s. Wie viele Meter vor dem Kamin (waagerecht gemessen) muss das Geschenk losgelassen werden, damit es genau hineinfällt? (Kaminhöhe vernachlässigen, ohne Luftwiderstand)",type:"num",u:"m",a:60.6,r:[59,62],h:"Unabhängigkeitsprinzip: Die Fallzeit hängt nur von der Höhe ab. In dieser Zeit fliegt das Geschenk waagerecht mit 20 m/s weiter.",x:"Fallzeit t = √(2 · 45 m : 9,81 m/s²) ≈ 3,03 s. Waagerecht: x = 20 m/s · 3,03 s ≈ 61 m. Das Geschenk bleibt die ganze Zeit genau unter dem Schlitten!"},
+{t:"Weihnachtsmann und Kugel",f:"Wurfbewegung · Olympiade-Klassiker",q:"Ein Elf zielt mit einer Schneeball-Kanone genau auf eine Christbaumkugel, die hoch oben im Baum hängt. Genau im Moment des Schusses fällt die Kugel vom Ast. Was passiert (ohne Luftwiderstand)?",type:"mc",o:["Der Schneeball fliegt über die Kugel hinweg.","Der Schneeball trifft die Kugel, unabhängig von der Abschussgeschwindigkeit (solange er den Baum erreicht).","Der Schneeball trifft nur, wenn er schnell genug ist.","Der Schneeball fliegt immer unter der Kugel durch."],a:1,h:"Ohne Schwerkraft würde der Schneeball geradeaus zur Kugel fliegen. Mit Schwerkraft fallen beide … ?",x:"Beide fallen in derselben Zeit gleich tief: ½ · g · t² unter ihre „schwerelose“ Bahn. Der Schneeball fällt also genau so weit unter die Ziellinie, wie die Kugel heruntergefallen ist: Treffer! Der Klassiker heißt eigentlich „Affe und Jäger“."},
+{t:"Der fallende Stein",f:"Freier Fall · nach PhysikOlympiade (2. Runde 2025)",q:"Ein Stein fällt aus der Ruhe frei herunter. In seiner letzten Sekunde legt er genau die gleiche Strecke zurück wie in seinen ersten drei Sekunden zusammen. Mit welcher Geschwindigkeit schlägt er ungefähr auf?",type:"mc",o:["etwa 50 km/h","etwa 120 km/h","etwa 140 km/h","etwa 180 km/h"],a:3,h:"Strecke in den ersten 3 s: ½ · g · (3 s)². In der letzten Sekunde gilt Δs = v_Ende · 1 s − ½ · g · (1 s)², denn rückwärts betrachtet bremst der Stein.",x:"In den ersten 3 s: ½ · 9,81 · 9 m ≈ 44,1 m. Letzte Sekunde: 44,1 m = v · 1 s − 4,9 m, also v ≈ 49 m/s ≈ 177 km/h. Die gesamte Fallzeit beträgt 5 s."},
+{t:"Brett auf der Keksdose",f:"Bewegung · nach PhysikOlympiade (1. Runde 2020)",q:"Ein Brett liegt auf einer runden Keksdose, die Dose rollt auf dem Tisch. Nirgends rutscht etwas. Wie weit hat sich das Brett gegenüber dem Tisch bewegt, wenn die Dose genau eine Umdrehung gemacht hat?",type:"mc",o:["Einen halben Dosenumfang","Einen Dosenumfang","Zwei Dosenumfänge","Mehr als zwei Dosenumfänge"],a:2,h:"Der Mittelpunkt der Dose wandert um einen Umfang. Wie schnell ist der oberste Punkt der Dose im Vergleich zum Mittelpunkt?",x:"Der Auflagepunkt unten ruht kurz, der Mittelpunkt bewegt sich mit v, der oberste Punkt mit 2v. Das Brett hat die Geschwindigkeit des obersten Punktes und kommt doppelt so weit: zwei Umfänge. Gegenüber der Dose ist es nur einen Umfang gerutscht. So wurden früher Steinblöcke auf Rollen transportiert."},
+{t:"Meisterprüfung: Schneeball von der Brücke",f:"Waagerechter Wurf · Olympiade-Stil",q:"Von einer Brücke wird ein Schneeball waagerecht mit 15 m/s geworfen. Er trifft unter einem Winkel von 45° zur Wasseroberfläche auf. Wie hoch ist die Brücke über dem Wasser?",type:"num",u:"m",a:11.5,r:[11.1,11.8],h:"Unter 45° auftreffen heißt: Die senkrechte Geschwindigkeit ist genauso groß wie die waagerechte. Wie lange muss der Ball dafür fallen?",x:"45° bedeutet v_y = v_x = 15 m/s. Fallzeit t = 15 m/s : 9,81 m/s² ≈ 1,53 s, Höhe h = ½ · g · t² = v_y² / (2g) ≈ 11,5 m."}
+];
+const LV=n=>n<=8?1:n<=16?2:3;
+const LVN=["","Mittelstufe","Bewegungen","Olympiade"];
+const STARS=["","★","★★","★★★"];
+const RANKS=[[0,"Neuschnee"],[8,"Pistenprofi"],[16,"Schanzenflieger"],[24,"Galilei-Elf"]];
+const ORDER=[7,15,2,21,10,18,4,24,12,1,19,8,23,5,14,9,20,3,16,11,22,6,13,17];
+const KEY="advent-physEP-v1",PIN="2412";
+let solved=0;try{solved=+(localStorage.getItem(KEY)||0)}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>(typeof n==="number"&&n>=10000?n.toLocaleString("de-DE"):String(n).replace(".",","));
+const rank=s=>RANKS.filter(r=>s>=r[0]).pop()[1];
+const col=l=>`var(--l${l})`;
+const SKEY=KEY+"-stats";
+const fresh=()=>({e:Array(24).fill(0),h:Array(24).fill(0),t0:0,t1:0});
+let S=fresh();try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.e&&s.e.length===24)S=s}catch(e){}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function save(){try{localStorage.setItem(KEY,solved);localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
+function dur(){if(!S.t0)return"–";const m=Math.round(((S.t1||Date.now())-S.t0)/60000);return m+" min"}
+function summary(){
+  const tot=sum(S.e),mx=Math.max(1,...S.e);
+  const lv=[1,2,3].map(l=>sum(S.e.slice(l*8-8,l*8)));
+  return `<div class="sumbox"><div class="kpis">
+  <div><b>${tot}</b><span>Fehler insgesamt</span></div>
+  <div><b>${lv.join(" · ")}</b><span>Fehler je Stufe 1 · 2 · 3</span></div>
+  <div><b>${sum(S.h)}</b><span>Tipps genutzt</span></div>
+  <div><b>${dur()}</b><span>Bearbeitungszeit</span></div>
+  <div><b>${best}</b><span>Highscore Schneeball-Parabel</span></div></div>
+  <h3>Fehler pro Kristall</h3>
+  <div class="ebars">${S.e.map((v,i)=>`<i style="height:${v/mx*100}%;--c:${col(LV(i+1))}" title="Kristall ${i+1}: ${v} Fehler"></i>`).join("")}</div>
+  <div class="elab">${S.e.map((v,i)=>`<span><b>${v}</b>${i+1}</span>`).join("")}</div></div>`;
+}
+$("snow").innerHTML=Array.from({length:34},(_,i)=>`<i style="left:${(i*37)%100}%;animation-duration:${6+(i*7)%9}s;animation-delay:-${(i*13)%10}s;transform:scale(${.5+(i%4)*.25})"></i>`).join("");
+function render(){
+  $("grid").innerHTML=ORDER.map(n=>{
+    const l=LV(n),c=n<=solved?"done":n===solved+1?"next":"lock";
+    return `<button class="door ${c}" data-n="${n}" data-l="${l}" aria-label="Kristall ${n}, Stufe ${l}${c==="done"?", gelöst":c==="lock"?", verschlossen":""}"><span class="ball"><span class="no">${n}</span></span><span class="st">${c==="done"?esc(Q[n-1].t):STARS[l]}</span></button>`}).join("");
+  const p=solved/24*100;
+  $("pbar").style.width=p+"%";$("sled").style.left=`max(20px,min(calc(100% - 20px),${p}%))`;
+  $("ptxt").textContent=solved+" von 24 gelöst";$("rank").textContent=rank(solved);
+  const te=sum(S.e);$("etxt").textContent=te+" Fehler";
+  $("final").style.display=solved>=24?"block":"none";
+  if(solved>=24)$("sum").innerHTML=summary();
+}
+let tt;function toast(m){$("toast").textContent=m;clearTimeout(tt);tt=setTimeout(()=>$("toast").textContent="",3500)}
+function confetti(){
+  const cs=["#ffd25a","#14b8a6","#4a7cff","#f08a24","#5ef2d6","#fff"];
+  for(let i=0;i<40;i++){const e=document.createElement("i");e.className="conf";
+    const a=Math.random()*Math.PI*2,d=120+Math.random()*220;
+    e.style.cssText=`background:${cs[i%6]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d+120}px;--r:${Math.random()*720}deg`;
+    document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}
+}
+function head(n){const d=Q[n-1],l=LV(n);
+  $("card").style.setProperty("--box",col(l));
+  return `<button class="x" id="cx" aria-label="Schließen">×</button><div class="pad"><h2>Kristall ${n}</h2><div class="meta"><span class="tag l">Stufe ${l}: ${LVN[l]} ${STARS[l]}</span><span class="tag">${esc(d.f)}</span></div><div class="q"><b>${esc(d.t)}</b>${esc(d.q)}</div>`}
+function openQ(n){
+  const d=Q[n-1],done=n<=solved;let body;
+  if(done)body=`<div class="ex"><b>Gelöst! Lösung: ${esc(d.type==="mc"?d.o[d.a]:fmt(d.a)+" "+d.u)}</b><br>${esc(d.x)}</div>`;
+  else if(d.type==="mc")body=`<div class="opts">${d.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
+  else body=`<form class="numrow" id="nf"><input id="ni" inputmode="decimal" autocomplete="off" aria-label="Antwort" placeholder="Zahl"><span class="unit">${esc(d.u)}</span><button class="btn">Prüfen</button></form>`;
+  $("card").innerHTML=head(n)+body+(done?"":`<div class="fb" id="fb" aria-live="polite"></div><button class="btn2" id="hb">Tipp anzeigen</button><div class="hint" id="hint">${esc(d.h)}</div>`)+"</div>";
+  $("ov").classList.add("on");$("cx").onclick=close;
+  if(done)return;
+  if(!S.t0){S.t0=Date.now();save()}
+  $("hb").onclick=()=>{$("hint").style.display="block";$("hb").remove();S.h[n-1]=1;save()};
+  const ok=()=>{const before=rank(solved);solved=n;if(n===24)S.t1=Date.now();save();render();confetti();
+    $("card").querySelector(".opts,.numrow").outerHTML=`<div class="ex"><b>Richtig!</b> ${esc(d.x)}</div>`;
+    $("fb").className="fb ok";$("fb").textContent=n<24?`Kristall ${n+1} funkelt jetzt!`:"Alle Kristalle geknackt!";
+    const after=rank(solved);if(after!==before)$("fb").insertAdjacentHTML("afterend",`<div class="up">Neuer Rang: ${esc(after)}!${n<24?` Ab jetzt wird es ${n===8?"bewegt: Jetzt geht es um euren aktuellen Stoff":"richtig knifflig: Olympiade-Niveau"}.`:""}</div>`);
+    $("hb")?.remove();$("hint").remove()};
+  const no=()=>{S.e[n-1]++;save();render();
+    const t=$("etxt");t.classList.remove("bump");void t.offsetWidth;t.classList.add("bump");
+    $("fb").className="fb no";$("fb").textContent=`Leider nicht richtig. Das ist euer ${S.e[n-1]}. Fehler bei diesem Kristall. Überlegt noch einmal!`};
+  if(d.type==="mc")$("card").querySelectorAll(".opt").forEach(b=>b.onclick=()=>+b.dataset.i===d.a?ok():(b.disabled=true,b.style.opacity=.4,b.style.textDecoration="line-through",no()));
+  else{$("ni").focus();$("nf").onsubmit=e=>{e.preventDefault();const raw=$("ni").value.trim().replace(/\s/g,"");
+    const norm=/^\d{1,3}(\.\d{3})+$/.test(raw)?raw.replace(/\./g,""):raw.replace(",",".");
+    const v=parseFloat(norm.replace(/[^\d.\-]/g,""));(v>=d.r[0]&&v<=d.r[1])?ok():no()}}
+}
+function close(){$("ov").classList.remove("on")}
+$("ov").onclick=e=>{if(e.target.id==="ov")close()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+$("grid").onclick=e=>{const b=e.target.closest(".door");if(!b)return;const n=+b.dataset.n;
+  if(n>solved+1){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");toast(`Noch dunkel! Erst muss Kristall ${solved+1} geknackt werden.`);return}
+  openQ(n)};
+function teacherList(){
+  $("tsum").innerHTML=`<h3 class="lvh" style="margin-top:0">Auswertung auf diesem Gerät (${solved} von 24 gelöst)</h3>`+summary();
+  $("tlist").innerHTML=[1,2,3].map(l=>`<h3 class="lvh">Stufe ${l}: ${LVN[l]} ${STARS[l]} (Kristalle ${l*8-7}–${l*8})</h3><div class="tlist">`+
+  Q.map((d,i)=>LV(i+1)!==l?"":`<div class="ti" style="--box:${col(l)}"><h3>${i+1}. ${esc(d.t)}</h3><div class="meta"><span class="tag">${esc(d.f)}</span></div><div>${esc(d.q)}</div>
+  ${d.type==="mc"?`<ol type="A">${d.o.map((o,j)=>`<li class="${j===d.a?"right":""}">${esc(o)}</li>`).join("")}</ol>`:""}
+  <div class="sol">Lösung: ${esc(d.type==="mc"?String.fromCharCode(65+d.a)+") "+d.o[d.a]:fmt(d.a)+" "+d.u)}${d.type==="num"&&d.r[0]!==d.r[1]?` <span>(akzeptiert ${fmt(d.r[0])} bis ${fmt(d.r[1])})</span>`:""}</div>
+  <div>${esc(d.x)}</div><small>Tipp: ${esc(d.h)}</small><small><b>Auf diesem Gerät:</b> ${S.e[i]} Fehler${S.h[i]?", Tipp genutzt":""}${i<solved?", gelöst":""}</small></div>`).join("")+"</div>").join("");
+}
+function showTeacher(on){
+  $("teacher").style.display=on?"block":"none";
+  for(const s of document.querySelectorAll(".hero,.track,main,footer"))s.style.display=on?"none":"";
+  if(on){teacherList();if(location.hash!=="#lehrer")location.hash="lehrer"}
+  else if(location.hash==="#lehrer")history.replaceState(null,"",location.pathname+location.search);
+  window.scrollTo(0,0);
+}
+let unlocked=false;
+function askPin(){
+  if(unlocked){showTeacher(true);return}
+  $("card").style.setProperty("--box","var(--teal)");
+  $("card").innerHTML=`<button class="x" id="cx" aria-label="Schließen">×</button><div class="pad"><h2>Lehreransicht</h2><p>Bitte PIN eingeben:</p><form class="numrow pin" id="pf"><input id="pi" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN"><button class="btn">Öffnen</button></form><div class="fb no" id="fb"></div></div>`;
+  $("ov").classList.add("on");
+  $("cx").onclick=()=>{close();if(location.hash==="#lehrer")history.replaceState(null,"",location.pathname)};
+  $("pi").focus();
+  $("pf").onsubmit=e=>{e.preventDefault();if($("pi").value===PIN){unlocked=true;close();showTeacher(true)}else $("fb").textContent="Falscher PIN."};
+}
+$("teacherBtn").onclick=askPin;
+$("backBtn").onclick=()=>showTeacher(false);
+$("resetBtn").onclick=()=>{solved=0;S=fresh();save();render();teacherList();$("resetBtn").textContent="Zurückgesetzt ✓";setTimeout(()=>$("resetBtn").textContent="Fortschritt zurücksetzen",2000)};
+$("allBtn").onclick=()=>{solved=24;save();render();$("allBtn").textContent="Alle gelöst ✓";setTimeout(()=>$("allBtn").textContent="Alle Kristalle freischalten (Test)",2000)};
+window.addEventListener("hashchange",()=>{location.hash==="#lehrer"?askPin():showTeacher(false)});
+
+/* ===== Bonus-Spiel: Schneeball-Parabel (echte Wurfphysik, g = 9,81 m/s², ohne Luftwiderstand) ===== */
+const BKEY=KEY+"-best";
+let best=0;try{best=+(localStorage.getItem(BKEY)||0)}catch(e){}
+const gc=$("gc"),g=gc.getContext("2d"),W=960,H=540,GY=478,X0=70,M=21.5,G=9.81,TS=1.35;
+const dpr=Math.min(2,window.devicePixelRatio||1);gc.width=W*dpr;gc.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+const px=x=>X0+x*M,py=y=>GY-y*M;
+const SKY=g.createLinearGradient(0,0,0,H);SKY.addColorStop(0,"#03141a");SKY.addColorStop(.6,"#0c3a47");SKY.addColorStop(1,"#1a6275");
+const stars=Array.from({length:70},(_,i)=>({x:(i*137.5)%W,y:(i*53.3)%300,r:(i%3)*.5+.6,p:i}));
+const flakes=Array.from({length:50},(_,i)=>({x:(i*97)%W,y:(i*61)%H,s:16+(i%5)*10,r:1+(i%3)*.7}));
+let st=null,raf=0,last=0,on=false,keys={},hold={a:0,v:0};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const f1=x=>x.toFixed(1).replace(".",",");
+function newTarget(){const L=st.lvl;
+  st.h0=L>=3?Math.round(rnd(L===3?4:0,8)):0;
+  st.hT=L>=4?Math.round(rnd(2,6)):0;
+  const lo=L===1?12:L===2?18:15,hi=L===1?22:L===2?30:34;
+  st.X=Math.round(rnd(lo,hi));st.Xc=st.X;st.att=0;st.ghost=[];st.move=L>=5;st.ph=0}
+function newGame(mode){st={mode,t:0,score:0,balls:8,lvl:1,hits:0,a:45,v:9,ball:null,trail:[],ghost:[],fx:[],banner:0,shake:0};newTarget()}
+function hand(){return{x:.6,y:st.h0+1.5}}
+function ground(x){if(x<1.6)return st.h0;if(st.hT>0&&Math.abs(x-st.Xc)<1.6)return st.hT;return 0}
+function throwBall(){if(!st)return;
+  if(st.mode!=="play"){newGame("play");st.banner=2.2;return}
+  if(st.ball||st.balls<=0)return;
+  const h=hand(),r=st.a*Math.PI/180;
+  st.balls--;st.att++;st.ghost=st.trail;st.trail=[];
+  st.ball={x:h.x,y:h.y,vx:st.v*Math.cos(r),vy:st.v*Math.sin(r),t:0,nt:0}}
+function endBall(hit){const b=st.ball;st.ball=null;
+  if(hit){st.hits++;const p=[0,30,20,10][Math.min(st.att,3)]+5*(st.lvl-1);st.score+=p;
+    const bonus=st.att===1?2:st.att===2?1:0;st.balls+=bonus;
+    st.fx.push({x:px(st.Xc),y:py(st.hT+2.6),txt:"Treffer! +"+p+(bonus?"  +"+bonus+" ❄":""),t:1.6,c:"#ffd25a"});
+    if(st.hits%3===0){st.lvl++;st.banner=2.4}
+    newTarget()}
+  else{st.fx.push({x:px(b.x),y:py(b.y)-10,txt:"daneben",t:.9,c:"#dfeeea"});st.shake=.2}
+  if(st.balls<=0&&!hit){st.mode="over";if(st.score>best){best=st.score;st.newBest=1;try{localStorage.setItem(BKEY,best)}catch(e){}}}}
+function update(dt){
+  st.t+=dt;st.banner-=dt;st.shake=Math.max(0,st.shake-dt);
+  st.a=clamp(st.a+(hold.a+(keys.u?1:0)-(keys.d?1:0))*25*dt,0,80);
+  st.v=clamp(st.v+(hold.v+(keys.r?1:0)-(keys.l?1:0))*5*dt,3,25);
+  if(st.move){st.ph+=dt*.7;st.Xc=st.X+Math.sin(st.ph)*2.2}
+  const b=st.ball;
+  if(b){let left=dt*TS;
+    while(left>0&&st.ball){const h=Math.min(left,.004);left-=h;
+      b.vy-=G*h;b.x+=b.vx*h;b.y+=b.vy*h;b.t+=h;
+      if(b.t>=b.nt){st.trail.push({x:b.x,y:b.y});b.nt+=.1}
+      if(Math.abs(b.x-st.Xc)<.85&&b.y>st.hT&&b.y<st.hT+3.8){endBall(true);break}
+      if(b.y<=ground(b.x)||b.x>46||b.x<-3){endBall(false);break}}}
+  for(const f of st.fx){f.t-=dt;f.y-=28*dt}st.fx=st.fx.filter(f=>f.t>0);
+}
+function txt(s,x,y,size,col,al){g.font=`${size}px "Unbounded",Impact,sans-serif`;g.textAlign=al||"left";g.fillStyle="#0008";g.fillText(s,x+2,y+3);g.fillStyle=col;g.fillText(s,x,y)}
+function txtN(s,x,y,size,col,al){g.font=`700 ${size}px Nunito,system-ui,sans-serif`;g.textAlign=al||"left";g.fillStyle="#0009";g.fillText(s,x+1,y+2);g.fillStyle=col;g.fillText(s,x,y)}
+function snowman(x,y){const X=px(x),Y=py(y);
+  g.fillStyle="#f8ffff";g.strokeStyle="#9fcfcf";g.lineWidth=2;
+  for(const[r,dy]of[[17,-17],[13,-44],[10,-64]]){g.beginPath();g.arc(X,Y+dy,r,0,7);g.fill();g.stroke()}
+  g.fillStyle="#1a1a1a";g.fillRect(X-9,Y-80,18,6);g.fillRect(X-6,Y-94,12,15);
+  g.fillStyle="#d2232f";g.fillRect(X-6,Y-82,12,3);
+  g.fillStyle="#222";g.beginPath();g.arc(X-4,Y-67,1.8,0,7);g.arc(X+4,Y-67,1.8,0,7);g.fill();
+  g.fillStyle="#f08a24";g.beginPath();g.moveTo(X-1,Y-63);g.lineTo(X-14,Y-61);g.lineTo(X-1,Y-60);g.fill();
+  g.fillStyle="#222";for(const dy of[-48,-40,-24])g.beginPath(),g.arc(X,Y+dy,1.8,0,7),g.fill();
+  g.strokeStyle="#c0392b";g.lineWidth=4;g.beginPath();g.moveTo(X-10,Y-55);g.lineTo(X+10,Y-55);g.lineTo(X+12,Y-46);g.stroke()}
+function elf(){const h=hand(),X=px(0),Y=py(st.h0);
+  g.fillStyle="#0f766e";g.fillRect(X-9,Y-30,18,22);
+  g.strokeStyle="#0f766e";g.lineWidth=5;g.beginPath();g.moveTo(X-5,Y-8);g.lineTo(X-6,Y);g.moveTo(X+5,Y-8);g.lineTo(X+6,Y);g.stroke();
+  g.fillStyle="#f2c9a0";g.beginPath();g.arc(X,Y-38,8,0,7);g.fill();
+  g.fillStyle="#d2232f";g.beginPath();g.moveTo(X-9,Y-42);g.lineTo(X+9,Y-42);g.lineTo(X-14,Y-60);g.fill();
+  g.fillStyle="#fff";g.beginPath();g.arc(X-14,Y-60,3.5,0,7);g.fill();
+  const r=st.a*Math.PI/180,L=20+st.v*3.4,hx=px(h.x),hy=py(h.y);
+  g.strokeStyle="#f2c9a0";g.lineWidth=4;g.beginPath();g.moveTo(X+6,Y-26);g.lineTo(hx,hy);g.stroke();
+  if(!st.ball&&st.mode==="play"){g.strokeStyle="#ffd25a";g.lineWidth=3;g.setLineDash([6,6]);g.beginPath();g.moveTo(hx,hy);g.lineTo(hx+L*Math.cos(r),hy-L*Math.sin(r));g.stroke();g.setLineDash([]);
+    g.fillStyle="#ffd25a";g.beginPath();g.arc(hx+L*Math.cos(r),hy-L*Math.sin(r),4,0,7);g.fill();
+    g.strokeStyle="#ffd25a88";g.lineWidth=2;g.beginPath();g.arc(hx,hy,24,-r,0);g.stroke();
+    g.fillStyle="#f8ffff";g.beginPath();g.arc(hx,hy,6,0,7);g.fill()}}
+function draw(){
+  const sh=st.shake>0?(Math.random()-.5)*8:0;
+  g.save();g.translate(sh,0);
+  g.fillStyle=SKY;g.fillRect(-10,0,W+20,H);
+  g.fillStyle="#fff";for(const s of stars){g.globalAlpha=.5+.5*Math.sin(performance.now()/600+s.p);g.fillRect(s.x,s.y,s.r*2,s.r*2)}g.globalAlpha=1;
+  g.fillStyle="#fff6d8";g.beginPath();g.arc(860,70,30,0,7);g.fill();
+  g.fillStyle="#0d3a47";g.beginPath();g.moveTo(0,GY);for(let k=0;k<=8;k++)g.lineTo(k*130,GY-(k%2?150:60)-(k%3)*20);g.lineTo(W,GY);g.fill();
+  /* Boden mit Maßstab */
+  g.fillStyle="#eaf6f6";g.fillRect(-10,GY,W+20,H-GY);
+  g.fillStyle="#7aa9ad";g.font="700 13px Nunito,sans-serif";g.textAlign="center";
+  for(let m=0;m<=40;m+=5){g.fillRect(px(m)-1,GY,2,m%10?7:12);if(m%10===0)g.fillText(m+" m",px(m),GY+28)}
+  /* Hügel des Werfers */
+  if(st.h0>0){g.fillStyle="#2a6b78";g.fillRect(px(-3),py(st.h0),px(1.6)-px(-3),GY-py(st.h0));g.fillStyle="#eaf6f6";g.fillRect(px(-3),py(st.h0)-5,px(1.6)-px(-3)+3,7);
+    txtN(st.h0+" m",px(1.6)+6,py(st.h0/2)+5,14,"#cdeeea")}
+  /* Podest des Schneemanns */
+  if(st.hT>0){const x1=px(st.Xc-1.6),x2=px(st.Xc+1.6);g.fillStyle="#6b4226";g.fillRect(x1,py(st.hT),x2-x1,GY-py(st.hT));g.fillStyle="#8a5a36";for(let y=py(st.hT)+12;y<GY;y+=16)g.fillRect(x1,y,x2-x1,3);
+    g.fillStyle="#eaf6f6";g.fillRect(x1-3,py(st.hT)-5,x2-x1+6,7)}
+  /* Spuren */
+  g.fillStyle="#ffffff55";for(const p of st.ghost){g.beginPath();g.arc(px(p.x),py(p.y),3,0,7);g.fill()}
+  g.fillStyle="#ffd25a";for(const p of st.trail){g.beginPath();g.arc(px(p.x),py(p.y),3.5,0,7);g.fill()}
+  snowman(st.Xc,st.hT);elf();
+  if(st.ball){const bx=px(st.ball.x),by=py(st.ball.y);
+    if(by<8){g.fillStyle="#ffd25a";g.beginPath();g.moveTo(bx,6);g.lineTo(bx-7,18);g.lineTo(bx+7,18);g.fill()}
+    else{g.fillStyle="#fff";g.beginPath();g.arc(bx,by,6.5,0,7);g.fill();g.strokeStyle="#bfe3e3";g.lineWidth=1.5;g.stroke()}}
+  const now=performance.now()/1000;
+  g.fillStyle="#ffffffaa";for(const f of flakes){const y=(f.y+now*f.s)%H,x=(f.x-now*f.s*.5%W+W)%W;g.beginPath();g.arc(x,y,f.r,0,7);g.fill()}
+  for(const f of st.fx){g.globalAlpha=Math.min(1,f.t);txt(f.txt,f.x,f.y,22,f.c,"center")}g.globalAlpha=1;
+  g.restore();
+  if(st.mode!=="start"){
+    txt("Punkte: "+st.score,20,38,26,"#fff");
+    txt("❄ ".repeat(Math.min(st.balls,12)).trim()||"–",20,70,20,"#e9ffff");
+    txt("Level "+st.lvl,W-20,38,26,"#ffd25a","right");txtN("Rekord: "+best,W-20,62,16,"#dfeeea","right");
+    txtN(`α = ${Math.round(st.a)}°   v₀ = ${f1(st.v)} m/s`,W/2,34,22,"#ffd25a","center");
+    const dh=st.hT-st.h0;txtN(`Ziel: ${f1(st.Xc-.6)} m entfernt · ${dh===0?"gleiche Höhe":Math.abs(dh)+" m "+(dh>0?"höher":"tiefer")}`,W/2,60,16,"#cdeeea","center")}
+  if(st.mode==="play"&&st.banner>0){g.globalAlpha=Math.min(1,st.banner);
+    const msg=st.lvl===1?"Los geht's!":st.lvl===3?"Level 3: Wurf vom Hügel":st.lvl===4?"Level 4: Schneemann auf Podest":st.lvl===5?"Level 5: Ziel in Bewegung!":"Level "+st.lvl;
+    txt(msg,W/2,H/2-40,42,"#ffd25a","center");g.globalAlpha=1}
+  if(st.mode!=="play"){g.fillStyle="#000b";g.fillRect(0,0,W,H);
+    if(st.mode==="start"){
+      txt("Schneeball-Parabel",W/2,105,50,"#5ef2d6","center");
+      txtN("Trefft den Schneemann! Stellt Abwurfwinkel α und Geschwindigkeit v₀ ein.",W/2,160,24,"#fff","center");
+      txtN("Ziehen auf dem Spielfeld (wie eine Schleuder) oder Tasten α ± und v₀ ±.",W/2,200,22,"#dfeeea","center");
+      txtN("Tastatur: ↑ ↓ Winkel, ← → Tempo, Leertaste werfen.",W/2,230,22,"#dfeeea","center");
+      txtN("8 Schneebälle. Treffer im 1. Versuch: +2 Bälle, im 2. Versuch: +1 Ball.",W/2,270,22,"#dfeeea","center");
+      txtN("Echte Physik: g = 9,81 m/s², kein Luftwiderstand, Punkte im Abstand Δt = 0,1 s.",W/2,322,21,"#9fe0d4","center");
+      txtN("x = v₀ · cos α · t     y = v₀ · sin α · t − ½ g t²   (Maßstab am Boden!)",W/2,352,21,"#9fe0d4","center");
+      txt("Tippen oder Leertaste zum Starten",W/2,440,32,"#fff","center")}
+    else{
+      txt("Keine Schneebälle mehr!",W/2,150,50,"#ff8a8a","center");
+      txt(st.score+" Punkte",W/2,230,46,"#fff","center");
+      txtN(st.hits+" Treffer · Level "+st.lvl+" erreicht",W/2,280,26,"#dfeeea","center");
+      txt(st.newBest?"Neuer Rekord!":"Rekord: "+best,W/2,330,30,"#ffd25a","center");
+      txt("Tippen oder Leertaste für eine neue Runde",W/2,430,28,"#fff","center")}}
+}
+function loop(ts){if(!on)return;const dt=Math.min(.033,last?(ts-last)/1000:0);last=ts;if(st.mode==="play")update(dt);draw();raf=requestAnimationFrame(loop)}
+function openGame(){newGame("start");document.body.classList.add("gl");$("gov").classList.add("on");on=true;last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function closeGame(){on=false;cancelAnimationFrame(raf);$("gov").classList.remove("on");document.body.classList.remove("gl");keys={};hold={a:0,v:0};ptr.clear();
+  try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(_){}
+  render();if($("teacher").style.display==="block")teacherList()}
+$("playBtn").onclick=openGame;$("testGame").onclick=openGame;$("gClose").onclick=closeGame;
+$("gThrow").onpointerdown=e=>{e.preventDefault();throwBall()};
+for(const[id,k,d]of[["aDn","a",-1],["aUp","a",1],["vDn","v",-1],["vUp","v",1]]){const b=$(id);
+  b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}
+    if(st&&st.mode==="play"){if(k==="a")st.a=clamp(Math.round(st.a)+d,0,80);else st.v=clamp(Math.round(st.v*10)/10+.1*d,3,25)}
+    b._t=setTimeout(()=>{hold[k]=d},350);b.classList.add("on")};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{clearTimeout(b._t);if(hold[k]===d)hold[k]=0;b.classList.remove("on")}}
+/* Schleuder: vom Startpunkt nach links unten ziehen, Richtung und Länge ergeben α und v₀. Kurzes Tippen wirft. */
+const ptr=new Map();
+const gpos=e=>{const r=gc.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
+gc.onpointerdown=e=>{e.preventDefault();const p=gpos(e);
+  if(!st||st.mode!=="play"){throwBall();return}
+  try{gc.setPointerCapture(e.pointerId)}catch(_){}
+  ptr.set(e.pointerId,{x0:p.x,y0:p.y,t:performance.now(),m:0})};
+gc.onpointermove=e=>{const d=ptr.get(e.pointerId);if(!d||!st||st.mode!=="play"||st.ball)return;e.preventDefault();
+  const p=gpos(e),dx=d.x0-p.x,dy=p.y-d.y0,L=Math.hypot(dx,dy);if(L>14)d.m=1;
+  if(d.m&&L>14){st.a=clamp(Math.round(Math.atan2(dy,Math.max(dx,0.001))*180/Math.PI),0,80);st.v=clamp(Math.round(L/9*10)/10,3,25)}};
+gc.onpointerup=gc.onpointercancel=e=>{const d=ptr.get(e.pointerId);ptr.delete(e.pointerId);
+  if(d&&e.type==="pointerup"&&(d.m||performance.now()-d.t<300))throwBall()};
+for(const ev of["touchstart","touchmove","gesturestart","dblclick"])$("gov").addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("#gClose,#gFull"))return;e.preventDefault()},{passive:false});
+const fsEl=document.documentElement,canFS=!!(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen);
+if(!canFS)$("gFull").style.display="none";
+$("gFull").onclick=()=>{try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const r=(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen).call(fsEl);r&&r.catch&&r.catch(()=>{$("gFull").style.display="none"})}}catch(_){$("gFull").style.display="none"}};
+const KM={ArrowUp:"u",ArrowDown:"d",ArrowLeft:"l",ArrowRight:"r",w:"u",s:"d",a:"l",d:"r",W:"u",S:"d",A:"l",D:"r"};
+document.addEventListener("keydown",e=>{if(!on)return;const k=e.key;
+  if(KM[k]){keys[KM[k]]=1;e.preventDefault()}
+  else if(k===" "||k==="Enter"){e.preventDefault();if(!e.repeat)throwBall()}
+  else if(k==="Escape")closeGame()});
+document.addEventListener("keyup",e=>{if(KM[e.key])keys[KM[e.key]]=0});
+document.fonts?.ready.then(()=>{if(on)draw()});
+
+render();
+if(location.hash==="#lehrer")askPin();
+}
+</script>
+</body>
+</html>
