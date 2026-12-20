@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wer stiehlt die Mathe-Show?</title>
+<meta name="claude:search" content="Ein Team-Quiz für den Mathematik-Leistungskurs nach dem Vorbild einer TV-Spielshow: Zwei Teams spielen Kategorie um Kategorie gegeneinander, sammeln Punkte und π-Münzen und treten zum Schluss in einem Finale an. Dreizehn Kategorien aus Mathematik und Weihnachten, etwa Wahr oder falsch, Schätzen statt Rechnen, Wer bin ich, Funktionen-Detektiv mit Graphen, Stochastik und Erklär's mir. Tafelgrüner Hintergrund mit Koordinatengitter, Fragekarten auf Karopapier, geschützte Moderationsansicht.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,600;0,700;1,600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16241f;--panel:#1f332c;--line:#ffffff1f;--ink:#f3f1ea;--muted:#a9bbb2;--gold:#ffc94d;--A:#e4472f;--B:#2f80d8;--teal:#14b8a6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2c4a3f 0,transparent 60%),linear-gradient(#ffffff0a 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,#ffffff0a 1px,transparent 1px) 0 0/44px 44px,var(--bg);background-attachment:fixed;color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"STIX Two Text",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{max-width:1400px;margin:0 auto;padding:14px 18px 24px;min-height:100%;display:flex;flex-direction:column;gap:14px}
+.sb{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.tm{border-radius:18px;padding:10px 16px;background:var(--panel);border:3px solid transparent;display:flex;flex-direction:column;justify-content:center;transition:box-shadow .3s,border-color .3s}
+.tm.a{--c:var(--A)}.tm.b{--c:var(--B);text-align:right}
+.tm .nm{font-family:"STIX Two Text",Georgia,serif;font-weight:700;font-size:clamp(18px,2.4vw,28px);color:var(--c)}
+.tm .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.tm.b .row{justify-content:flex-end}
+.tm .pts{font-family:"STIX Two Text",Georgia,serif;font-size:clamp(22px,3vw,36px)}
+.tm .pts small{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:14px;color:var(--muted);font-weight:700;margin-left:4px}
+.tm.on{border-color:var(--c);box-shadow:0 0 28px -4px var(--c)}
+.coins{display:flex;gap:4px;flex-wrap:wrap}
+.coin{width:28px;height:28px;border-radius:50%;font-family:"STIX Two Text",Georgia,serif;font-style:italic;font-size:17px!important;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffc94d 45%,#b9821b);box-shadow:0 2px 0 #7a5410,inset 0 0 0 2px #e0a52f;display:grid;place-items:center;color:#7a5410;font-weight:700;font-size:14px}
+.coin.new{animation:coin .9s}
+@keyframes coin{0%{transform:translateY(-60px) scale(2) rotateY(0)}100%{transform:none}}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6px;text-align:center}
+.mid h1{font-size:clamp(15px,1.8vw,22px);color:var(--gold)}
+.mid small{color:var(--muted);font-weight:700;font-size:13px}
+.stage{flex:1;display:flex;flex-direction:column;gap:14px}
+.btn{border:0;border-radius:14px;padding:12px 22px;min-height:54px;font-weight:700;font-size:19px;background:#ffffff1f;color:#fff}
+.btn.gold{background:var(--gold);color:#2a1d00}
+.btn.A{background:var(--A)}.btn.B{background:var(--B)}
+.btn.ok{background:#1fae6b}.btn.no{background:#c0392b}
+.btn.ghost{background:none;border:2px solid #ffffff44;font-size:16px;min-height:46px;padding:8px 14px}
+.btn:disabled{opacity:.35}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+a.back{display:inline-block;color:#e8eaf0;font-weight:700;text-decoration:none;border:2px solid #ffffff44;border-radius:12px;padding:6px 12px;margin-bottom:14px}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px}
+</style>
+<div id="app"></div>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;flex:1}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(36px,5.6vw,72px);line-height:1}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p{font-size:19px;color:#dfe2ea;max-width:620px}
+.lights{position:relative;aspect-ratio:1.25;border-radius:26px;background:radial-gradient(ellipse at 50% 40%,#2c4a3f,transparent 70%),#10201a;overflow:hidden;border:2px solid var(--line)}
+.lights svg{width:100%;height:100%;display:block}
+.setup{display:grid;gap:12px;margin-top:18px;max-width:560px}
+.setup label{display:flex;gap:10px;align-items:center;font-weight:700}
+.setup label span{width:22px;height:22px;border-radius:6px;background:var(--c);flex:none}
+.setup input{flex:1;font-size:19px;padding:10px 14px;border-radius:12px;border:2px solid #ffffff33;background:#0006;color:#fff;font-weight:700;min-height:50px}
+.rules{background:var(--panel);border-radius:18px;padding:14px 18px;margin-top:14px;max-width:620px;font-size:16px}
+.rules b{color:var(--gold)}
+.rules ol{margin:6px 0 0;padding-left:20px}
+</style>
+
+<style>
+.ban{background:var(--panel);border-radius:18px;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-left:8px solid var(--c,var(--gold))}
+.ban h2{font-size:clamp(20px,2.6vw,32px)}
+.ban h2 span{color:var(--c)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.cat{position:relative;text-align:left;border:0;border-radius:18px;padding:14px 16px 16px;min-height:132px;background:linear-gradient(160deg,var(--k1),var(--k2));box-shadow:0 6px 0 #0006;transition:transform .15s;display:flex;flex-direction:column;gap:6px}
+.cat:hover{transform:translateY(-3px)}
+.cat[data-tag="Mathe"]{--k1:#22607d;--k2:#14384b}
+.cat[data-tag="Weihnachten"]{--k1:#8c2235;--k2:#4a1220}
+.cat[data-tag="Mix"]{--k1:#5b4a86;--k2:#30264d}
+.cat h3{font-size:clamp(17px,1.7vw,21px)}
+.cat p{margin:0;font-size:14px;color:#e8eaf0;font-weight:700}
+.cat .tg{align-self:flex-start;font-size:12px;font-weight:700;background:#0005;border-radius:99px;padding:2px 9px}
+.cat.done{filter:grayscale(.9) brightness(.55);box-shadow:none}
+.cat.done::after{content:attr(data-win);position:absolute;inset:auto 12px 10px auto;font-weight:700;font-size:13px;background:#000a;border-radius:99px;padding:3px 10px}
+</style>
+
+<style>
+.qcard{flex:1;background:linear-gradient(90deg,transparent clamp(30px,4vw,52px),#e4472f88 clamp(30px,4vw,52px),#e4472f88 calc(clamp(30px,4vw,52px) + 2px),transparent calc(clamp(30px,4vw,52px) + 2px)),linear-gradient(#c9d6e4 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#c9d6e4 1px,transparent 1px) 0 0/24px 24px,#fdfcf8;color:#16141c;border-radius:24px;padding:clamp(18px,3vw,36px) clamp(18px,3vw,36px) clamp(18px,3vw,36px) clamp(44px,6vw,76px);display:flex;flex-direction:column;justify-content:center;gap:16px;border-top:14px solid var(--c,var(--gold));position:relative;min-height:330px}
+.qcard .lab{position:absolute;left:clamp(44px,6vw,76px);top:12px;font-weight:700;font-size:14px;color:#6b6472;letter-spacing:.02em}
+.qcard .qt{font-size:clamp(24px,3.4vw,44px);font-weight:700;line-height:1.2}
+.qcard .big{font-size:clamp(48px,9vw,120px);text-align:center;line-height:1.1;letter-spacing:.06em;font-weight:700}
+.qcard .big.mono{font-weight:700;font-family:"STIX Two Text",Georgia,serif;letter-spacing:.14em;font-size:clamp(30px,6vw,78px);color:#4a2a6a;word-break:break-all}
+.opts4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts4 div{background:#fff;border:3px solid #e3ddd0;border-radius:16px;padding:14px 18px;font-size:clamp(19px,2.4vw,30px);font-weight:700;text-align:center}
+.ans{background:#1fae6b;color:#fff;border-radius:18px;padding:14px 20px;font-size:clamp(22px,3vw,38px);font-weight:700;animation:pop .4s}
+.ans small{display:block;font-size:clamp(15px,1.6vw,19px);font-weight:700;opacity:.95;margin-top:4px}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.turn{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:clamp(18px,2.2vw,26px)}
+.turn i{display:inline-block;padding:6px 18px;border-radius:99px;background:var(--c);color:#fff;font-style:normal}
+.steal{background:var(--c);color:#fff;border-radius:16px;padding:10px 18px;font-weight:700;font-size:clamp(20px,2.6vw,32px);text-align:center;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:scale(1.03)}}
+.hints{display:grid;gap:10px}
+.hints div{background:#fff;border-left:8px solid #c89b2c;border-radius:12px;padding:10px 16px;font-size:clamp(19px,2.3vw,28px);font-weight:700;animation:pop .4s}
+.hints div b{color:#a06d00}
+.val{display:inline-block;background:var(--gold);color:#2a1d00;border-radius:99px;padding:2px 14px;font-weight:700}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tf div{border-radius:18px;padding:16px;text-align:center;font-family:"STIX Two Text",Georgia,serif;font-size:clamp(26px,4vw,52px);color:#fff}
+.tf .fakt{background:#1f8a5c}.tf .fake{background:#b33a3a}
+.timer{font-family:"STIX Two Text",Georgia,serif;font-size:clamp(70px,14vw,180px);text-align:center;line-height:1;color:#16141c}
+.timer.low{color:#c0392b;animation:pulse .5s infinite alternate}
+.cnt{text-align:center;font-weight:700;font-size:clamp(22px,3vw,34px)}
+.bets{display:flex;gap:14px;justify-content:center}
+.bets .btn{font-size:30px;min-width:110px;min-height:80px;font-family:"STIX Two Text",Georgia,serif}
+.diag{max-width:520px;width:100%;margin:0 auto;display:block}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.res div{background:var(--panel);border-radius:20px;padding:18px;text-align:center;border:4px solid transparent}
+.res div b{display:block;font-family:"STIX Two Text",Georgia,serif;font-size:clamp(46px,8vw,96px);line-height:1;color:var(--c)}
+.res div.win{border-color:var(--gold);box-shadow:0 0 40px -6px var(--gold)}
+.res span{font-weight:700;font-size:20px}
+.headline{text-align:center;font-size:clamp(28px,4.4vw,58px)}
+.headline span{color:var(--c)}
+.sub{text-align:center;color:#dfe2ea;font-size:19px;margin:0}
+.conf{position:fixed;left:50%;top:35%;width:12px;height:16px;border-radius:2px;z-index:50;pointer-events:none;animation:cf 1.3s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes cf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+</style>
+
+<style>
+#mod{display:none;max-width:980px;margin:0 auto;padding:14px 16px 60px}
+#mod .top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+#mod h1{font-size:24px;color:var(--gold)}
+.mcats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.mcats button{flex:none;scroll-snap-align:start;border:0;border-radius:99px;padding:10px 16px;min-height:46px;font-weight:700;background:#ffffff18;font-size:15px}
+.mcats button.on{background:var(--gold);color:#2a1d00}
+.mbox{background:var(--panel);border-radius:18px;padding:16px 18px;margin-top:12px}
+.mbox h2{font-size:22px;margin-bottom:6px}
+.say{background:#ffc94d1a;border-left:6px solid var(--gold);border-radius:10px;padding:10px 14px;font-size:17px}
+.say b{color:var(--gold)}
+.nums{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.nums button{border:0;border-radius:10px;width:48px;height:48px;font-weight:700;font-size:18px;background:#ffffff18}
+.nums button.on{background:var(--gold);color:#2a1d00}
+.mq{background:linear-gradient(#d6e0eb 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,#d6e0eb 1px,transparent 1px) 0 0/22px 22px,#fdfcf8;color:#16141c;border-radius:18px;padding:18px 20px}
+.mq .who{font-weight:700;color:#6b6472;font-size:14px}
+.mq .q{font-size:24px;font-weight:700;line-height:1.25;margin:6px 0 12px}
+.mq .a{background:#1fae6b;color:#fff;border-radius:12px;padding:10px 14px;font-size:24px;font-weight:700}
+.mq .btn.ghost{color:#16141c!important;border-color:#16141c66}.mq .x{margin-top:10px;font-size:16px;color:#3a3540}
+.mq ol{margin:6px 0;padding-left:24px;font-size:19px;font-weight:700}
+.mq .ban2{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.mq .ban2 span{background:#c0392b;color:#fff;border-radius:99px;padding:4px 12px;font-weight:700;font-size:17px}
+.mq .term{font-family:"STIX Two Text",Georgia,serif;font-size:40px;text-align:center;margin:6px 0}
+.mnav{display:flex;gap:10px;justify-content:space-between;margin-top:12px}
+.mnav .btn{flex:1}
+.slist{display:grid;gap:8px;margin-top:10px}
+.slist div{background:#f7f4ec;color:#16141c;border-radius:12px;padding:8px 12px;font-weight:700}
+.slist div b{color:#137a4b}
+.hint2{color:var(--muted);font-size:14px;margin-top:8px}
+.pinbox{max-width:420px;margin:12vh auto;background:var(--panel);border-radius:20px;padding:22px;text-align:center}
+.pinbox input{font-size:26px;letter-spacing:10px;text-align:center;width:200px;padding:10px;border-radius:12px;border:2px solid #ffffff33;background:#0006;color:#fff;margin:12px 0}
+</style>
+<section id="mod"></section>
+
+<script>
+{
+/* ================= Fragen ================= */
+const CATS=[
+{id:"speed",name:"Kopfrechen-Sprint",tag:"Mix",type:"speed",desc:"45 Sekunden, so viele Fragen wie möglich",
+ rules:"Jedes Team hat 45 Sekunden. Die Fragen erscheinen nacheinander. Jede richtige Antwort bringt 1 Punkt. Wer passt, kommt schneller zur nächsten Frage. Kein Klauen!",
+ mod:"Willkommen zum Aufwärmen! Jedes Team bekommt eigene Fragen. Ihr habt 45 Sekunden, ruft die Antwort einfach rein. Passen ist erlaubt.",
+ sets:[[
+  {q:"7 · 8 = ?",a:"56"},{q:"√144 = ?",a:"12"},{q:"15 % von 200?",a:"30"},{q:"Wie viele Kerzen hat ein Adventskranz?",a:"4"},{q:"Ableitung von x³?",a:"3x²"},{q:"Wie viele Ecken hat ein Würfel?",a:"8"},{q:"2¹⁰ = ?",a:"1024"},{q:"Kleinste Primzahl?",a:"2"},{q:"Innenwinkelsumme im Dreieck?",a:"180°"},{q:"An welchem Tag ist Heiligabend?",a:"24. Dezember"}
+ ],[
+  {q:"9 · 7 = ?",a:"63"},{q:"√169 = ?",a:"13"},{q:"25 % von 360?",a:"90"},{q:"Wie heißt das Rentier mit der roten Nase?",a:"Rudolph"},{q:"Ableitung von sin(x)?",a:"cos(x)"},{q:"Wie viele Kanten hat ein Würfel?",a:"12"},{q:"3⁴ = ?",a:"81"},{q:"Wie viele Türchen hat ein Adventskalender?",a:"24"},{q:"Innenwinkelsumme im Viereck?",a:"360°"},{q:"An welchem Datum ist Nikolaus?",a:"6. Dezember"}
+ ]]},
+{id:"tf",name:"Wahr oder falsch?",tag:"Mathe",type:"tf",desc:"Satz oder Trugschluss?",
+ rules:"Eine Behauptung erscheint. Das Team am Zug sagt „wahr“ oder „falsch“ und muss kurz begründen. Richtig: 1 Punkt. Falsch: Das andere Team darf klauen.",
+ mod:"Achtung, nicht alles, was logisch klingt, stimmt! Wahr oder falsch? Und bitte mit Begründung.",
+ items:[
+  {q:"0,999… (mit Periode 9) ist genau gleich 1.",a:"Wahr",x:"1/3 = 0,333…, mal 3 ergibt 1 = 0,999… Zwischen beiden Zahlen passt keine andere Zahl."},
+  {q:"Es gibt unendlich viele Primzahlen.",a:"Wahr",x:"Euklids Beweis: Gäbe es nur endlich viele, wäre ihr Produkt + 1 durch keine von ihnen teilbar."},
+  {q:"Jede stetige Funktion ist auch differenzierbar.",a:"Falsch",x:"Gegenbeispiel f(x) = |x|: stetig, aber an der Stelle 0 hat der Graph einen Knick."},
+  {q:"Bei 23 Personen haben mit über 50 % Wahrscheinlichkeit zwei am selben Tag Geburtstag.",a:"Wahr",x:"Geburtstagsparadoxon: Bei 23 Personen sind es etwa 50,7 %."},
+  {q:"Nach fünfmal Rot beim Roulette ist Schwarz wahrscheinlicher als vorher.",a:"Falsch",x:"Die Würfe sind unabhängig. Die Kugel hat kein Gedächtnis (Spielerfehlschluss)."},
+  {q:"π ist genau 22/7.",a:"Falsch",x:"22/7 ≈ 3,1429 ist nur eine Näherung, π ≈ 3,1416 ist irrational."},
+  {q:"Es gibt genauso viele gerade natürliche Zahlen wie natürliche Zahlen.",a:"Wahr",x:"Die Zuordnung n ↦ 2n verbindet beide Mengen eins zu eins."},
+  {q:"Ein Blatt Papier lässt sich höchstens siebenmal in der Mitte falten.",a:"Falsch",x:"2002 faltete die Schülerin Britney Gallivan einen sehr langen Papierstreifen zwölfmal."}
+ ]},
+{id:"est",name:"Schätzen statt Rechnen",tag:"Mix",type:"est",desc:"Beide Teams schätzen, wer näher dran ist, punktet",
+ rules:"Beide Teams schreiben gleichzeitig eine Zahl auf. Das Team, das näher an der richtigen Antwort liegt, bekommt 1 Punkt. Bei Gleichstand bekommen beide einen Punkt.",
+ mod:"Jetzt wird geschätzt! Beide Teams schreiben ihre Zahl auf und halten sie auf mein Zeichen hoch. Wer näher dran ist, punktet.",
+ items:[
+  {q:"Wie oft müsste man ein 0,1 mm dickes Blatt falten, damit der Stapel bis zum Mond reicht (384 400 km)?",a:"42-mal",x:"0,1 mm · 2⁴² ≈ 440 000 km"},
+  {q:"Wie viele Sekunden hat ein Jahr (365 Tage)?",a:"31 536 000 s",x:"365 · 24 · 60 · 60"},
+  {q:"Wie viele Tippmöglichkeiten gibt es beim Lotto „6 aus 49“?",a:"13 983 816",x:"(49 über 6)"},
+  {q:"Wie viele Personen braucht man, damit mit mindestens 99 % Wahrscheinlichkeit zwei am selben Tag Geburtstag haben?",a:"57 Personen"},
+  {q:"Wie viele Nullen hat ein Googol?",a:"100",x:"1 Googol = 10¹⁰⁰. Der Name stand Pate für Google."},
+  {q:"Wie viele Reiskörner lägen auf dem 64. Feld eines Schachbretts, wenn man mit 1 Korn beginnt und von Feld zu Feld verdoppelt?",a:"2⁶³ ≈ 9,2 · 10¹⁸",x:"Rund 9,2 Trillionen Körner"},
+  {q:"Wie viele Stellungen kann ein 3×3-Zauberwürfel annehmen?",a:"etwa 4,3 · 10¹⁹",x:"43 252 003 274 489 856 000"},
+  {q:"Wie viele Spekulatius (Ø 5 cm, quadratisch gelegt) passen nebeneinander auf ein Fußballfeld (105 m × 68 m)?",a:"etwa 2,9 Millionen",x:"7140 m² : (0,05 m)² = 2 856 000"}
+ ]},
+{id:"hint",name:"Wer bin ich?",tag:"Mathe",type:"hint",desc:"Berühmte Mathematiker:innen in drei Hinweisen",
+ rules:"Wir suchen eine berühmte Person der Mathematik. Die Hinweise werden immer leichter. Das Team am Zug darf jederzeit raten: nach Hinweis 1 gibt es 3 Punkte, nach Hinweis 2 noch 2, nach Hinweis 3 nur 1 Punkt. Falsch geraten: Das andere Team darf für 1 Punkt klauen.",
+ mod:"Wer bin ich? Je früher ihr richtig ratet, desto mehr Punkte. Aber Vorsicht: Ein falscher Tipp und das andere Team darf klauen!",
+ items:[
+  {h:["Ich berechnete die Bahn des Zwergplaneten Ceres, nachdem ihn alle aus den Augen verloren hatten.","Mein Porträt war mit einer Glockenkurve auf dem 10-DM-Schein.","Als Schüler soll ich blitzschnell alle Zahlen von 1 bis 100 addiert haben."],a:"Carl Friedrich Gauß"},
+  {h:["In meinen letzten Lebensjahren war ich fast blind und schrieb trotzdem Hunderte Arbeiten.","Ich löste das Problem der sieben Brücken von Königsberg.","Nach mir ist die Zahl e ≈ 2,718 benannt."],a:"Leonhard Euler"},
+  {h:["Ich durfte mich in Göttingen zunächst nicht habilitieren, weil ich eine Frau war.","Albert Einstein nannte mich ein schöpferisches mathematisches Genie.","Ein nach mir benannter Satz verbindet Symmetrien mit Erhaltungssätzen."],a:"Emmy Noether"},
+  {h:["In meiner Gemeinschaft war es verboten, Bohnen zu essen.","Meine Anhänger glaubten: Alles ist Zahl.","a² + b² = c²"],a:"Pythagoras"},
+  {h:["Aus meiner Familie stammen gleich mehrere bedeutende Mathematiker.","Auf meinem Grabstein sollte eine logarithmische Spirale stehen – der Steinmetz meißelte die falsche.","Nach mir sind die Ketten benannt, die ihr bei der Binomialverteilung benutzt."],a:"Jakob Bernoulli"},
+  {h:["Mein Vater war ein berühmter Dichter. Meine Mutter ließ mich Mathematik lernen, damit ich nicht wie er werde.","Ich schrieb ausführliche Notizen zu Charles Babbages Rechenmaschine.","Ich gelte als erste Programmiererin der Welt."],a:"Ada Lovelace",x:"Ihr Vater war Lord Byron."},
+  {h:["Ich verteidigte meine Heimatstadt Syrakus mit selbst erfundenen Kriegsmaschinen.","Ich schätzte π mithilfe von 96-Ecken ab.","„Heureka!“ – angeblich rief ich das in der Badewanne."],a:"Archimedes"},
+  {h:["Eigentlich war ich Jurist, Mathematik betrieb ich in meiner Freizeit.","Mit Blaise Pascal begründete ich in Briefen die Wahrscheinlichkeitsrechnung.","Ich notierte am Rand eines Buches, ich hätte einen wunderbaren Beweis – aber der Rand sei zu schmal."],a:"Pierre de Fermat",x:"Der „Große Fermatsche Satz“ wurde erst 1994 von Andrew Wiles bewiesen."}
+ ]},
+{id:"risk",name:"Alles auf Risiko",tag:"Mathe",type:"risk",desc:"Erst setzen, dann die Frage sehen",
+ rules:"Das Team am Zug sieht nur das Thema und setzt 1, 2 oder 3 Punkte. Dann kommt die Frage. Richtig: Einsatz gewonnen. Falsch: Einsatz wird abgezogen, und das andere Team darf für 1 Punkt klauen.",
+ mod:"Jetzt wird gezockt! Ihr seht nur das Thema und setzt 1, 2 oder 3 Punkte. Wie sicher fühlt ihr euch?",
+ items:[
+  {topic:"Mittelstufe: Kreis",q:"Wie groß ist der Flächeninhalt eines Kreises mit Radius 3 cm?",a:"9π cm² ≈ 28,3 cm²"},
+  {topic:"Analysis: Ableitungen",q:"Wie lautet die Ableitung von f(x) = e²ˣ?",a:"f′(x) = 2 · e²ˣ",x:"Kettenregel: innere Ableitung 2"},
+  {topic:"Vektoren",q:"Woran erkennt man, dass zwei Vektoren senkrecht aufeinander stehen?",a:"Ihr Skalarprodukt ist null."},
+  {topic:"Stochastik",q:"Eine Münze wird dreimal geworfen. Wie groß ist die Wahrscheinlichkeit für genau zweimal Kopf?",a:"3/8 = 37,5 %",x:"(3 über 2) · 0,5³"},
+  {topic:"Analysis: Integrale",q:"Berechne ∫₀¹ x² dx.",a:"1/3",x:"[x³/3] von 0 bis 1"},
+  {topic:"Zahlen",q:"Wie viel ist 0! (null Fakultät)?",a:"1",x:"Das leere Produkt ist 1. So passt auch (n über 0) = 1."},
+  {topic:"Binomialverteilung",q:"Wie groß ist der Erwartungswert einer B(50; 0,2)-verteilten Zufallsgröße?",a:"μ = n · p = 10"},
+  {topic:"Exponentielles Wachstum",q:"Ein Kapital verdoppelt sich in 10 Jahren. Nach wie vielen Jahren hat es sich verachtfacht?",a:"Nach 30 Jahren",x:"8 = 2³, also dreimal verdoppeln"}
+ ]},
+{id:"ana",name:"Buchstabensalat",tag:"Mix",type:"ana",desc:"Mathe und Weihnachten, kräftig durchgemischt",
+ rules:"Ein Wort aus der Mathematik oder aus der Weihnachtszeit ist durcheinandergeraten. Das Team am Zug hat 30 Sekunden Bedenkzeit. Richtig: 1 Punkt. Falsch oder Zeit um: Das andere Team darf klauen.",
+ mod:"Hier hat jemand die Buchstaben durcheinandergewirbelt. Welches Wort steckt dahinter?",
+ items:[
+  {w:"INTEGRAL",k:"Mathematik"},{w:"LEBKUCHEN",k:"Weihnachten"},{w:"WENDEPUNKT",k:"Mathematik"},{w:"TANNENBAUM",k:"Weihnachten"},
+  {w:"SKALARPRODUKT",k:"Mathematik"},{w:"SCHNEEFLOCKE",k:"Weihnachten"},{w:"BINOMIALVERTEILUNG",k:"Mathematik"},{w:"WUNSCHZETTEL",k:"Weihnachten"}
+ ]},
+{id:"emoji",name:"Emoji-Weihnachtskino",tag:"Weihnachten",type:"emoji",desc:"Welcher Weihnachtsfilm ist gemeint?",
+ rules:"Die Emojis beschreiben einen bekannten Weihnachtsfilm. Das Team am Zug nennt den Titel. Richtig: 1 Punkt. Falsch: Das andere Team darf klauen.",
+ mod:"Film ab! Welcher Weihnachtsfilm versteckt sich hinter den Emojis?",
+ items:[
+  {e:"🏠👦🎄🪤😱",a:"Kevin – Allein zu Haus"},{e:"👸❄️⛄🏰",a:"Die Eiskönigin"},{e:"🦌🔴👃✨",a:"Rudolph mit der roten Nase"},{e:"💚😠🎁🏔️",a:"Der Grinch"},
+  {e:"🌰🌰🌰👸🐴",a:"Drei Haselnüsse für Aschenbrödel"},{e:"👻👻👻💰👴",a:"Eine Weihnachtsgeschichte (Scrooge)"},{e:"🧝‍♂️🗽🎅🍝",a:"Buddy – Der Weihnachtself"},{e:"🐭👑🩰🎄",a:"Der Nussknacker"}
+ ]},
+{id:"odd",name:"Was passt nicht?",tag:"Mix",type:"odd",desc:"Vier Begriffe, einer ist der Ausreißer",
+ rules:"Vier Begriffe erscheinen, einer passt nicht zu den anderen. Das Team am Zug nennt den Ausreißer und den Grund. Richtig: 1 Punkt. Falsch: Das andere Team darf klauen.",
+ mod:"Einer von vieren gehört nicht dazu. Welcher, und warum?",
+ items:[
+  {o:["2","3","9","11"],a:"9",x:"9 = 3 · 3 ist keine Primzahl."},
+  {o:["sin","cos","tan","log"],a:"log",x:"Der Logarithmus ist keine trigonometrische Funktion."},
+  {o:["Rudolph","Comet","Prancer","Olaf"],a:"Olaf",x:"Olaf ist der Schneemann aus „Die Eiskönigin“, die anderen sind Rentiere des Weihnachtsmanns."},
+  {o:["Würfel","Kugel","Quader","Pyramide"],a:"Kugel",x:"Die Kugel hat keine Ecken und Kanten."},
+  {o:["π","e","√2","22/7"],a:"22/7",x:"22/7 ist rational, die anderen Zahlen sind irrational."},
+  {o:["Lebkuchen","Spekulatius","Stollen","Berliner"],a:"Berliner",x:"Berliner (Krapfen) isst man vor allem an Silvester und im Karneval."},
+  {o:["Median","Modalwert","Mittelwert","Standardabweichung"],a:"Standardabweichung",x:"Die Standardabweichung ist ein Streumaß, die anderen sind Lagemaße."},
+  {o:["f(x) = x²","f(x) = cos x","f(x) = |x|","f(x) = x³"],a:"f(x) = x³",x:"Ihr Graph ist punktsymmetrisch zum Ursprung, die anderen sind achsensymmetrisch zur y-Achse."}
+ ]},
+{id:"xmas",name:"Weihnachtsmathematik",tag:"Weihnachten",type:"std",desc:"Rechnen mit Kugeln, Kerzen und Geschenken",
+ rules:"Das Team am Zug beantwortet eine Rechenfrage rund um Weihnachten. Richtig: 1 Punkt. Falsch: Das andere Team darf klauen.",
+ mod:"Weihnachten steckt voller Mathematik. Mal sehen, wer am schnellsten rechnet!",
+ items:[
+  {q:"Sechs Freund:innen beschenken sich gegenseitig: Jede Person schenkt jeder anderen etwas. Wie viele Geschenke sind das?",a:"30",x:"6 · 5"},
+  {q:"Bei einer Weihnachtsfeier geben sich 20 Personen alle gegenseitig die Hand. Wie viele Händedrücke sind das?",a:"190",x:"(20 über 2) = 20 · 19 : 2"},
+  {q:"Auf wie viele Arten kann man vier verschiedene Kugeln nebeneinander an einen Zweig hängen?",a:"24",x:"4! = 4 · 3 · 2 · 1"},
+  {q:"Ein Glühwein kostet nach einer Preiserhöhung um 25 % jetzt 5 €. Was hat er vorher gekostet?",a:"4 €",x:"5 € : 1,25"},
+  {q:"Ein Tannenbaum ist ungefähr ein Kegel: 2 m hoch, unten 0,6 m Radius. Wie groß ist sein Volumen ungefähr?",a:"etwa 0,75 m³",x:"V = ⅓ · π · 0,6² · 2 = 0,24π"},
+  {q:"Am 1. Advent brennt eine Kerze eine Stunde, am 2. Advent zwei Kerzen je eine Stunde und so weiter. Wie viele Kerzenstunden sind es bis einschließlich zum 4. Advent?",a:"10",x:"1 + 2 + 3 + 4"},
+  {q:"Wie viele Symmetrieachsen hat eine ideale, sechsstrahlige Schneeflocke?",a:"6"},
+  {q:"Im Lied „The Twelve Days of Christmas“ gibt es am n-ten Tag n Geschenke dazu plus alle vom Vortag erneut. Wie viele Geschenke sind es nach zwölf Tagen insgesamt?",a:"364",x:"Summe der Dreieckszahlen 1 + 3 + 6 + … + 78"}
+ ]},
+{id:"func",name:"Funktionen-Detektiv",tag:"Mathe",type:"std",desc:"Graphen lesen und Ableitungen deuten",
+ rules:"Fragen zu Funktionen und ihren Graphen. Das Team am Zug antwortet. Richtig: 1 Punkt. Falsch: Das andere Team darf klauen.",
+ mod:"Jetzt wird es ernst: Funktionen! Schaut genau auf die Graphen.",
+ items:[
+  {q:"Welcher Funktionstyp ist das, und wo liegt der Scheitelpunkt?",d:{f:x=>0.5*x*x-2},a:"Eine Parabel (quadratische Funktion) mit Scheitel S(0 | −2)",x:"f(x) = 0,5x² − 2"},
+  {q:"Welche Funktion ist hier dargestellt?",d:{f:Math.sin,x:[-7,7],y:[-2,2]},a:"f(x) = sin(x)",x:"Nullstellen bei 0, ±π, ±2π …"},
+  {q:"An welchen Stellen hat diese Funktion waagerechte Tangenten?",d:{f:x=>x**3-3*x},a:"Bei x = −1 und x = 1",x:"f(x) = x³ − 3x, f′(x) = 3x² − 3 = 0"},
+  {q:"Welchen Wert hat f′(1)?",d:{f:x=>-((x-1)**2)+3},a:"f′(1) = 0",x:"An der Stelle 1 liegt der Hochpunkt, die Tangente ist waagerecht."},
+  {q:"Welche Funktion ist das, und wie lautet ihre Ableitung?",d:{f:Math.exp,x:[-4,3],y:[-1,7]},a:"f(x) = eˣ, f′(x) = eˣ"},
+  {q:"An welcher Stelle ist diese Funktion nicht differenzierbar?",d:{f:x=>Math.abs(x)-1},a:"Bei x = 0",x:"Der Graph von f(x) = |x| − 1 hat dort einen Knick."},
+  {q:"Was gilt für f″ an einem Wendepunkt?",a:"f″(x) = 0 (mit Vorzeichenwechsel von f″)"},
+  {q:"Wie lautet eine Stammfunktion von f(x) = 1/x für x > 0?",a:"F(x) = ln(x)"}
+ ]},
+{id:"comeback",name:"Mittelstufen-Comeback",tag:"Mathe",type:"std",desc:"Was aus Klasse 5 bis 10 hängen geblieben ist",
+ rules:"Wissen aus der Mittelstufe. Das Team am Zug antwortet. Richtig: 1 Punkt. Falsch: Das andere Team darf klauen.",
+ mod:"Mal sehen, was aus der Mittelstufe noch da ist!",
+ items:[
+  {q:"Wie lautet die p-q-Formel?",a:"x₁,₂ = −p/2 ± √((p/2)² − q)"},
+  {q:"Was ist größer: 2⁵ oder 5²?",a:"2⁵ = 32 ist größer als 5² = 25"},
+  {q:"Wie lautet die dritte binomische Formel?",a:"(a + b)(a − b) = a² − b²"},
+  {q:"Wie berechnet man das Volumen eines Zylinders?",a:"V = π · r² · h"},
+  {q:"Wie groß ist sin(30°)?",a:"½"},
+  {q:"Wie viel ist 1/3 + 1/6?",a:"½"},
+  {q:"Wie heißt die längste Seite im rechtwinkligen Dreieck?",a:"Hypotenuse"},
+  {q:"Wie viel ist log₁₀(1000)?",a:"3"}
+ ]},
+{id:"stoch",name:"Stochastik-Stammtisch",tag:"Mathe",type:"std",desc:"Zufall, Würfel und Binomialverteilung",
+ rules:"Fragen zu Wahrscheinlichkeiten, eurem aktuellen Stoff. Das Team am Zug antwortet. Richtig: 1 Punkt. Falsch: Das andere Team darf klauen.",
+ mod:"Der Zufall regiert – aber ihr rechnet ihn aus!",
+ items:[
+  {q:"Wie lautet die Bernoulli-Formel für P(X = k)?",a:"P(X = k) = (n über k) · pᵏ · (1 − p)ⁿ⁻ᵏ"},
+  {q:"Wie viel ist (5 über 2)?",a:"10"},
+  {q:"Wie groß ist die Standardabweichung einer B(100; 0,5)-verteilten Zufallsgröße?",a:"σ = 5",x:"σ = √(n · p · (1 − p)) = √25"},
+  {q:"Zwei Würfel werden geworfen. Wie groß ist die Wahrscheinlichkeit für die Augensumme 7?",a:"1/6",x:"6 günstige von 36 möglichen Ergebnissen"},
+  {q:"Wann heißen zwei Ereignisse A und B stochastisch unabhängig?",a:"Wenn P(A ∩ B) = P(A) · P(B) gilt."},
+  {q:"Wie groß ist die Wahrscheinlichkeit, bei vier Würfen mindestens eine Sechs zu werfen?",a:"etwa 51,8 %",x:"1 − (5/6)⁴"},
+  {q:"Ziegenproblem mit drei Türen: Mit welcher Wahrscheinlichkeit gewinnt man, wenn man wechselt?",a:"2/3"},
+  {q:"Mit welchem TI-Nspire-Befehl berechnet man P(X ≤ k) bei einer Binomialverteilung?",a:"binomCdf(n, p, 0, k)"}
+ ]},
+{id:"tabu",name:"Erklär’s mir!",tag:"Mix",type:"tabu",desc:"Begriffe erklären, ohne die verbotenen Wörter",
+ rules:"Eine Person aus dem Team erklärt Begriffe, ohne die verbotenen Wörter zu benutzen. Die Begriffe stehen nur auf dem Moderations-iPad. Das eigene Team rät. 60 Sekunden pro Durchgang, jedes Team spielt zweimal. Jeder erratene Begriff: 1 Punkt. Verbotenes Wort gesagt: 1 Punkt Abzug.",
+ mod:"Wer erklärt für euer Team? Komm nach vorn, du siehst die Begriffe hier auf meinem iPad. Verbotene Wörter sind tabu, sonst gibt es Abzug!",
+ cards:[
+  {w:"Ableitung",b:["Steigung","Tangente","Strich","differenzieren"]},{w:"Weihnachtsmann",b:["Bart","rot","Geschenke","Rentier"]},{w:"Integral",b:["Fläche","Stammfunktion","Kurve","aufleiten"]},{w:"Adventskranz",b:["Kerzen","vier","Sonntag","Tanne"]},
+  {w:"Parabel",b:["quadratisch","Quadrat","Scheitel","Kurve"]},{w:"Schneemann",b:["Karotte","weiß","bauen","Winter"]},{w:"Primzahl",b:["teilbar","eins","sich selbst","Zahl"]},{w:"Kinderpunsch",b:["heiß","Kinder","Weihnachtsmarkt","trinken"]},
+  {w:"Wahrscheinlichkeit",b:["Zufall","Prozent","Würfel","Chance"]},{w:"Rentier",b:["Geweih","Schlitten","Rudolph","Tier"]},{w:"Vektor",b:["Pfeil","Richtung","Länge","Koordinaten"]},{w:"Lebkuchen",b:["backen","Gewürze","Nürnberg","Herz"]},
+  {w:"Nullstelle",b:["x-Achse","schneiden","null","Lösung"]},{w:"Schlittschuh",b:["Eis","Kufen","laufen","Halle"]},{w:"Kreis",b:["rund","Radius","Pi","Mittelpunkt"]},{w:"Nikolaus",b:["Stiefel","Dezember","Rute","Bischof"]},
+  {w:"Taschenrechner",b:["rechnen","Tasten","TI","Display"]},{w:"Wunschzettel",b:["schreiben","Geschenke","Christkind","Liste"]},{w:"Pythagoras",b:["Dreieck","Hypotenuse","Quadrat","Satz"]},{w:"Tannenbaum",b:["Weihnachten","grün","Nadeln","schmücken"]},
+  {w:"Geodreieck",b:["Winkel","Lineal","messen","zeichnen"]},{w:"Unendlich",b:["Ende","groß","Acht","Grenzwert"]},{w:"Mittelwert",b:["Durchschnitt","Summe","teilen","Noten"]},{w:"Glocke",b:["läuten","Kirche","Klang","Bimmel"]},
+  {w:"Koordinatensystem",b:["Achse","x","y","Punkt"]},{w:"Schlitten",b:["Schnee","rodeln","Berg","fahren"]},{w:"Würfel",b:["sechs","Augen","Spiel","Seiten"]},{w:"Lichterkette",b:["Lampen","Baum","leuchten","Strom"]}
+ ]}
+];
+const FINALE=[
+ {q:"Wie viele Grad hat ein Vollkreis?",a:"360°"},
+ {q:"Wie lautet die Ableitung von x²?",a:"2x"},
+ {q:"Wie viele Rentiere ziehen den Schlitten des Weihnachtsmanns, Rudolph mitgezählt?",a:"9"},
+ {q:"Wie viel ist 12²?",a:"144"},
+ {q:"Wie lautet π auf zwei Nachkommastellen?",a:"3,14"},
+ {q:"Wie viele Flächen hat ein Würfel?",a:"6"},
+ {q:"Wie viel ist ln(1)?",a:"0"},
+ {q:"Wie viele Primzahlen liegen zwischen 1 und 20?",a:"8",x:"2, 3, 5, 7, 11, 13, 17, 19"},
+ {q:"Wie groß ist das Skalarprodukt von (1 | 2 | 3) und (3 | 0 | −1)?",a:"0",x:"3 + 0 − 3"},
+ {q:"Wie nennt man eine Funktion mit f(−x) = f(x)?",a:"Achsensymmetrisch zur y-Achse (gerade Funktion)"},
+ {q:"Wie viel ist 3! (drei Fakultät)?",a:"6"},
+ {q:"Wie groß ist die Wahrscheinlichkeit, mit einem Würfel eine gerade Zahl zu würfeln?",a:"½"},
+ {q:"Wie lautet die Ableitung von ln(x)?",a:"1/x"},
+ {q:"Wie viele Minuten hat ein Tag?",a:"1440"},
+ {q:"Wie groß ist die Innenwinkelsumme eines Fünfecks?",a:"540°"},
+ {q:"Wie viele Kerzen brennen am 3. Advent?",a:"3"},
+ {q:"Wie viel ist 2 + 2 · 2?",a:"6",x:"Punkt- vor Strichrechnung"},
+ {q:"Wie heißt der Punkt, an dem ein Graph die y-Achse schneidet?",a:"y-Achsenabschnitt"},
+ {q:"Wie viele Ecken hat ein Ikosaeder (Zwanzigflächner)?",a:"12"},
+ {q:"Wie lautet der Satz des Pythagoras?",a:"a² + b² = c²"}
+];
+const TIE=[
+ {q:"Wie viele Sekunden hat eine Woche?",a:"604 800"},
+ {q:"In welchem Jahr wurde Carl Friedrich Gauß geboren?",a:"1777"},
+ {q:"Wie viele Primzahlen gibt es unter 100?",a:"25"},
+ {q:"Wie lang ist der Erdumfang am Äquator (in km)?",a:"etwa 40 075 km"},
+ {q:"Wie viel ist 2²⁰?",a:"1 048 576"},
+ {q:"Auf wie viele Arten kann man 10 Personen in einer Reihe aufstellen?",a:"3 628 800",x:"10!"}
+];
+const WIN_FINALE=5,MAX_START=3,SPEED_T=45,ANA_T=30,TABU_T=60,TABU_TURNS=4,MODCODE="2512";
+
+/* gleiche Durchmischung auf allen Geräten */
+function scramble(w){let h=0;for(const c of w)h=(h*31+c.charCodeAt(0))>>>0;
+  const rnd=()=>{h=(h+0x6D2B79F5)>>>0;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+  let a=[...w];for(let k=0;k<20;k++){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.join("")!==w)break}
+  return a.join("")}
+const catById=id=>CATS.find(c=>c.id===id);
+const nItems=c=>c.type==="speed"?2:c.type==="tabu"?TABU_TURNS:c.items.length;
+
+/* ================= Zustand ================= */
+const KEY="mathe-show-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fresh=()=>({scr:"setup",teams:[{n:"Team Sinus",coins:0,tot:0},{n:"Team Kosinus",coins:0,tot:0}],played:{},chooser:0,cat:null,tieUsed:0,fin:null,newCoin:-1});
+let S=fresh();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.teams)S=s}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const TN=i=>esc(S.teams[i].n),TC=i=>i?"var(--B)":"var(--A)",TL=i=>i?"B":"A";
+let timer=null,tEnd=0;
+function stopTimer(){clearInterval(timer);timer=null}
+
+function award(t,p){const c=S.cat;if(c)c.pts[t]+=p;S.teams[t].tot+=p}
+function confetti(col){for(let i=0;i<46;i++){const e=document.createElement("i");e.className="conf";const a=Math.random()*Math.PI*2,d=150+Math.random()*260;
+  e.style.cssText=`background:${[col,"#ffc94d","#fff"][i%3]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d+140}px;--r:${Math.random()*720}deg`;document.body.appendChild(e);setTimeout(()=>e.remove(),1400)}}
+
+/* ================= Beamer-Ansicht ================= */
+function scoreboard(active){
+  const tm=i=>`<div class="tm ${i?"b":"a"}${active===i?" on":""}"><div class="nm">${TN(i)}</div><div class="row">${i?"":`<span class="pts">${S.teams[i].tot}<small>Punkte</small></span>`}<span class="coins">${Array.from({length:S.teams[i].coins},(_,k)=>`<span class="coin${S.newCoin===i&&k===S.teams[i].coins-1?" new":""}">π</span>`).join("")}</span>${i?`<span class="pts">${S.teams[i].tot}<small>Punkte</small></span>`:""}</div></div>`;
+  const c=S.cat&&catById(S.cat.id);
+  return `<div class="sb">${tm(0)}<div class="mid"><h1>${c?esc(c.name):S.fin?"Finale":"Mathe-Show"}</h1><small>${c&&S.scr==="q"&&c.type!=="speed"&&c.type!=="tabu"?`Frage ${S.cat.i+1} von ${nItems(c)}`:c&&S.cat.pts?`Kategorie: ${S.cat.pts[0]} : ${S.cat.pts[1]}`:S.fin?`Ziel: ${WIN_FINALE} Punkte`:Object.keys(S.played).length+" Kategorien gespielt"}</small></div>${tm(1)}</div>`}
+function render(){
+  stopTimer();
+  const a=$("app");let h="";
+  if(S.scr==="setup")h=vSetup();
+  else if(S.scr==="board")h=scoreboard(S.chooser)+vBoard();
+  else if(S.scr==="intro")h=scoreboard(null)+vIntro();
+  else if(S.scr==="q")h=scoreboard(curTeam())+vQ();
+  else if(S.scr==="catend")h=scoreboard(null)+vCatEnd();
+  else if(S.scr==="tie")h=scoreboard(null)+vTie();
+  else if(S.scr==="finintro")h=scoreboard(null)+vFinIntro();
+  else if(S.scr==="fin")h=scoreboard(S.fin.turn)+vFin();
+  else if(S.scr==="end")h=scoreboard(null)+vEnd();
+  a.innerHTML=h;S.newCoin=-1;save();
+  afterRender();
+}
+function curTeam(){const c=S.cat;if(!c)return null;const k=catById(c.id);
+  if(k.type==="est")return null;
+  if(c.ph==="steal")return 1-c.turn;return c.turn}
+
+function vSetup(){
+  const saved=Object.keys(S.played).length>0||S.teams[0].tot||S.teams[1].tot;
+  return `<div class="hero"><div>
+  <a class="back" href="../index.html">← Zurück zur LK-Übersicht</a>
+  <h1>Wer stiehlt die <em>Mathe-Show</em>?</h1>
+  <p>Zwei Teams, dreizehn Kategorien aus Mathematik und Weihnachten, jede mit eigenen Regeln. Wer eine Kategorie gewinnt, holt sich eine π-Münze und bestimmt, was als Nächstes gespielt wird.</p>
+  <div class="setup">
+   <label style="--c:var(--A)"><span></span><input id="n0" value="${TN(0)}" maxlength="22" aria-label="Name Team 1"></label>
+   <label style="--c:var(--B)"><span></span><input id="n1" value="${TN(1)}" maxlength="22" aria-label="Name Team 2"></label>
+   <div class="ctl" style="justify-content:flex-start"><button class="btn gold" data-a="start">${saved?"Spiel fortsetzen":"Show starten"}</button>${saved?`<button class="btn ghost" data-a="reset">Neues Spiel</button>`:""}<button class="btn ghost" data-a="mod">Moderation</button></div>
+  </div>
+  <div class="rules"><b>So läuft die Show</b><ol>
+   <li>Das Team am Zug antwortet. Liegt es falsch, darf das andere Team die Punkte klauen.</li>
+   <li>Wer in einer Kategorie mehr Punkte hat, bekommt eine <b>Münze</b> und wählt die nächste Kategorie. Bei Gleichstand entscheidet eine Stechfrage.</li>
+   <li>Im <b>Finale</b> zählt jede Münze als Startpunkt (höchstens ${MAX_START}). Wer zuerst ${WIN_FINALE} Punkte hat, stiehlt die Show!</li>
+  </ol></div></div>
+  <div class="lights"><svg viewBox="0 0 500 400" aria-hidden="true">
+   <line x1="30" y1="20" x2="30" y2="380" stroke="#ffffff14"/><line x1="70" y1="20" x2="70" y2="380" stroke="#ffffff14"/><line x1="110" y1="20" x2="110" y2="380" stroke="#ffffff14"/><line x1="150" y1="20" x2="150" y2="380" stroke="#ffffff14"/><line x1="190" y1="20" x2="190" y2="380" stroke="#ffffff14"/><line x1="230" y1="20" x2="230" y2="380" stroke="#ffffff14"/><line x1="270" y1="20" x2="270" y2="380" stroke="#ffffff14"/><line x1="310" y1="20" x2="310" y2="380" stroke="#ffffff14"/><line x1="350" y1="20" x2="350" y2="380" stroke="#ffffff14"/><line x1="390" y1="20" x2="390" y2="380" stroke="#ffffff14"/><line x1="430" y1="20" x2="430" y2="380" stroke="#ffffff14"/><line x1="470" y1="20" x2="470" y2="380" stroke="#ffffff14"/><line x1="10" y1="40" x2="490" y2="40" stroke="#ffffff14"/><line x1="10" y1="80" x2="490" y2="80" stroke="#ffffff14"/><line x1="10" y1="120" x2="490" y2="120" stroke="#ffffff14"/><line x1="10" y1="160" x2="490" y2="160" stroke="#ffffff14"/><line x1="10" y1="200" x2="490" y2="200" stroke="#ffffff14"/><line x1="10" y1="240" x2="490" y2="240" stroke="#ffffff14"/><line x1="10" y1="280" x2="490" y2="280" stroke="#ffffff14"/><line x1="10" y1="320" x2="490" y2="320" stroke="#ffffff14"/><line x1="10" y1="360" x2="490" y2="360" stroke="#ffffff14"/>
+   <line x1="10" y1="200" x2="486" y2="200" stroke="#f3f1ea" stroke-width="2.5"/><path d="M490 200 l-12 -6 v12z" fill="#f3f1ea"/>
+   <line x1="250" y1="390" x2="250" y2="16" stroke="#f3f1ea" stroke-width="2.5"/><path d="M250 10 l-6 12 h12z" fill="#f3f1ea"/>
+   <text x="478" y="226" font-family="STIX Two Text,Georgia,serif" font-style="italic" font-size="24" fill="#f3f1ea">x</text>
+   <text x="262" y="30" font-family="STIX Two Text,Georgia,serif" font-style="italic" font-size="24" fill="#f3f1ea">y</text>
+   <polyline points="36.4,200.0 37.4,197.5 38.5,195.0 39.6,192.5 40.6,190.0 41.7,187.5 42.8,185.0 43.8,182.5 44.9,180.1 46.0,177.7 47.1,175.3 48.1,172.9 49.2,170.6 50.3,168.2 51.3,165.9 52.4,163.7 53.5,161.5 54.5,159.3 55.6,157.1 56.7,155.0 57.7,153.0 58.8,151.0 59.9,149.0 60.9,147.1 62.0,145.2 63.1,143.4 64.1,141.7 65.2,140.0 66.3,138.4 67.3,136.8 68.4,135.3 69.5,133.8 70.6,132.5 71.6,131.1 72.7,129.9 73.8,128.7 74.8,127.6 75.9,126.6 77.0,125.6 78.0,124.7 79.1,123.9 80.2,123.2 81.2,122.5 82.3,121.9 83.4,121.4 84.4,121.0 85.5,120.6 86.6,120.4 87.6,120.2 88.7,120.0 89.8,120.0 90.8,120.0 91.9,120.2 93.0,120.4 94.1,120.6 95.1,121.0 96.2,121.4 97.3,121.9 98.3,122.5 99.4,123.2 100.5,123.9 101.5,124.7 102.6,125.6 103.7,126.6 104.7,127.6 105.8,128.7 106.9,129.9 107.9,131.1 109.0,132.5 110.1,133.8 111.1,135.3 112.2,136.8 113.3,138.4 114.3,140.0 115.4,141.7 116.5,143.4 117.6,145.2 118.6,147.1 119.7,149.0 120.8,151.0 121.8,153.0 122.9,155.0 124.0,157.1 125.0,159.3 126.1,161.5 127.2,163.7 128.2,165.9 129.3,168.2 130.4,170.6 131.4,172.9 132.5,175.3 133.6,177.7 134.6,180.1 135.7,182.5 136.8,185.0 137.8,187.5 138.9,190.0 140.0,192.5 141.0,195.0 142.1,197.5 143.2,200.0 144.3,202.5 145.3,205.0 146.4,207.5 147.5,210.0 148.5,212.5 149.6,215.0 150.7,217.5 151.7,219.9 152.8,222.3 153.9,224.7 154.9,227.1 156.0,229.4 157.1,231.8 158.1,234.1 159.2,236.3 160.3,238.5 161.3,240.7 162.4,242.9 163.5,245.0 164.5,247.0 165.6,249.0 166.7,251.0 167.8,252.9 168.8,254.8 169.9,256.6 171.0,258.3 172.0,260.0 173.1,261.6 174.2,263.2 175.2,264.7 176.3,266.2 177.4,267.5 178.4,268.9 179.5,270.1 180.6,271.3 181.6,272.4 182.7,273.4 183.8,274.4 184.8,275.3 185.9,276.1 187.0,276.8 188.0,277.5 189.1,278.1 190.2,278.6 191.3,279.0 192.3,279.4 193.4,279.6 194.5,279.8 195.5,280.0 196.6,280.0 197.7,280.0 198.7,279.8 199.8,279.6 200.9,279.4 201.9,279.0 203.0,278.6 204.1,278.1 205.1,277.5 206.2,276.8 207.3,276.1 208.3,275.3 209.4,274.4 210.5,273.4 211.5,272.4 212.6,271.3 213.7,270.1 214.8,268.9 215.8,267.5 216.9,266.2 218.0,264.7 219.0,263.2 220.1,261.6 221.2,260.0 222.2,258.3 223.3,256.6 224.4,254.8 225.4,252.9 226.5,251.0 227.6,249.0 228.6,247.0 229.7,245.0 230.8,242.9 231.8,240.7 232.9,238.5 234.0,236.3 235.0,234.1 236.1,231.8 237.2,229.4 238.3,227.1 239.3,224.7 240.4,222.3 241.5,219.9 242.5,217.5 243.6,215.0 244.7,212.5 245.7,210.0 246.8,207.5 247.9,205.0 248.9,202.5 250.0,200.0 251.1,197.5 252.1,195.0 253.2,192.5 254.3,190.0 255.3,187.5 256.4,185.0 257.5,182.5 258.5,180.1 259.6,177.7 260.7,175.3 261.7,172.9 262.8,170.6 263.9,168.2 265.0,165.9 266.0,163.7 267.1,161.5 268.2,159.3 269.2,157.1 270.3,155.0 271.4,153.0 272.4,151.0 273.5,149.0 274.6,147.1 275.6,145.2 276.7,143.4 277.8,141.7 278.8,140.0 279.9,138.4 281.0,136.8 282.0,135.3 283.1,133.8 284.2,132.5 285.2,131.1 286.3,129.9 287.4,128.7 288.5,127.6 289.5,126.6 290.6,125.6 291.7,124.7 292.7,123.9 293.8,123.2 294.9,122.5 295.9,121.9 297.0,121.4 298.1,121.0 299.1,120.6 300.2,120.4 301.3,120.2 302.3,120.0 303.4,120.0 304.5,120.0 305.5,120.2 306.6,120.4 307.7,120.6 308.7,121.0 309.8,121.4 310.9,121.9 312.0,122.5 313.0,123.2 314.1,123.9 315.2,124.7 316.2,125.6 317.3,126.6 318.4,127.6 319.4,128.7 320.5,129.9 321.6,131.1 322.6,132.5 323.7,133.8 324.8,135.3 325.8,136.8 326.9,138.4 328.0,140.0 329.0,141.7 330.1,143.4 331.2,145.2 332.2,147.1 333.3,149.0 334.4,151.0 335.5,153.0 336.5,155.0 337.6,157.1 338.7,159.3 339.7,161.5 340.8,163.7 341.9,165.9 342.9,168.2 344.0,170.6 345.1,172.9 346.1,175.3 347.2,177.7 348.3,180.1 349.3,182.5 350.4,185.0 351.5,187.5 352.5,190.0 353.6,192.5 354.7,195.0 355.7,197.5 356.8,200.0 357.9,202.5 359.0,205.0 360.0,207.5 361.1,210.0 362.2,212.5 363.2,215.0 364.3,217.5 365.4,219.9 366.4,222.3 367.5,224.7 368.6,227.1 369.6,229.4 370.7,231.8 371.8,234.1 372.8,236.3 373.9,238.5 375.0,240.7 376.0,242.9 377.1,245.0 378.2,247.0 379.2,249.0 380.3,251.0 381.4,252.9 382.4,254.8 383.5,256.6 384.6,258.3 385.7,260.0 386.7,261.6 387.8,263.2 388.9,264.7 389.9,266.2 391.0,267.5 392.1,268.9 393.1,270.1 394.2,271.3 395.3,272.4 396.3,273.4 397.4,274.4 398.5,275.3 399.5,276.1 400.6,276.8 401.7,277.5 402.7,278.1 403.8,278.6 404.9,279.0 405.9,279.4 407.0,279.6 408.1,279.8 409.2,280.0 410.2,280.0 411.3,280.0 412.4,279.8 413.4,279.6 414.5,279.4 415.6,279.0 416.6,278.6 417.7,278.1 418.8,277.5 419.8,276.8 420.9,276.1 422.0,275.3 423.0,274.4 424.1,273.4 425.2,272.4 426.2,271.3 427.3,270.1 428.4,268.9 429.4,267.5 430.5,266.2 431.6,264.7 432.7,263.2 433.7,261.6 434.8,260.0 435.9,258.3 436.9,256.6 438.0,254.8 439.1,252.9 440.1,251.0 441.2,249.0 442.3,247.0 443.3,245.0 444.4,242.9 445.5,240.7 446.5,238.5 447.6,236.3 448.7,234.1 449.7,231.8 450.8,229.4 451.9,227.1 452.9,224.7 454.0,222.3 455.1,219.9 456.2,217.5 457.2,215.0 458.3,212.5 459.4,210.0 460.4,207.5 461.5,205.0 462.6,202.5 463.6,200.0" fill="none" stroke="#e4472f" stroke-width="6" stroke-linecap="round"/>
+   <polyline points="36.4,120.0 37.4,120.0 38.5,120.2 39.6,120.4 40.6,120.6 41.7,121.0 42.8,121.4 43.8,121.9 44.9,122.5 46.0,123.2 47.1,123.9 48.1,124.7 49.2,125.6 50.3,126.6 51.3,127.6 52.4,128.7 53.5,129.9 54.5,131.1 55.6,132.5 56.7,133.8 57.7,135.3 58.8,136.8 59.9,138.4 60.9,140.0 62.0,141.7 63.1,143.4 64.1,145.2 65.2,147.1 66.3,149.0 67.3,151.0 68.4,153.0 69.5,155.0 70.6,157.1 71.6,159.3 72.7,161.5 73.8,163.7 74.8,165.9 75.9,168.2 77.0,170.6 78.0,172.9 79.1,175.3 80.2,177.7 81.2,180.1 82.3,182.5 83.4,185.0 84.4,187.5 85.5,190.0 86.6,192.5 87.6,195.0 88.7,197.5 89.8,200.0 90.8,202.5 91.9,205.0 93.0,207.5 94.1,210.0 95.1,212.5 96.2,215.0 97.3,217.5 98.3,219.9 99.4,222.3 100.5,224.7 101.5,227.1 102.6,229.4 103.7,231.8 104.7,234.1 105.8,236.3 106.9,238.5 107.9,240.7 109.0,242.9 110.1,245.0 111.1,247.0 112.2,249.0 113.3,251.0 114.3,252.9 115.4,254.8 116.5,256.6 117.6,258.3 118.6,260.0 119.7,261.6 120.8,263.2 121.8,264.7 122.9,266.2 124.0,267.5 125.0,268.9 126.1,270.1 127.2,271.3 128.2,272.4 129.3,273.4 130.4,274.4 131.4,275.3 132.5,276.1 133.6,276.8 134.6,277.5 135.7,278.1 136.8,278.6 137.8,279.0 138.9,279.4 140.0,279.6 141.0,279.8 142.1,280.0 143.2,280.0 144.3,280.0 145.3,279.8 146.4,279.6 147.5,279.4 148.5,279.0 149.6,278.6 150.7,278.1 151.7,277.5 152.8,276.8 153.9,276.1 154.9,275.3 156.0,274.4 157.1,273.4 158.1,272.4 159.2,271.3 160.3,270.1 161.3,268.9 162.4,267.5 163.5,266.2 164.5,264.7 165.6,263.2 166.7,261.6 167.8,260.0 168.8,258.3 169.9,256.6 171.0,254.8 172.0,252.9 173.1,251.0 174.2,249.0 175.2,247.0 176.3,245.0 177.4,242.9 178.4,240.7 179.5,238.5 180.6,236.3 181.6,234.1 182.7,231.8 183.8,229.4 184.8,227.1 185.9,224.7 187.0,222.3 188.0,219.9 189.1,217.5 190.2,215.0 191.3,212.5 192.3,210.0 193.4,207.5 194.5,205.0 195.5,202.5 196.6,200.0 197.7,197.5 198.7,195.0 199.8,192.5 200.9,190.0 201.9,187.5 203.0,185.0 204.1,182.5 205.1,180.1 206.2,177.7 207.3,175.3 208.3,172.9 209.4,170.6 210.5,168.2 211.5,165.9 212.6,163.7 213.7,161.5 214.8,159.3 215.8,157.1 216.9,155.0 218.0,153.0 219.0,151.0 220.1,149.0 221.2,147.1 222.2,145.2 223.3,143.4 224.4,141.7 225.4,140.0 226.5,138.4 227.6,136.8 228.6,135.3 229.7,133.8 230.8,132.5 231.8,131.1 232.9,129.9 234.0,128.7 235.0,127.6 236.1,126.6 237.2,125.6 238.3,124.7 239.3,123.9 240.4,123.2 241.5,122.5 242.5,121.9 243.6,121.4 244.7,121.0 245.7,120.6 246.8,120.4 247.9,120.2 248.9,120.0 250.0,120.0 251.1,120.0 252.1,120.2 253.2,120.4 254.3,120.6 255.3,121.0 256.4,121.4 257.5,121.9 258.5,122.5 259.6,123.2 260.7,123.9 261.7,124.7 262.8,125.6 263.9,126.6 265.0,127.6 266.0,128.7 267.1,129.9 268.2,131.1 269.2,132.5 270.3,133.8 271.4,135.3 272.4,136.8 273.5,138.4 274.6,140.0 275.6,141.7 276.7,143.4 277.8,145.2 278.8,147.1 279.9,149.0 281.0,151.0 282.0,153.0 283.1,155.0 284.2,157.1 285.2,159.3 286.3,161.5 287.4,163.7 288.5,165.9 289.5,168.2 290.6,170.6 291.7,172.9 292.7,175.3 293.8,177.7 294.9,180.1 295.9,182.5 297.0,185.0 298.1,187.5 299.1,190.0 300.2,192.5 301.3,195.0 302.3,197.5 303.4,200.0 304.5,202.5 305.5,205.0 306.6,207.5 307.7,210.0 308.7,212.5 309.8,215.0 310.9,217.5 312.0,219.9 313.0,222.3 314.1,224.7 315.2,227.1 316.2,229.4 317.3,231.8 318.4,234.1 319.4,236.3 320.5,238.5 321.6,240.7 322.6,242.9 323.7,245.0 324.8,247.0 325.8,249.0 326.9,251.0 328.0,252.9 329.0,254.8 330.1,256.6 331.2,258.3 332.2,260.0 333.3,261.6 334.4,263.2 335.5,264.7 336.5,266.2 337.6,267.5 338.7,268.9 339.7,270.1 340.8,271.3 341.9,272.4 342.9,273.4 344.0,274.4 345.1,275.3 346.1,276.1 347.2,276.8 348.3,277.5 349.3,278.1 350.4,278.6 351.5,279.0 352.5,279.4 353.6,279.6 354.7,279.8 355.7,280.0 356.8,280.0 357.9,280.0 359.0,279.8 360.0,279.6 361.1,279.4 362.2,279.0 363.2,278.6 364.3,278.1 365.4,277.5 366.4,276.8 367.5,276.1 368.6,275.3 369.6,274.4 370.7,273.4 371.8,272.4 372.8,271.3 373.9,270.1 375.0,268.9 376.0,267.5 377.1,266.2 378.2,264.7 379.2,263.2 380.3,261.6 381.4,260.0 382.4,258.3 383.5,256.6 384.6,254.8 385.7,252.9 386.7,251.0 387.8,249.0 388.9,247.0 389.9,245.0 391.0,242.9 392.1,240.7 393.1,238.5 394.2,236.3 395.3,234.1 396.3,231.8 397.4,229.4 398.5,227.1 399.5,224.7 400.6,222.3 401.7,219.9 402.7,217.5 403.8,215.0 404.9,212.5 405.9,210.0 407.0,207.5 408.1,205.0 409.2,202.5 410.2,200.0 411.3,197.5 412.4,195.0 413.4,192.5 414.5,190.0 415.6,187.5 416.6,185.0 417.7,182.5 418.8,180.1 419.8,177.7 420.9,175.3 422.0,172.9 423.0,170.6 424.1,168.2 425.2,165.9 426.2,163.7 427.3,161.5 428.4,159.3 429.4,157.1 430.5,155.0 431.6,153.0 432.7,151.0 433.7,149.0 434.8,147.1 435.9,145.2 436.9,143.4 438.0,141.7 439.1,140.0 440.1,138.4 441.2,136.8 442.3,135.3 443.3,133.8 444.4,132.5 445.5,131.1 446.5,129.9 447.6,128.7 448.7,127.6 449.7,126.6 450.8,125.6 451.9,124.7 452.9,123.9 454.0,123.2 455.1,122.5 456.2,121.9 457.2,121.4 458.3,121.0 459.4,120.6 460.4,120.4 461.5,120.2 462.6,120.0 463.6,120.0" fill="none" stroke="#2f80d8" stroke-width="6" stroke-linecap="round"/>
+   <circle cx="276.7" cy="143.4" r="24" fill="#ffc94d" stroke="#b9821b" stroke-width="3"/>
+   <text x="276.7" y="152.4" text-anchor="middle" font-family="STIX Two Text,Georgia,serif" font-style="italic" font-weight="700" font-size="30" fill="#7a5410">π</text>
+   <text x="44" y="70" font-family="STIX Two Text,Georgia,serif" font-style="italic" font-size="30" fill="#e4472f">sin x</text>
+   <text x="372" y="70" font-family="STIX Two Text,Georgia,serif" font-style="italic" font-size="30" fill="#2f80d8">cos x</text>
+   <text x="250" y="384" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-size="16" font-weight="700" fill="#a9bbb2">Team gegen Team · Punkte · π-Münzen · Finale</text>
+  </svg></div></div>`}
+
+function vBoard(){
+  const left=CATS.filter(c=>!S.played[c.id]).length;
+  return `<div class="ban" style="--c:${TC(S.chooser)}"><h2><span>${TN(S.chooser)}</span> wählt die nächste Kategorie</h2><div class="ctl"><button class="btn ghost" data-a="swap">Anderes Team wählt</button><button class="btn gold" data-a="finintro">Zum Finale</button></div></div>
+  <div class="board">${CATS.map(c=>{const p=S.played[c.id];return `<button class="cat${p?" done":""}" data-tag="${c.tag}" data-a="pick" data-id="${c.id}"${p?` data-win="${esc(p)}"`:""}><span class="tg">${c.tag}</span><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p></button>`}).join("")}</div>
+  <div class="foot"><span>${left} von ${CATS.length} Kategorien übrig. Gespielte Kategorien lassen sich erneut antippen.</span><span><a class="back" style="margin:0" href="../index.html">LK-Übersicht</a> <button class="btn ghost" data-a="home">Startseite</button></span></div>`}
+
+function startCat(id){const k=catById(id);
+  S.cat={id,i:0,turn:S.chooser,ph:k.type==="risk"?"bet":"ask",pts:[0,0],hints:1,bet:0,cnt:0,run:0,card:0};
+  S.scr="intro";render()}
+function vIntro(){const c=S.cat,k=catById(c.id);
+  return `<div class="qcard" style="--c:var(--gold)"><span class="lab">${k.tag==="Mix"?"Mathematik und Weihnachten":k.tag==="Mathe"?"Mathematik":k.tag}</span>
+  <h2 class="headline">${esc(k.name)}</h2><p class="qt" style="font-size:clamp(20px,2.6vw,32px);font-weight:700;text-align:center">${esc(k.rules)}</p>
+  ${k.type==="est"?"":`<div class="turn">Es beginnt <i style="--c:${TC(c.turn)}">${TN(c.turn)}</i></div>`}</div>
+  <div class="ctl"><button class="btn ghost" data-a="board">Zurück</button><button class="btn gold" data-a="go">Los geht’s!</button></div>`}
+
+function diag(d){const W=520,H=320,L=14,R=506,T=12,B=308,[x0,x1]=d.x||[-4,4],[y0,y1]=d.y||[-4,4];
+  const X=x=>L+(R-L)*(x-x0)/(x1-x0),Y=y=>B-(B-T)*(y-y0)/(y1-y0);
+  let g="";
+  for(let x=Math.ceil(x0);x<=x1;x++){g+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${B}" stroke="#c9d6e4"/>`;if(x)g+=`<text x="${X(x)}" y="${Y(0)+20}" text-anchor="middle" font-size="15">${x<0?"−"+(-x):x}</text>`}
+  for(let y=Math.ceil(y0);y<=y1;y++){g+=`<line x1="${L}" y1="${Y(y)}" x2="${R}" y2="${Y(y)}" stroke="#c9d6e4"/>`;if(y)g+=`<text x="${X(0)-8}" y="${Y(y)+5}" text-anchor="end" font-size="15">${y<0?"−"+(-y):y}</text>`}
+  let p="",pen=false;
+  for(let i=0;i<=480;i++){const x=x0+(x1-x0)*i/480,y=d.f(x);
+    if(!isFinite(y)||y<y0-1||y>y1+1){pen=false;continue}
+    p+=(pen?"L":"M")+X(x).toFixed(1)+" "+Y(Math.max(y0-.5,Math.min(y1+.5,y))).toFixed(1);pen=true}
+  return `<svg class="diag" viewBox="0 0 ${W} ${H}" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" fill="#16141c"><defs><clipPath id="cp"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath></defs>${g}
+  <line x1="${L}" y1="${Y(0)}" x2="${R}" y2="${Y(0)}" stroke="#16141c" stroke-width="2.5"/><line x1="${X(0)}" y1="${B}" x2="${X(0)}" y2="${T}" stroke="#16141c" stroke-width="2.5"/>
+  <text x="${R-6}" y="${Y(0)-8}" text-anchor="end" font-size="20" font-family="STIX Two Text,Georgia,serif" font-style="italic">x</text><text x="${X(0)+8}" y="${T+18}" font-size="20" font-family="STIX Two Text,Georgia,serif" font-style="italic">y</text>
+  <path d="${p}" fill="none" stroke="#e4472f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#cp)"/></svg>`}
+
+function stdBody(k,it){
+  if(k.type==="tf")return `<div class="qt">${esc(it.q)}</div><div class="tf"><div class="fakt">wahr</div><div class="fake">falsch</div></div>`;
+  if(k.type==="odd")return `<div class="qt" style="text-align:center">Was passt nicht?</div><div class="opts4">${it.o.map(o=>`<div>${esc(o)}</div>`).join("")}</div>`;
+  if(k.type==="ana")return `<div class="qt" style="text-align:center;font-size:clamp(18px,2vw,24px);color:#6b6472">Begriff aus: ${esc(it.k)} · ${it.w.length} Buchstaben</div><div class="big mono">${esc(scramble(it.w))}</div>`;
+  if(k.type==="emoji")return `<div class="qt" style="text-align:center;font-size:clamp(18px,2vw,24px);color:#6b6472">Welcher Weihnachtsfilm?</div><div class="big">${it.e}</div>`;
+  return `<div class="qt">${esc(it.q)}</div>${it.d?diag(it.d):""}${it.o?`<div class="opts4">${it.o.map(o=>`<div>${esc(o)}</div>`).join("")}</div>`:""}`}
+const ansOf=(k,it)=>k.type==="ana"?it.w:it.a;
+function ansBox(k,it){return `<div class="ans">${esc(ansOf(k,it))}${it.x?`<small>${esc(it.x)}</small>`:""}</div>`}
+
+function vQ(){const c=S.cat,k=catById(c.id);
+  if(k.type==="speed")return vSpeed(c,k);
+  if(k.type==="tabu")return vTabu(c,k);
+  const it=k.items[c.i],last=c.i>=k.items.length-1,col=TC(curTeam()??0);
+  let body="",ctl="";
+  if(k.type==="est"){
+    body=`<div class="qt">${esc(it.q)}</div>${c.ph==="rev"?ansBox(k,it):`<p class="sub" style="color:#6b6472">Beide Teams schreiben ihre Schätzung auf und zeigen sie gleichzeitig.</p>`}`;
+    ctl=c.ph==="ask"?`<button class="btn A" data-a="est" data-t="0">${TN(0)} näher</button><button class="btn" data-a="est" data-t="2">Gleich nah</button><button class="btn B" data-a="est" data-t="1">${TN(1)} näher</button>`:"";
+  }else if(k.type==="hint"){
+    const val=4-c.hints;
+    body=`<div class="qt" style="font-size:clamp(20px,2.4vw,30px)">Wer bin ich? <span class="val">${c.ph==="steal"?"Klauen: 1 Punkt":val+(val===1?" Punkt":" Punkte")}</span></div><div class="hints">${it.h.slice(0,c.hints).map((h,i)=>`<div><b>${i+1}.</b> ${esc(h)}</div>`).join("")}</div>`;
+    if(c.ph==="ask")ctl=`<button class="btn" data-a="hint"${c.hints>=3?" disabled":""}>Nächster Hinweis</button>`;
+  }else if(k.type==="risk"){
+    if(c.ph==="bet")body=`<div class="qt" style="text-align:center">Thema: <span style="color:#a06d00">${esc(it.topic)}</span></div><div class="turn"><i style="--c:${col}">${TN(c.turn)}</i> setzt:</div><div class="bets">${[1,2,3].map(b=>`<button class="btn gold" data-a="bet" data-b="${b}">${b}</button>`).join("")}</div>`;
+    else body=`<div class="qt" style="font-size:clamp(18px,2vw,24px);color:#6b6472">${esc(it.topic)} · Einsatz <span class="val">${c.bet}</span></div><div class="qt">${esc(it.q)}</div>`;
+  }else body=stdBody(k,it);
+  if(k.type==="ana"&&c.ph==="ask")body+=`<div class="cnt" id="anaT"></div>`;
+  if(c.ph==="steal")body+=`<div class="steal" style="--c:${TC(1-c.turn)}">Klau-Chance für ${TN(1-c.turn)}!${k.type==="risk"||k.type==="hint"?" (1 Punkt)":""}</div>`;
+  if(c.ph==="rev"&&k.type!=="est")body+=ansBox(k,it)+(c.msg?`<div class="turn">${c.msg}</div>`:"");
+  if(c.ph==="ask"&&k.type!=="est")ctl+=`<button class="btn ok" data-a="right">Richtig</button><button class="btn no" data-a="wrong">Falsch</button>`;
+  if(c.ph==="steal")ctl=`<button class="btn ok" data-a="sright">Klau richtig</button><button class="btn no" data-a="swrong">Klau falsch</button>`;
+  if(c.ph==="rev")ctl=`<button class="btn gold" data-a="next">${last?"Kategorie auswerten":"Nächste Frage"}</button>`;
+  const turnLine=k.type==="est"||c.ph==="bet"?"":`<span class="lab" style="left:auto;right:clamp(18px,3vw,36px)">am Zug: ${TN(c.ph==="steal"?1-c.turn:c.turn)}</span>`;
+  return `<div class="qcard" style="--c:${k.type==="est"?"var(--gold)":col}"><span class="lab">${esc(k.name)} · Frage ${c.i+1}/${k.items.length}</span>${turnLine}${body}</div>
+  <div class="ctl">${ctl}</div>
+  <div class="foot"><span>${c.ph==="ask"||c.ph==="bet"?`<button class="btn ghost" data-a="reveal">Antwort ohne Wertung zeigen</button>`:""}</span><span><button class="btn ghost" data-a="endcat">Kategorie beenden</button></span></div>`}
+
+function vSpeed(c,k){const t=c.turn,set=k.sets[t],q=set[c.i];
+  const col=TC(t);
+  if(!c.run)return `<div class="qcard" style="--c:${col}"><span class="lab">${esc(k.name)}</span><h2 class="headline"><span style="--c:${col}">${TN(t)}</span> ist dran</h2><p class="sub" style="color:#3a3540">${SPEED_T} Sekunden, so viele Fragen wie möglich!</p>${c.cnt||c.done?`<div class="cnt" style="color:#16141c">Bisher: ${TN(0)} ${c.pts[0]} · ${TN(1)} ${c.pts[1]}</div>`:""}</div>
+   <div class="ctl"><button class="btn gold" data-a="sgo">Start: ${SPEED_T} Sekunden</button></div>`;
+  return `<div class="qcard" style="--c:${col}"><span class="lab">${esc(k.name)} · ${TN(t)} · Frage ${c.i+1}</span><div class="timer" id="tm">${SPEED_T}</div>
+   <div class="qt" style="text-align:center">${q?esc(q.q):"Keine Fragen mehr!"}</div><div class="cnt" style="color:#137a4b">Richtig: ${c.pts[t]}</div></div>
+   <div class="ctl"><button class="btn ok" data-a="sok"${q?"":" disabled"}>Richtig</button><button class="btn" data-a="spass"${q?"":" disabled"}>Passen</button><button class="btn ghost" data-a="sstop">Zeit stoppen</button></div>`}
+
+function vTabu(c,k){const t=c.turn,col=TC(t);
+  if(!c.run)return `<div class="qcard" style="--c:${col}"><span class="lab">${esc(k.name)} · Durchgang ${c.i+1} von ${TABU_TURNS}</span><h2 class="headline"><span style="--c:${col}">${TN(t)}</span> erklärt</h2><p class="sub" style="color:#3a3540">Die erklärende Person stellt sich zur Moderation und sieht die Begriffe auf dem Moderations-iPad.</p>${c.i?`<div class="cnt" style="color:#16141c">Bisher: ${TN(0)} ${c.pts[0]} · ${TN(1)} ${c.pts[1]}</div>`:""}</div>
+   <div class="ctl"><button class="btn gold" data-a="tgo">Start: ${TABU_T} Sekunden</button></div>`;
+  return `<div class="qcard" style="--c:${col}"><span class="lab">${esc(k.name)} · ${TN(t)} erklärt</span><div class="timer" id="tm">${TABU_T}</div><div class="cnt" style="color:#137a4b">In diesem Durchgang: ${c.cnt}</div></div>
+   <div class="ctl"><button class="btn ok" data-a="tok">Erraten +1</button><button class="btn no" data-a="tbad">Tabu! −1</button><button class="btn ghost" data-a="tstop">Zeit stoppen</button></div>`}
+
+function vCatEnd(){const c=S.cat,k=catById(c.id),[a,b]=c.pts,w=a>b?0:b>a?1:-1;
+  return `<h2 class="headline">${w<0?"Gleichstand!":`<span style="--c:${TC(w)}">${TN(w)}</span> gewinnt die Kategorie!`}</h2>
+  <p class="sub">${esc(k.name)}</p>
+  <div class="res"><div class="${w===0?"win":""}" style="--c:var(--A)"><span>${TN(0)}</span><b>${a}</b></div><div class="${w===1?"win":""}" style="--c:var(--B)"><span>${TN(1)}</span><b>${b}</b></div></div>
+  <p class="sub">${w<0?"Eine Stechfrage entscheidet, wer die Münze bekommt.":"Dafür gibt es eine Münze, und dieses Team wählt die nächste Kategorie."}</p>
+  <div class="ctl">${w<0?`<button class="btn gold" data-a="tie">Zur Stechfrage</button>`:`<button class="btn gold" data-a="coin" data-t="${w}">Münze vergeben</button>`}</div>`}
+function vTie(){const it=TIE[S.tieUsed%TIE.length],r=S.tieRev;
+  return `<div class="qcard" style="--c:var(--gold)"><span class="lab">Stechfrage · beide Teams schreiben eine Zahl auf</span><div class="qt">${esc(it.q)}</div>${r?`<div class="ans">${esc(it.a)}</div>`:""}</div>
+  <div class="ctl">${r?`<button class="btn A" data-a="tiew" data-t="0">${TN(0)} war näher</button><button class="btn B" data-a="tiew" data-t="1">${TN(1)} war näher</button>`:`<button class="btn gold" data-a="tierev">Antwort zeigen</button>`}</div>`}
+
+function vFinIntro(){const st=S.teams.map(t=>Math.min(MAX_START,t.coins));
+  return `<div class="qcard" style="--c:var(--gold)"><span class="lab">Finale</span><h2 class="headline">Wer stiehlt die Show?</h2>
+  <p class="qt" style="font-size:clamp(20px,2.6vw,30px);font-weight:700;text-align:center">Jede Münze zählt als Startpunkt (höchstens ${MAX_START}). Die Teams antworten abwechselnd, falsche Antworten dürfen geklaut werden. Wer zuerst ${WIN_FINALE} Punkte hat, gewinnt die Show!</p>
+  <div class="res"><div style="--c:var(--A)"><span>${TN(0)}</span><b>${st[0]}</b></div><div style="--c:var(--B)"><span>${TN(1)}</span><b>${st[1]}</b></div></div></div>
+  <div class="ctl"><button class="btn ghost" data-a="board">Zurück</button><button class="btn ghost" data-a="endnow">Ohne Finale auswerten</button><button class="btn gold" data-a="fingo">Finale starten</button></div>`}
+function vFin(){const f=S.fin,it=FINALE[f.i%FINALE.length],tt=f.ph==="steal"?1-f.turn:f.turn;
+  let ctl=f.ph==="ask"?`<button class="btn ok" data-a="fright">Richtig</button><button class="btn no" data-a="fwrong">Falsch</button>`:f.ph==="steal"?`<button class="btn ok" data-a="fsright">Klau richtig</button><button class="btn no" data-a="fswrong">Klau falsch</button>`:`<button class="btn gold" data-a="fnext">Nächste Frage</button>`;
+  return `<div class="res"><div style="--c:var(--A)"><span>${TN(0)}</span><b>${f.p[0]}</b></div><div style="--c:var(--B)"><span>${TN(1)}</span><b>${f.p[1]}</b></div></div>
+  <div class="qcard" style="--c:${TC(tt)}"><span class="lab">Finale · Frage ${f.i+1}</span><span class="lab" style="left:auto;right:clamp(18px,3vw,36px)">am Zug: ${TN(tt)}</span>
+  <div class="qt">${esc(it.q)}</div>${f.ph==="steal"?`<div class="steal" style="--c:${TC(1-f.turn)}">Klau-Chance für ${TN(1-f.turn)}!</div>`:""}${f.ph==="rev"?ansBox({type:"std"},it):""}</div>
+  <div class="ctl">${ctl}</div>`}
+function vEnd(){const w=S.win;
+  return `<div class="qcard" style="--c:${TC(w)};text-align:center"><span class="lab">Ende der Show</span><h2 class="headline"><span style="--c:${TC(w)}">${TN(w)}</span><br>stiehlt die Show!</h2>
+  <p class="sub" style="color:#3a3540">${S.fin?`Finale ${S.fin.p[0]} : ${S.fin.p[1]} · `:""}Münzen ${S.teams[0].coins} : ${S.teams[1].coins} · Punkte ${S.teams[0].tot} : ${S.teams[1].tot}</p></div>
+  <div class="ctl"><button class="btn ghost" data-a="board">Zurück zum Spielbrett</button><button class="btn gold" data-a="reset">Neue Show</button></div>`}
+
+function finish(){const t=S.teams;S.win=t[0].coins!==t[1].coins?(t[0].coins>t[1].coins?0:1):(t[0].tot>=t[1].tot?0:1);S.scr="end";render();confetti(TC(S.win))}
+
+/* Timer */
+function runTimer(sec,onEnd){tEnd=Date.now()+sec*1000;const tick=()=>{const el=$("tm")||$("anaT");const r=Math.max(0,Math.ceil((tEnd-Date.now())/1000));
+  if(el){el.textContent=el.id==="anaT"?`Bedenkzeit: ${r} s`:r;el.classList.toggle("low",r<=5)}
+  if(r<=0){stopTimer();onEnd&&onEnd()}};tick();timer=setInterval(tick,250)}
+function afterRender(){const c=S.cat;if(S.scr!=="q"||!c)return;const k=catById(c.id);
+  if(k.type==="speed"&&c.run)runTimer(c.left??SPEED_T,()=>{speedEnd()});
+  if(k.type==="tabu"&&c.run)runTimer(c.left??TABU_T,()=>{tabuEnd()});
+  if(k.type==="ana"&&c.ph==="ask")runTimer(ANA_T,null)}
+function speedEnd(){const c=S.cat;c.run=0;c.left=null;c.done=(c.done||0)+1;
+  if(c.done>=2){S.scr="catend"}else{c.turn=1-c.turn;c.i=0}
+  render()}
+function tabuEnd(){const c=S.cat;c.run=0;c.left=null;c.i++;c.cnt=0;
+  if(c.i>=TABU_TURNS)S.scr="catend";else c.turn=1-c.turn;render()}
+
+/* Aktionen */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||$("mod").style.display==="block")return;
+  const A=b.dataset.a,c=S.cat,k=c&&catById(c.id),it=k&&k.items?k.items[c.i]:null;
+  const done=(msg)=>{c.ph="rev";c.msg=msg||"";render()};
+  switch(A){
+  case"start":S.teams[0].n=$("n0").value.trim()||"Team Sinus";S.teams[1].n=$("n1").value.trim()||"Team Kosinus";S.scr=S.prev&&S.prev!=="setup"?S.prev:"board";render();break;
+  case"reset":S=fresh();render();break;
+  case"home":S.prev=S.scr;S.scr="setup";render();break;
+  case"mod":location.hash="moderation";break;
+  case"swap":S.chooser=1-S.chooser;render();break;
+  case"board":S.scr="board";S.cat=null;render();break;
+  case"pick":startCat(b.dataset.id);break;
+  case"go":S.scr="q";render();break;
+  case"right":award(c.turn,k.type==="hint"?4-c.hints:k.type==="risk"?c.bet:1);done(`+${k.type==="hint"?4-c.hints:k.type==="risk"?c.bet:1} für ${TN(c.turn)}`);confetti(TC(c.turn));break;
+  case"wrong":if(k.type==="risk")award(c.turn,-c.bet);c.ph="steal";render();break;
+  case"sright":award(1-c.turn,1);done(`Geklaut! +1 für ${TN(1-c.turn)}`);confetti(TC(1-c.turn));break;
+  case"swrong":done("Niemand bekommt den Punkt.");break;
+  case"reveal":done("Ohne Wertung");break;
+  case"hint":c.hints=Math.min(3,c.hints+1);render();break;
+  case"bet":c.bet=+b.dataset.b;c.ph="ask";render();break;
+  case"est":{const t=+b.dataset.t;if(t===2){award(0,1);award(1,1)}else{award(t,1);confetti(TC(t))}done();break}
+  case"next":if(c.i>=k.items.length-1){S.scr="catend"}else{c.i++;c.turn=1-c.turn;c.ph=k.type==="risk"?"bet":"ask";c.hints=1;c.bet=0;c.msg=""}render();break;
+  case"endcat":S.scr="catend";render();break;
+  case"sgo":c.run=1;c.left=SPEED_T;render();break;
+  case"sok":award(c.turn,1);c.i++;c.left=Math.max(0,(tEnd-Date.now())/1000);render();break;
+  case"spass":c.i++;c.left=Math.max(0,(tEnd-Date.now())/1000);render();break;
+  case"sstop":stopTimer();speedEnd();break;
+  case"tgo":c.run=1;c.cnt=0;c.left=TABU_T;render();break;
+  case"tok":award(c.turn,1);c.cnt++;c.left=Math.max(0,(tEnd-Date.now())/1000);render();break;
+  case"tbad":award(c.turn,-1);c.cnt--;c.left=Math.max(0,(tEnd-Date.now())/1000);render();break;
+  case"tstop":stopTimer();tabuEnd();break;
+  case"coin":{const t=+b.dataset.t;S.teams[t].coins++;S.newCoin=t;S.played[c.id]=S.teams[t].n+" π";S.chooser=t;S.cat=null;S.scr="board";render();confetti(TC(t));break}
+  case"tie":S.tieRev=0;S.scr="tie";render();break;
+  case"tierev":S.tieRev=1;render();break;
+  case"tiew":{const t=+b.dataset.t;S.tieUsed++;S.teams[t].coins++;S.newCoin=t;S.played[c.id]=S.teams[t].n+" π";S.chooser=t;S.cat=null;S.scr="board";render();confetti(TC(t));break}
+  case"finintro":S.cat=null;S.scr="finintro";render();break;
+  case"endnow":finish();break;
+  case"fingo":S.fin={p:S.teams.map(t=>Math.min(MAX_START,t.coins)),i:0,turn:S.teams[0].coins===S.teams[1].coins?(S.teams[0].tot<=S.teams[1].tot?0:1):(S.teams[0].coins<S.teams[1].coins?0:1),ph:"ask"};S.scr="fin";render();break;
+  case"fright":S.fin.p[S.fin.turn]++;S.teams[S.fin.turn].tot++;finStep(S.fin.turn);break;
+  case"fwrong":S.fin.ph="steal";render();break;
+  case"fsright":S.fin.p[1-S.fin.turn]++;S.teams[1-S.fin.turn].tot++;finStep(1-S.fin.turn);break;
+  case"fswrong":S.fin.ph="rev";render();break;
+  case"fnext":S.fin.i++;S.fin.turn=1-S.fin.turn;S.fin.ph="ask";render();break;
+  }});
+function finStep(t){const f=S.fin;confetti(TC(t));if(f.p[t]>=WIN_FINALE){S.win=t;S.scr="end";render();confetti(TC(t));return}f.ph="rev";render()}
+
+/* ================= Moderation ================= */
+let M={cat:CATS[0].id,i:0,set:0,open:false};
+try{const m=JSON.parse(localStorage.getItem(KEY+"-mod"));if(m&&m.cat)M={...M,...m,open:false}}catch(e){}
+let modOK=false;try{modOK=sessionStorage.getItem(KEY+"-ok")==="1"}catch(e){}
+function msave(){try{localStorage.setItem(KEY+"-mod",JSON.stringify({cat:M.cat,i:M.i,set:M.set}))}catch(e){}}
+function modTabs(){return [...CATS.map(c=>[c.id,c.name]),["finale","Finale"],["tie","Stechfragen"]].map(([id,n])=>`<button class="${M.cat===id?"on":""}" data-m="cat" data-id="${id}">${esc(n)}</button>`).join("")}
+function mItem(){
+  if(M.cat==="finale"||M.cat==="tie"){const L=M.cat==="finale"?FINALE:TIE,it=L[M.i];
+    return {say:M.cat==="finale"?`Finale! Jede Münze zählt als Startpunkt, höchstens ${MAX_START}. Wer zuerst ${WIN_FINALE} Punkte hat, stiehlt die Show. Es beginnt das Team mit weniger Münzen.`:"Stechfrage bei Gleichstand: Beide Teams schreiben eine Zahl auf, wer näher dran ist, bekommt die Münze.",
+      n:L.length,html:`<div class="who">${M.cat==="finale"?"Finale":"Stechfrage"} · Frage ${M.i+1}</div><div class="q">${esc(it.q)}</div><div class="a">${esc(it.a)}</div>${it.x?`<div class="x">${esc(it.x)}</div>`:""}`}}
+  const k=catById(M.cat);
+  if(k.type==="speed"){const set=k.sets[M.set];return{say:k.mod,n:0,html:`<div class="who">Fragen für Team ${M.set+1} (${M.set?"rechts, blau":"links, rot"})</div><div class="ctl" style="justify-content:flex-start;margin:8px 0"><button class="btn${M.set===0?" A":" ghost"}" data-m="set" data-s="0" style="color:#fff">Team 1 (rot)</button><button class="btn${M.set===1?" B":" ghost"}" data-m="set" data-s="1" style="color:#fff">Team 2 (blau)</button></div><div class="slist">${set.map((q,i)=>`<div>${i+1}. ${esc(q.q)} → <b>${esc(q.a)}</b></div>`).join("")}</div>`}}
+  if(k.type==="tabu"){const cd=k.cards[M.i%k.cards.length];return{say:k.mod,n:k.cards.length,tabu:1,html:`<div class="who">Karte ${M.i+1} von ${k.cards.length}</div><div class="term">${esc(cd.w)}</div><div class="ban2">${cd.b.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`}}
+  const it=k.items[M.i];let q="",extra="";
+  if(k.type==="hint"){q="Wer bin ich?";extra=`<ol>${it.h.map(h=>`<li>${esc(h)}</li>`).join("")}</ol>`}
+  else if(k.type==="risk"){q=`<span style="color:#a06d00">Thema: ${esc(it.topic)}</span><br>${esc(it.q)}`}
+  else if(k.type==="odd"){q="Was passt nicht? "+it.o.map(esc).join(" · ")}
+  else if(k.type==="ana"){q=`Buchstabensalat: ${esc(scramble(it.w))}`}
+  else if(k.type==="emoji"){q=`<span style="font-size:42px">${it.e}</span>`}
+  else q=esc(it.q)+(it.d?`<div style="font-size:15px;color:#6b6472;margin-top:4px">(Graph auf dem Beamer)</div>`:"");
+  const who=k.type==="est"?"beide Teams schätzen":`Frage ${M.i+1}: am Zug ist das Team, das ${M.i%2?"NICHT begonnen hat":"begonnen hat"}`;
+  return{say:k.mod,n:k.items.length,html:`<div class="who">${who}</div><div class="q">${q}</div>${extra}<div class="a">${esc(ansOf(k,it))}</div>${it.x?`<div class="x">${esc(it.x)}</div>`:""}`}}
+function renderMod(){const m=$("mod");
+  if(!modOK){m.innerHTML=`<div class="pinbox"><h1 style="font-size:24px;color:var(--gold)">Moderation</h1><p>Hier stehen alle Antworten. Bitte den Moderations-Code eingeben:</p><form id="mf"><input id="mp" type="password" inputmode="numeric" autocomplete="off" aria-label="Code"><br><button class="btn gold">Öffnen</button></form><p id="merr" style="color:#ff8a8a;font-weight:700"></p><button class="btn ghost" data-m="close">Zurück zur Show</button></div>`;
+    $("mf").onsubmit=e=>{e.preventDefault();if($("mp").value===MODCODE){modOK=true;try{sessionStorage.setItem(KEY+"-ok","1")}catch(_){}renderMod()}else $("merr").textContent="Falscher Code."};$("mp").focus();return}
+  const r=mItem(),k=catById(M.cat);
+  const nums=r.n&&!r.tabu?`<div class="nums">${Array.from({length:r.n},(_,i)=>`<button class="${i===M.i?"on":""}" data-m="go" data-i="${i}">${i+1}</button>`).join("")}</div>`:"";
+  m.innerHTML=`<div class="top"><h1>Moderation</h1><button class="btn ghost" data-m="close">Zur Beameransicht</button></div>
+  <div class="mcats">${modTabs()}</div>
+  <div class="mbox"><h2>${k?esc(k.name):M.cat==="finale"?"Finale":"Stechfragen"}</h2>${k?`<p style="margin:0 0 8px;color:var(--muted)">${esc(k.rules)}</p>`:""}<div class="say"><b>Ansage:</b> ${esc(r.say)}</div>${nums}
+  <div class="mq">${r.html}</div>
+  ${r.n?`<div class="mnav"><button class="btn" data-m="prev"${M.i<=0?" disabled":""}>← ${r.tabu?"Karte zurück":"Vorherige"}</button><button class="btn gold" data-m="nextq"${M.i>=r.n-1?" disabled":""}>${r.tabu?"Nächste Karte":"Nächste Frage"} →</button></div>`:""}
+  <p class="hint2">${r.tabu?"Tipp: Die erklärende Person schaut auf diese Karte. Erraten oder übersprungen: „Nächste Karte“ tippen. Die Punkte zählt die Lehrkraft am Beamer.":"Tipp: Auf dem Beamer steht immer „Frage x von y“. Tippt hier dieselbe Nummer an. Die Antwort nicht laut vorlesen, bevor das Team geantwortet hat!"}</p></div>`;
+  m.querySelector(".mcats .on")?.scrollIntoView({inline:"center",block:"nearest"})}
+$("mod").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const A=b.dataset.m;
+  if(A==="close"){history.replaceState(null,"",location.pathname+location.search);showMod(false);return}
+  if(A==="cat"){M.cat=b.dataset.id;M.i=0}
+  if(A==="go")M.i=+b.dataset.i;
+  if(A==="prev")M.i=Math.max(0,M.i-1);
+  if(A==="nextq")M.i++;
+  if(A==="set")M.set=+b.dataset.s;
+  msave();renderMod();window.scrollTo(0,0)});
+function showMod(on){$("mod").style.display=on?"block":"none";$("app").style.display=on?"none":"";if(on){stopTimer();renderMod()}else render()}
+window.addEventListener("hashchange",()=>showMod(location.hash==="#moderation"));
+if(location.hash==="#moderation")showMod(true);else render();
+}
+</script>
+</body>
+</html>
