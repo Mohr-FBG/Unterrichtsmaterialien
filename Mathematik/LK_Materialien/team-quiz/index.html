@@ -63,6 +63,7 @@ a.back{display:inline-block;color:#e8eaf0;font-weight:700;text-decoration:none;b
 .setup label{display:flex;gap:10px;align-items:center;font-weight:700}
 .setup label span{width:22px;height:22px;border-radius:6px;background:var(--c);flex:none}
 .setup input{flex:1;font-size:19px;padding:10px 14px;border-radius:12px;border:2px solid #ffffff33;background:#0006;color:#fff;font-weight:700;min-height:50px}
+.rounds{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rounds b{margin-right:4px}.rounds .btn{min-width:56px;min-height:50px;padding:6px 14px;font-size:20px}.rounds small{color:var(--muted);font-size:15px;margin-left:4px}
 .rules{background:var(--panel);border-radius:18px;padding:14px 18px;margin-top:14px;max-width:620px;font-size:16px}
 .rules b{color:var(--gold)}
 .rules ol{margin:6px 0 0;padding-left:20px}
@@ -129,6 +130,7 @@ a.back{display:inline-block;color:#e8eaf0;font-weight:700;text-decoration:none;b
 #mod{display:none;max-width:980px;margin:0 auto;padding:14px 16px 60px}
 #mod .top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
 #mod h1{font-size:24px;color:var(--gold)}
+.mround{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.mround button{border:0;border-radius:12px;width:52px;height:46px;font-weight:700;font-size:20px;background:#ffffff18}.mround button.on{background:var(--gold);color:#2a1d00}.mround span{color:var(--muted);font-size:14px}
 .mcats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .mcats button{flex:none;scroll-snap-align:start;border:0;border-radius:99px;padding:10px 16px;min-height:46px;font-weight:700;background:#ffffff18;font-size:15px}
 .mcats button.on{background:var(--gold);color:#2a1d00}
@@ -170,6 +172,14 @@ const CATS=[
   {q:"7 · 8 = ?",a:"56"},{q:"√144 = ?",a:"12"},{q:"15 % von 200?",a:"30"},{q:"Wie viele Kerzen hat ein Adventskranz?",a:"4"},{q:"Ableitung von x³?",a:"3x²"},{q:"Wie viele Ecken hat ein Würfel?",a:"8"},{q:"2¹⁰ = ?",a:"1024"},{q:"Kleinste Primzahl?",a:"2"},{q:"Innenwinkelsumme im Dreieck?",a:"180°"},{q:"An welchem Tag ist Heiligabend?",a:"24. Dezember"}
  ],[
   {q:"9 · 7 = ?",a:"63"},{q:"√169 = ?",a:"13"},{q:"25 % von 360?",a:"90"},{q:"Wie heißt das Rentier mit der roten Nase?",a:"Rudolph"},{q:"Ableitung von sin(x)?",a:"cos(x)"},{q:"Wie viele Kanten hat ein Würfel?",a:"12"},{q:"3⁴ = ?",a:"81"},{q:"Wie viele Türchen hat ein Adventskalender?",a:"24"},{q:"Innenwinkelsumme im Viereck?",a:"360°"},{q:"An welchem Datum ist Nikolaus?",a:"6. Dezember"}
+ ],[
+  {q:"6 · 9 = ?",a:"54"},{q:"√81 = ?",a:"9"},{q:"10 % von 450?",a:"45"},{q:"Wie viele Ecken hat ein Sechseck?",a:"6"},{q:"Ableitung von 5x?",a:"5"},{q:"Wie viele Rentiere hat der Weihnachtsmann ohne Rudolph?",a:"8"},{q:"2⁵ = ?",a:"32"},{q:"Die Hälfte von ¾?",a:"⅜"},{q:"Wie viel Grad hat ein rechter Winkel?",a:"90°"},{q:"In welchem Monat ist Weihnachten?",a:"Dezember"}
+ ],[
+  {q:"8 · 6 = ?",a:"48"},{q:"√64 = ?",a:"8"},{q:"20 % von 150?",a:"30"},{q:"Wie viele Ecken hat ein Achteck?",a:"8"},{q:"Ableitung von x?",a:"1"},{q:"Wie viele Adventssonntage gibt es?",a:"4"},{q:"5³ = ?",a:"125"},{q:"Das Doppelte von ⅔?",a:"4/3"},{q:"Wie viel Grad hat ein gestreckter Winkel?",a:"180°"},{q:"Was hängt rund und glänzend am Weihnachtsbaum?",a:"Kugeln"}
+ ],[
+  {q:"11 · 11 = ?",a:"121"},{q:"√225 = ?",a:"15"},{q:"50 % von 3?",a:"1,5"},{q:"Wie viele Kanten hat ein Tetraeder?",a:"6"},{q:"Ableitung von cos(x)?",a:"−sin(x)"},{q:"Wie viele Könige kommen am 6. Januar?",a:"3"},{q:"10³ = ?",a:"1000"},{q:"½ + ¼ = ?",a:"¾"},{q:"Wie viele Minuten hat eine Stunde?",a:"60"},{q:"Welche Farbe hat ein Tannenbaum?",a:"Grün"}
+ ],[
+  {q:"13 · 3 = ?",a:"39"},{q:"√196 = ?",a:"14"},{q:"75 % von 80?",a:"60"},{q:"Wie viele Ecken hat eine quadratische Pyramide?",a:"5"},{q:"Ableitung von eˣ?",a:"eˣ"},{q:"Wie viele Kerzen brennen am 2. Advent?",a:"2"},{q:"4³ = ?",a:"64"},{q:"1 − ⅓ = ?",a:"⅔"},{q:"Wie viele Sekunden hat eine Minute?",a:"60"},{q:"Wie heißt der Schneemann aus „Die Eiskönigin“?",a:"Olaf"}
  ]]},
 {id:"tf",name:"Wahr oder falsch?",tag:"Mathe",type:"tf",desc:"Satz oder Trugschluss?",
  rules:"Eine Behauptung erscheint. Das Team am Zug sagt „wahr“ oder „falsch“ und muss kurz begründen. Richtig: 1 Punkt. Falsch: Das andere Team darf klauen.",
@@ -182,7 +192,14 @@ const CATS=[
   {q:"Nach fünfmal Rot beim Roulette ist Schwarz wahrscheinlicher als vorher.",a:"Falsch",x:"Die Würfe sind unabhängig. Die Kugel hat kein Gedächtnis (Spielerfehlschluss)."},
   {q:"π ist genau 22/7.",a:"Falsch",x:"22/7 ≈ 3,1429 ist nur eine Näherung, π ≈ 3,1416 ist irrational."},
   {q:"Es gibt genauso viele gerade natürliche Zahlen wie natürliche Zahlen.",a:"Wahr",x:"Die Zuordnung n ↦ 2n verbindet beide Mengen eins zu eins."},
-  {q:"Ein Blatt Papier lässt sich höchstens siebenmal in der Mitte falten.",a:"Falsch",x:"2002 faltete die Schülerin Britney Gallivan einen sehr langen Papierstreifen zwölfmal."}
+  {q:"Ein Blatt Papier lässt sich höchstens siebenmal in der Mitte falten.",a:"Falsch",x:"2002 faltete die Schülerin Britney Gallivan einen sehr langen Papierstreifen zwölfmal."},
+  {q:"Auf einer Kugeloberfläche hat jedes Dreieck die Winkelsumme 180°.",a:"Falsch",x:"Auf der Kugel ist sie immer größer als 180°, z. B. ein Dreieck mit drei rechten Winkeln (Nordpol – Äquator)."},
+  {q:"Jede natürliche Zahl größer als 1 lässt sich eindeutig in Primfaktoren zerlegen.",a:"Wahr",x:"Hauptsatz der Arithmetik (bis auf die Reihenfolge der Faktoren)."},
+  {q:"An jedem Hochpunkt einer Funktion gilt f′(x) = 0.",a:"Falsch",x:"Nur wenn f dort differenzierbar ist. Gegenbeispiel: f(x) = −|x| hat bei 0 einen Hochpunkt, aber keine Ableitung."},
+  {q:"√2 ist eine irrationale Zahl.",a:"Wahr",x:"Klassischer Widerspruchsbeweis: Wäre √2 = p/q gekürzt, müssten p und q beide gerade sein."},
+  {q:"Würfelt man nur oft genug, ist die Anzahl der Sechsen irgendwann genau ein Sechstel aller Würfe.",a:"Falsch",x:"Nur die relative Häufigkeit nähert sich 1/6 an. Die absolute Abweichung kann sogar wachsen."},
+  {q:"Eine Funktion kann zwei verschiedene waagerechte Asymptoten haben.",a:"Wahr",x:"Beispiel: f(x) = arctan(x) nähert sich y = π/2 für x → ∞ und y = −π/2 für x → −∞."},
+  {q:"1 ist eine Primzahl.",a:"Falsch",x:"Primzahlen haben genau zwei Teiler. Sonst wäre die Primfaktorzerlegung nicht eindeutig."}
  ]},
 {id:"est",name:"Schätzen statt Rechnen",tag:"Mix",type:"est",desc:"Beide Teams schätzen, wer näher dran ist, punktet",
  rules:"Beide Teams schreiben gleichzeitig eine Zahl auf. Das Team, das näher an der richtigen Antwort liegt, bekommt 1 Punkt. Bei Gleichstand bekommen beide einen Punkt.",
@@ -195,7 +212,14 @@ const CATS=[
   {q:"Wie viele Nullen hat ein Googol?",a:"100",x:"1 Googol = 10¹⁰⁰. Der Name stand Pate für Google."},
   {q:"Wie viele Reiskörner lägen auf dem 64. Feld eines Schachbretts, wenn man mit 1 Korn beginnt und von Feld zu Feld verdoppelt?",a:"2⁶³ ≈ 9,2 · 10¹⁸",x:"Rund 9,2 Trillionen Körner"},
   {q:"Wie viele Stellungen kann ein 3×3-Zauberwürfel annehmen?",a:"etwa 4,3 · 10¹⁹",x:"43 252 003 274 489 856 000"},
-  {q:"Wie viele Spekulatius (Ø 5 cm, quadratisch gelegt) passen nebeneinander auf ein Fußballfeld (105 m × 68 m)?",a:"etwa 2,9 Millionen",x:"7140 m² : (0,05 m)² = 2 856 000"}
+  {q:"Wie viele Spekulatius (Ø 5 cm, quadratisch gelegt) passen nebeneinander auf ein Fußballfeld (105 m × 68 m)?",a:"etwa 2,9 Millionen",x:"7140 m² : (0,05 m)² = 2 856 000"},
+  {q:"Auf wie viele Arten kann man die 24 Türchen eines Adventskalenders der Reihe nach öffnen?",a:"24! ≈ 6,2 · 10²³"},
+  {q:"Wie oft schlägt ein Herz in einem Jahr bei 70 Schlägen pro Minute?",a:"36 792 000-mal",x:"70 · 60 · 24 · 365"},
+  {q:"Wie viele Stellen hat die Zahl 2¹⁰⁰?",a:"31 Stellen",x:"2¹⁰⁰ ≈ 1,27 · 10³⁰"},
+  {q:"Wie viele Kilometer lang wäre eine Reihe aus einer Million 1-Euro-Münzen (Ø 23,25 mm)?",a:"23,25 km"},
+  {q:"Wie viele Liter Wasser passen in einen Würfel mit 1 m Kantenlänge?",a:"1000 Liter"},
+  {q:"Wie viel Prozent der Zahlen von 1 bis 100 sind Primzahlen?",a:"25 %"},
+  {q:"Wie viele Diagonalen hat ein 24-Eck?",a:"252",x:"n · (n − 3) : 2 = 24 · 21 : 2"}
  ]},
 {id:"hint",name:"Wer bin ich?",tag:"Mathe",type:"hint",desc:"Berühmte Mathematiker:innen in drei Hinweisen",
  rules:"Wir suchen eine berühmte Person der Mathematik. Die Hinweise werden immer leichter. Das Team am Zug darf jederzeit raten: nach Hinweis 1 gibt es 3 Punkte, nach Hinweis 2 noch 2, nach Hinweis 3 nur 1 Punkt. Falsch geraten: Das andere Team darf für 1 Punkt klauen.",
@@ -208,7 +232,14 @@ const CATS=[
   {h:["Aus meiner Familie stammen gleich mehrere bedeutende Mathematiker.","Auf meinem Grabstein sollte eine logarithmische Spirale stehen – der Steinmetz meißelte die falsche.","Nach mir sind die Ketten benannt, die ihr bei der Binomialverteilung benutzt."],a:"Jakob Bernoulli"},
   {h:["Mein Vater war ein berühmter Dichter. Meine Mutter ließ mich Mathematik lernen, damit ich nicht wie er werde.","Ich schrieb ausführliche Notizen zu Charles Babbages Rechenmaschine.","Ich gelte als erste Programmiererin der Welt."],a:"Ada Lovelace",x:"Ihr Vater war Lord Byron."},
   {h:["Ich verteidigte meine Heimatstadt Syrakus mit selbst erfundenen Kriegsmaschinen.","Ich schätzte π mithilfe von 96-Ecken ab.","„Heureka!“ – angeblich rief ich das in der Badewanne."],a:"Archimedes"},
-  {h:["Eigentlich war ich Jurist, Mathematik betrieb ich in meiner Freizeit.","Mit Blaise Pascal begründete ich in Briefen die Wahrscheinlichkeitsrechnung.","Ich notierte am Rand eines Buches, ich hätte einen wunderbaren Beweis – aber der Rand sei zu schmal."],a:"Pierre de Fermat",x:"Der „Große Fermatsche Satz“ wurde erst 1994 von Andrew Wiles bewiesen."}
+  {h:["Eigentlich war ich Jurist, Mathematik betrieb ich in meiner Freizeit.","Mit Blaise Pascal begründete ich in Briefen die Wahrscheinlichkeitsrechnung.","Ich notierte am Rand eines Buches, ich hätte einen wunderbaren Beweis – aber der Rand sei zu schmal."],a:"Pierre de Fermat",x:"Der „Große Fermatsche Satz“ wurde erst 1994 von Andrew Wiles bewiesen."},
+  {h:["Mein Hauptwerk war rund 2000 Jahre lang das wichtigste Mathematik-Lehrbuch der Welt.","Es heißt „Elemente“ und besteht aus 13 Büchern.","Nach mir ist ein Verfahren zur Berechnung des ggT benannt."],a:"Euklid"},
+  {h:["Mit 19 Jahren baute ich eine mechanische Rechenmaschine für meinen Vater, einen Steuerbeamten.","Nach mir ist die Einheit des Drucks benannt.","Nach mir ist das Zahlendreieck benannt, in dem die Binomialkoeffizienten stehen."],a:"Blaise Pascal"},
+  {h:["Ich stritt jahrelang mit Leibniz darüber, wer die Differentialrechnung zuerst erfunden hat.","Ich war Präsident der Royal Society und Leiter der königlichen Münze.","Ein fallender Apfel soll mich auf die Gravitation gebracht haben."],a:"Isaac Newton"},
+  {h:["Ich entwickelte das Dualsystem mit den Ziffern 0 und 1.","Von mir stammen die Schreibweisen dx und das Integralzeichen ∫.","Nach mir ist ein Butterkeks aus Hannover benannt."],a:"Gottfried Wilhelm Leibniz"},
+  {h:["Im Zweiten Weltkrieg half ich, die Verschlüsselungsmaschine Enigma zu knacken.","Nach mir ist ein Test benannt, der prüft, ob eine Maschine wie ein Mensch antwortet.","Ich gelte als Vater der Informatik und bin auf der britischen 50-Pfund-Note."],a:"Alan Turing"},
+  {h:["Ich lebte im 16. Jahrhundert und war Rechenmeister im Erzgebirge.","Ich schrieb meine Rechenbücher auf Deutsch statt Latein, damit alle Menschen rechnen lernen konnten.","Wenn etwas stimmt, sagt man bis heute: „Das macht nach …“"],a:"Adam Ries (Riese)"},
+  {h:["Ich wuchs in Teheran auf und gewann zweimal Gold bei der Internationalen Mathematik-Olympiade.","Ich forschte an der Universität Stanford über gekrümmte Flächen.","2014 erhielt ich als erste Frau die Fields-Medaille."],a:"Maryam Mirzakhani"}
  ]},
 {id:"risk",name:"Alles auf Risiko",tag:"Mathe",type:"risk",desc:"Erst setzen, dann die Frage sehen",
  rules:"Das Team am Zug sieht nur das Thema und setzt 1, 2 oder 3 Punkte. Dann kommt die Frage. Richtig: Einsatz gewonnen. Falsch: Einsatz wird abgezogen, und das andere Team darf für 1 Punkt klauen.",
@@ -221,21 +252,32 @@ const CATS=[
   {topic:"Analysis: Integrale",q:"Berechne ∫₀¹ x² dx.",a:"1/3",x:"[x³/3] von 0 bis 1"},
   {topic:"Zahlen",q:"Wie viel ist 0! (null Fakultät)?",a:"1",x:"Das leere Produkt ist 1. So passt auch (n über 0) = 1."},
   {topic:"Binomialverteilung",q:"Wie groß ist der Erwartungswert einer B(50; 0,2)-verteilten Zufallsgröße?",a:"μ = n · p = 10"},
-  {topic:"Exponentielles Wachstum",q:"Ein Kapital verdoppelt sich in 10 Jahren. Nach wie vielen Jahren hat es sich verachtfacht?",a:"Nach 30 Jahren",x:"8 = 2³, also dreimal verdoppeln"}
+  {topic:"Exponentielles Wachstum",q:"Ein Kapital verdoppelt sich in 10 Jahren. Nach wie vielen Jahren hat es sich verachtfacht?",a:"Nach 30 Jahren",x:"8 = 2³, also dreimal verdoppeln"},
+  {topic:"Geometrie",q:"Wie viele Diagonalen hat ein Sechseck?",a:"9",x:"6 · 3 : 2"},
+  {topic:"Analysis: Kurvendiskussion",q:"Welche hinreichende Bedingung gilt für einen Tiefpunkt?",a:"f′(x) = 0 und f″(x) > 0"},
+  {topic:"Vektoren",q:"Wie lang ist der Vektor (2 | 3 | 6)?",a:"7",x:"√(4 + 9 + 36) = √49"},
+  {topic:"Stochastik",q:"Eine Urne enthält 3 rote und 2 blaue Kugeln. Man zieht zwei ohne Zurücklegen. Wie groß ist P(beide rot)?",a:"3/10",x:"3/5 · 2/4"},
+  {topic:"Folgen",q:"Wie geht es weiter: 1, 1, 2, 3, 5, 8, …?",a:"13",x:"Fibonacci-Folge: Summe der beiden Vorgänger"},
+  {topic:"Logarithmen",q:"Für welches x gilt 2ˣ = 32?",a:"x = 5"},
+  {topic:"Integralrechnung",q:"Wie groß ist die Fläche zwischen dem Graphen von f(x) = 2x und der x-Achse über [0; 3]?",a:"9",x:"Dreieck: ½ · 3 · 6"}
  ]},
 {id:"ana",name:"Buchstabensalat",tag:"Mix",type:"ana",desc:"Mathe und Weihnachten, kräftig durchgemischt",
  rules:"Ein Wort aus der Mathematik oder aus der Weihnachtszeit ist durcheinandergeraten. Das Team am Zug hat 30 Sekunden Bedenkzeit. Richtig: 1 Punkt. Falsch oder Zeit um: Das andere Team darf klauen.",
  mod:"Hier hat jemand die Buchstaben durcheinandergewirbelt. Welches Wort steckt dahinter?",
  items:[
   {w:"INTEGRAL",k:"Mathematik"},{w:"LEBKUCHEN",k:"Weihnachten"},{w:"WENDEPUNKT",k:"Mathematik"},{w:"TANNENBAUM",k:"Weihnachten"},
-  {w:"SKALARPRODUKT",k:"Mathematik"},{w:"SCHNEEFLOCKE",k:"Weihnachten"},{w:"BINOMIALVERTEILUNG",k:"Mathematik"},{w:"WUNSCHZETTEL",k:"Weihnachten"}
+  {w:"SKALARPRODUKT",k:"Mathematik"},{w:"SCHNEEFLOCKE",k:"Weihnachten"},{w:"BINOMIALVERTEILUNG",k:"Mathematik"},{w:"WUNSCHZETTEL",k:"Weihnachten"},
+  {w:"SATTELPUNKT",k:"Mathematik"},{w:"NUSSKNACKER",k:"Weihnachten"},{w:"ERWARTUNGSWERT",k:"Mathematik"},{w:"CHRISTBAUMKUGEL",k:"Weihnachten"},
+  {w:"STAMMFUNKTION",k:"Mathematik"},{w:"WEIHNACHTSMARKT",k:"Weihnachten"},{w:"HYPOTENUSE",k:"Mathematik"}
  ]},
 {id:"emoji",name:"Emoji-Weihnachtskino",tag:"Weihnachten",type:"emoji",desc:"Welcher Weihnachtsfilm ist gemeint?",
  rules:"Die Emojis beschreiben einen bekannten Weihnachtsfilm. Das Team am Zug nennt den Titel. Richtig: 1 Punkt. Falsch: Das andere Team darf klauen.",
  mod:"Film ab! Welcher Weihnachtsfilm versteckt sich hinter den Emojis?",
  items:[
   {e:"🏠👦🎄🪤😱",a:"Kevin – Allein zu Haus"},{e:"👸❄️⛄🏰",a:"Die Eiskönigin"},{e:"🦌🔴👃✨",a:"Rudolph mit der roten Nase"},{e:"💚😠🎁🏔️",a:"Der Grinch"},
-  {e:"🌰🌰🌰👸🐴",a:"Drei Haselnüsse für Aschenbrödel"},{e:"👻👻👻💰👴",a:"Eine Weihnachtsgeschichte (Scrooge)"},{e:"🧝‍♂️🗽🎅🍝",a:"Buddy – Der Weihnachtself"},{e:"🐭👑🩰🎄",a:"Der Nussknacker"}
+  {e:"🌰🌰🌰👸🐴",a:"Drei Haselnüsse für Aschenbrödel"},{e:"👻👻👻💰👴",a:"Eine Weihnachtsgeschichte (Scrooge)"},{e:"🧝‍♂️🗽🎅🍝",a:"Buddy – Der Weihnachtself"},{e:"🐭👑🩰🎄",a:"Der Nussknacker"},
+  {e:"💘🇬🇧🎄🎸",a:"Tatsächlich… Liebe"},{e:"🚂❄️🎅🔔",a:"Der Polarexpress"},{e:"🏠💡💡💡🤦‍♂️",a:"Schöne Bescherung"},{e:"🎃💀🎄🎅",a:"Nightmare Before Christmas"},
+  {e:"👦🎩🏰👴",a:"Der kleine Lord"},{e:"🎅⚖️🗽🏬",a:"Das Wunder von Manhattan"},{e:"🏢💥🎄👮",a:"Stirb langsam"}
  ]},
 {id:"odd",name:"Was passt nicht?",tag:"Mix",type:"odd",desc:"Vier Begriffe, einer ist der Ausreißer",
  rules:"Vier Begriffe erscheinen, einer passt nicht zu den anderen. Das Team am Zug nennt den Ausreißer und den Grund. Richtig: 1 Punkt. Falsch: Das andere Team darf klauen.",
@@ -248,7 +290,14 @@ const CATS=[
   {o:["π","e","√2","22/7"],a:"22/7",x:"22/7 ist rational, die anderen Zahlen sind irrational."},
   {o:["Lebkuchen","Spekulatius","Stollen","Berliner"],a:"Berliner",x:"Berliner (Krapfen) isst man vor allem an Silvester und im Karneval."},
   {o:["Median","Modalwert","Mittelwert","Standardabweichung"],a:"Standardabweichung",x:"Die Standardabweichung ist ein Streumaß, die anderen sind Lagemaße."},
-  {o:["f(x) = x²","f(x) = cos x","f(x) = |x|","f(x) = x³"],a:"f(x) = x³",x:"Ihr Graph ist punktsymmetrisch zum Ursprung, die anderen sind achsensymmetrisch zur y-Achse."}
+  {o:["f(x) = x²","f(x) = cos x","f(x) = |x|","f(x) = x³"],a:"f(x) = x³",x:"Ihr Graph ist punktsymmetrisch zum Ursprung, die anderen sind achsensymmetrisch zur y-Achse."},
+  {o:["Sekante","Tangente","Passante","Hypotenuse"],a:"Hypotenuse",x:"Die anderen beschreiben, wie eine Gerade einen Kreis schneidet, berührt oder verfehlt."},
+  {o:["Kegel","Zylinder","Kugel","Würfel"],a:"Würfel",x:"Der Würfel hat keine gekrümmte Fläche."},
+  {o:["16","25","36","48"],a:"48",x:"48 ist keine Quadratzahl."},
+  {o:["Glühwein","Kinderpunsch","Eierpunsch","Bowle"],a:"Bowle",x:"Bowle wird kalt getrunken, die anderen sind heiße Wintergetränke."},
+  {o:["Gauß","Euler","Riemann","Mozart"],a:"Mozart",x:"Mozart war Komponist, die anderen waren Mathematiker."},
+  {o:["Gerade","Ebene","Punkt","Parabel"],a:"Parabel",x:"Die Parabel ist gekrümmt. Punkt, Gerade und Ebene sind die Objekte der Vektorgeometrie."},
+  {o:["Stern","Engel","Kugel","Osterei"],a:"Osterei",x:"Das Osterei gehört nicht an den Weihnachtsbaum."}
  ]},
 {id:"xmas",name:"Weihnachtsmathematik",tag:"Weihnachten",type:"std",desc:"Rechnen mit Kugeln, Kerzen und Geschenken",
  rules:"Das Team am Zug beantwortet eine Rechenfrage rund um Weihnachten. Richtig: 1 Punkt. Falsch: Das andere Team darf klauen.",
@@ -261,7 +310,14 @@ const CATS=[
   {q:"Ein Tannenbaum ist ungefähr ein Kegel: 2 m hoch, unten 0,6 m Radius. Wie groß ist sein Volumen ungefähr?",a:"etwa 0,75 m³",x:"V = ⅓ · π · 0,6² · 2 = 0,24π"},
   {q:"Am 1. Advent brennt eine Kerze eine Stunde, am 2. Advent zwei Kerzen je eine Stunde und so weiter. Wie viele Kerzenstunden sind es bis einschließlich zum 4. Advent?",a:"10",x:"1 + 2 + 3 + 4"},
   {q:"Wie viele Symmetrieachsen hat eine ideale, sechsstrahlige Schneeflocke?",a:"6"},
-  {q:"Im Lied „The Twelve Days of Christmas“ gibt es am n-ten Tag n Geschenke dazu plus alle vom Vortag erneut. Wie viele Geschenke sind es nach zwölf Tagen insgesamt?",a:"364",x:"Summe der Dreieckszahlen 1 + 3 + 6 + … + 78"}
+  {q:"Im Lied „The Twelve Days of Christmas“ gibt es am n-ten Tag n Geschenke dazu plus alle vom Vortag erneut. Wie viele Geschenke sind es nach zwölf Tagen insgesamt?",a:"364",x:"Summe der Dreieckszahlen 1 + 3 + 6 + … + 78"},
+  {q:"Ein Stollen wiegt 1,5 kg und wird in 12 gleich schwere Scheiben geschnitten. Wie schwer ist eine Scheibe?",a:"125 g"},
+  {q:"Mit 20 % Rabatt kostet ein Adventskalender 24 €. Wie teuer war er vorher?",a:"30 €",x:"24 € : 0,8"},
+  {q:"Wie viele Tage sind es vom 1. Dezember bis einschließlich Heiligabend?",a:"24"},
+  {q:"Eine Tanne wächst jedes Jahr 30 cm. Nach wie vielen Jahren ist sie 2,10 m hoch?",a:"Nach 7 Jahren"},
+  {q:"Drei Personen wichteln. Bei wie vielen Zuordnungen zieht niemand sich selbst?",a:"2",x:"A→B→C→A oder A→C→B→A"},
+  {q:"Eine Lichterkette hat 120 Lämpchen, jedes dritte ist rot. Wie viele Lämpchen sind nicht rot?",a:"80"},
+  {q:"Ein Schneemann hat Kugeln mit 30 cm, 20 cm und 10 cm Radius. Wievielmal so viel Schnee braucht die untere Kugel wie die obere?",a:"27-mal so viel",x:"Volumen ~ r³: (30 : 10)³ = 27"}
  ]},
 {id:"func",name:"Funktionen-Detektiv",tag:"Mathe",type:"std",desc:"Graphen lesen und Ableitungen deuten",
  rules:"Fragen zu Funktionen und ihren Graphen. Das Team am Zug antwortet. Richtig: 1 Punkt. Falsch: Das andere Team darf klauen.",
@@ -274,7 +330,14 @@ const CATS=[
   {q:"Welche Funktion ist das, und wie lautet ihre Ableitung?",d:{f:Math.exp,x:[-4,3],y:[-1,7]},a:"f(x) = eˣ, f′(x) = eˣ"},
   {q:"An welcher Stelle ist diese Funktion nicht differenzierbar?",d:{f:x=>Math.abs(x)-1},a:"Bei x = 0",x:"Der Graph von f(x) = |x| − 1 hat dort einen Knick."},
   {q:"Was gilt für f″ an einem Wendepunkt?",a:"f″(x) = 0 (mit Vorzeichenwechsel von f″)"},
-  {q:"Wie lautet eine Stammfunktion von f(x) = 1/x für x > 0?",a:"F(x) = ln(x)"}
+  {q:"Wie lautet eine Stammfunktion von f(x) = 1/x für x > 0?",a:"F(x) = ln(x)"},
+  {q:"Wie lautet die Gleichung dieser Geraden?",d:{f:x=>2*x-1},a:"f(x) = 2x − 1",x:"y-Achsenabschnitt −1, Steigung 2"},
+  {q:"Wie viele Nullstellen hat diese Funktion, und wo liegen sie?",d:{f:x=>(x+2)*(x-1)*(x-3)/2},a:"Drei: x = −2, x = 1 und x = 3"},
+  {q:"Welche Funktion ist hier dargestellt?",d:{f:Math.cos,x:[-7,7],y:[-2,2]},a:"f(x) = cos(x)",x:"f(0) = 1, Nullstellen bei ±π/2"},
+  {q:"Wie lautet die Ableitung von f(x) = x · eˣ?",a:"f′(x) = (1 + x) · eˣ",x:"Produktregel"},
+  {q:"Der Graph gehört zu f(x) = ⅓x². Wie groß ist die Fläche zwischen Graph und x-Achse von 0 bis 3?",d:{f:x=>x*x/3},a:"3",x:"[x³/9] von 0 bis 3 = 27/9"},
+  {q:"Welche Funktion ist das, und wo liegt ihre Nullstelle?",d:{f:Math.log,x:[-1,7],y:[-3,3]},a:"f(x) = ln(x), Nullstelle bei x = 1"},
+  {q:"Wogegen strebt 1/x für x → ∞?",a:"Gegen 0"}
  ]},
 {id:"comeback",name:"Mittelstufen-Comeback",tag:"Mathe",type:"std",desc:"Was aus Klasse 5 bis 10 hängen geblieben ist",
  rules:"Wissen aus der Mittelstufe. Das Team am Zug antwortet. Richtig: 1 Punkt. Falsch: Das andere Team darf klauen.",
@@ -287,7 +350,14 @@ const CATS=[
   {q:"Wie groß ist sin(30°)?",a:"½"},
   {q:"Wie viel ist 1/3 + 1/6?",a:"½"},
   {q:"Wie heißt die längste Seite im rechtwinkligen Dreieck?",a:"Hypotenuse"},
-  {q:"Wie viel ist log₁₀(1000)?",a:"3"}
+  {q:"Wie viel ist log₁₀(1000)?",a:"3"},
+  {q:"Wie viel ist (−3)²?",a:"9"},
+  {q:"Wie heißt ein Viereck mit genau einem Paar paralleler Seiten?",a:"Trapez"},
+  {q:"Wie schreibt man 0,25 als Bruch?",a:"¼"},
+  {q:"Wie berechnet man den Flächeninhalt eines Dreiecks?",a:"A = ½ · g · h"},
+  {q:"Wie lautet die erste binomische Formel?",a:"(a + b)² = a² + 2ab + b²"},
+  {q:"Wie viel ist 3⁰?",a:"1"},
+  {q:"Wie groß ist jeder Innenwinkel im gleichseitigen Dreieck?",a:"60°"}
  ]},
 {id:"stoch",name:"Stochastik-Stammtisch",tag:"Mathe",type:"std",desc:"Zufall, Würfel und Binomialverteilung",
  rules:"Fragen zu Wahrscheinlichkeiten, eurem aktuellen Stoff. Das Team am Zug antwortet. Richtig: 1 Punkt. Falsch: Das andere Team darf klauen.",
@@ -300,7 +370,14 @@ const CATS=[
   {q:"Wann heißen zwei Ereignisse A und B stochastisch unabhängig?",a:"Wenn P(A ∩ B) = P(A) · P(B) gilt."},
   {q:"Wie groß ist die Wahrscheinlichkeit, bei vier Würfen mindestens eine Sechs zu werfen?",a:"etwa 51,8 %",x:"1 − (5/6)⁴"},
   {q:"Ziegenproblem mit drei Türen: Mit welcher Wahrscheinlichkeit gewinnt man, wenn man wechselt?",a:"2/3"},
-  {q:"Mit welchem TI-Nspire-Befehl berechnet man P(X ≤ k) bei einer Binomialverteilung?",a:"binomCdf(n, p, 0, k)"}
+  {q:"Mit welchem TI-Nspire-Befehl berechnet man P(X ≤ k) bei einer Binomialverteilung?",a:"binomCdf(n, p, 0, k)"},
+  {q:"Wie viele Ergebnisse hat das Zufallsexperiment „zweimal eine Münze werfen“?",a:"4",x:"KK, KZ, ZK, ZZ"},
+  {q:"Wie groß ist der Erwartungswert der Augenzahl beim Würfeln?",a:"3,5"},
+  {q:"Wie viel ist (n über 0) für jede natürliche Zahl n?",a:"1"},
+  {q:"Ein Glücksrad zeigt mit p = 0,2 einen Gewinn. Wie groß ist die Wahrscheinlichkeit, bei zwei Drehungen zweimal zu verlieren?",a:"0,64",x:"0,8 · 0,8"},
+  {q:"Wie heißt ein Zufallsexperiment mit genau zwei möglichen Ergebnissen?",a:"Bernoulli-Experiment"},
+  {q:"Auf wie viele Arten kann man die Buchstaben des Wortes MATHE anordnen?",a:"120",x:"5! = 120"},
+  {q:"Was gibt die Varianz einer Zufallsgröße an?",a:"Die mittlere quadratische Abweichung vom Erwartungswert, also wie stark die Werte streuen."}
  ]},
 {id:"tabu",name:"Erklär’s mir!",tag:"Mix",type:"tabu",desc:"Begriffe erklären, ohne die verbotenen Wörter",
  rules:"Eine Person aus dem Team erklärt Begriffe, ohne die verbotenen Wörter zu benutzen. Die Begriffe stehen nur auf dem Moderations-iPad. Das eigene Team rät. 60 Sekunden pro Durchgang, jedes Team spielt zweimal. Jeder erratene Begriff: 1 Punkt. Verbotenes Wort gesagt: 1 Punkt Abzug.",
@@ -312,7 +389,9 @@ const CATS=[
   {w:"Nullstelle",b:["x-Achse","schneiden","null","Lösung"]},{w:"Schlittschuh",b:["Eis","Kufen","laufen","Halle"]},{w:"Kreis",b:["rund","Radius","Pi","Mittelpunkt"]},{w:"Nikolaus",b:["Stiefel","Dezember","Rute","Bischof"]},
   {w:"Taschenrechner",b:["rechnen","Tasten","TI","Display"]},{w:"Wunschzettel",b:["schreiben","Geschenke","Christkind","Liste"]},{w:"Pythagoras",b:["Dreieck","Hypotenuse","Quadrat","Satz"]},{w:"Tannenbaum",b:["Weihnachten","grün","Nadeln","schmücken"]},
   {w:"Geodreieck",b:["Winkel","Lineal","messen","zeichnen"]},{w:"Unendlich",b:["Ende","groß","Acht","Grenzwert"]},{w:"Mittelwert",b:["Durchschnitt","Summe","teilen","Noten"]},{w:"Glocke",b:["läuten","Kirche","Klang","Bimmel"]},
-  {w:"Koordinatensystem",b:["Achse","x","y","Punkt"]},{w:"Schlitten",b:["Schnee","rodeln","Berg","fahren"]},{w:"Würfel",b:["sechs","Augen","Spiel","Seiten"]},{w:"Lichterkette",b:["Lampen","Baum","leuchten","Strom"]}
+  {w:"Koordinatensystem",b:["Achse","x","y","Punkt"]},{w:"Schlitten",b:["Schnee","rodeln","Berg","fahren"]},{w:"Würfel",b:["sechs","Augen","Spiel","Seiten"]},{w:"Lichterkette",b:["Lampen","Baum","leuchten","Strom"]},
+  {w:"Glühwein",b:["warm","Wein","Markt","trinken"]},{w:"Funktion",b:["Graph","Zuordnung","Term","f"]},{w:"Engel",b:["Flügel","Himmel","Gold","Weihnachten"]},{w:"Bruch",b:["Zähler","Nenner","Teil","Strich"]},
+  {w:"Stern",b:["Himmel","leuchten","Spitze","fünf"]},{w:"Zufall",b:["Würfel","Glück","Wahrscheinlichkeit","Chance"]},{w:"Geschenk",b:["Papier","auspacken","Schleife","schenken"]},{w:"Prozent",b:["hundert","Zinsen","Anteil","Rabatt"]}
  ]}
 ];
 const FINALE=[
@@ -335,7 +414,23 @@ const FINALE=[
  {q:"Wie viel ist 2 + 2 · 2?",a:"6",x:"Punkt- vor Strichrechnung"},
  {q:"Wie heißt der Punkt, an dem ein Graph die y-Achse schneidet?",a:"y-Achsenabschnitt"},
  {q:"Wie viele Ecken hat ein Ikosaeder (Zwanzigflächner)?",a:"12"},
- {q:"Wie lautet der Satz des Pythagoras?",a:"a² + b² = c²"}
+ {q:"Wie lautet der Satz des Pythagoras?",a:"a² + b² = c²"},
+ {q:"Wie viel ist 7 · 13?",a:"91"},
+ {q:"Wie lautet die Ableitung von 3x²?",a:"6x"},
+ {q:"Wie viele Ecken hat ein Oktaeder?",a:"6"},
+ {q:"Wie viel ist √0,25?",a:"0,5"},
+ {q:"Wie viele Tage hat ein Schaltjahr?",a:"366"},
+ {q:"Wie nennt man den Graphen einer quadratischen Funktion?",a:"Parabel"},
+ {q:"Wie viel sind 15 % von 60?",a:"9"},
+ {q:"Wie viele Sterne hat die Flagge der Europäischen Union?",a:"12"},
+ {q:"Was ist der Kehrwert von 4?",a:"¼"},
+ {q:"Wie viele Flächen hat ein Dodekaeder?",a:"12"},
+ {q:"Wie groß ist sin(90°)?",a:"1"},
+ {q:"Wie heißt das Ergebnis einer Division?",a:"Quotient"},
+ {q:"Wie viel ist 2⁻¹?",a:"½"},
+ {q:"An welchem Tag kommen die Heiligen Drei Könige?",a:"Am 6. Januar"},
+ {q:"Wie viele Nullen hat eine Million?",a:"6"},
+ {q:"Wie viel ist 100 : 8?",a:"12,5"}
 ];
 const TIE=[
  {q:"Wie viele Sekunden hat eine Woche?",a:"604 800"},
@@ -343,9 +438,22 @@ const TIE=[
  {q:"Wie viele Primzahlen gibt es unter 100?",a:"25"},
  {q:"Wie lang ist der Erdumfang am Äquator (in km)?",a:"etwa 40 075 km"},
  {q:"Wie viel ist 2²⁰?",a:"1 048 576"},
- {q:"Auf wie viele Arten kann man 10 Personen in einer Reihe aufstellen?",a:"3 628 800",x:"10!"}
+ {q:"Auf wie viele Arten kann man 10 Personen in einer Reihe aufstellen?",a:"3 628 800",x:"10!"},
+ {q:"Wie hoch ist der Kölner Dom (in m)?",a:"157 m"},
+ {q:"Wie viele Tasten hat ein Klavier?",a:"88"},
+ {q:"Wie viel ist 17 · 23?",a:"391"},
+ {q:"In welchem Jahr wurde Leonhard Euler geboren?",a:"1707"},
+ {q:"Wie viele Wochen hat ein Jahr mit 365 Tagen (auf zwei Nachkommastellen)?",a:"52,14"},
+ {q:"Wie weit ist der Mond im Mittel von der Erde entfernt (in km)?",a:"384 400 km"},
+ {q:"Wie viele Minuten hat ein Jahr mit 365 Tagen?",a:"525 600"},
+ {q:"In welchem Jahr bewies Andrew Wiles den Großen Fermatschen Satz?",a:"1994"},
+ {q:"Wie viel ist 999 · 999?",a:"998 001"}
 ];
 const WIN_FINALE=5,MAX_START=3,SPEED_T=45,ANA_T=30,TABU_T=60,TABU_TURNS=4,MODCODE="2512";
+/* Runden: jede Runde hat eigene Fragen (Kategorien 5, Tabu 12, Finale 12, Stechfragen 5) */
+const RN=3,PER=5,DECK=12,FPER=12,TPER=5;
+const sl=(a,r,n)=>a.slice(r*n,r*n+n);
+const RI=(k,r=S.round)=>sl(k.items,r,PER),RS=(k,t,r=S.round)=>k.sets[r*2+t],RC=(k,r)=>sl(k.cards,r,DECK),RF=(r=S.round)=>sl(FINALE,r,FPER),RT=(r=S.round)=>sl(TIE,r,TPER);
 
 /* gleiche Durchmischung auf allen Geräten */
 function scramble(w){let h=0;for(const c of w)h=(h*31+c.charCodeAt(0))>>>0;
@@ -353,14 +461,15 @@ function scramble(w){let h=0;for(const c of w)h=(h*31+c.charCodeAt(0))>>>0;
   let a=[...w];for(let k=0;k<20;k++){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.join("")!==w)break}
   return a.join("")}
 const catById=id=>CATS.find(c=>c.id===id);
-const nItems=c=>c.type==="speed"?2:c.type==="tabu"?TABU_TURNS:c.items.length;
+const nItems=c=>c.type==="speed"?2:c.type==="tabu"?TABU_TURNS:PER;
 
 /* ================= Zustand ================= */
 const KEY="mathe-show-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fresh=()=>({scr:"setup",teams:[{n:"Team Sinus",coins:0,tot:0},{n:"Team Kosinus",coins:0,tot:0}],played:{},chooser:0,cat:null,tieUsed:0,fin:null,newCoin:-1});
+const fresh=(r=0)=>({round:r,scr:"setup",teams:[{n:"Team Sinus",coins:0,tot:0},{n:"Team Kosinus",coins:0,tot:0}],played:{},chooser:0,cat:null,tieUsed:0,fin:null,newCoin:-1});
 let S=fresh();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.teams)S=s}catch(e){}
+if(S.round==null)S.round=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const TN=i=>esc(S.teams[i].n),TC=i=>i?"var(--B)":"var(--A)",TL=i=>i?"B":"A";
 let timer=null,tEnd=0;
@@ -374,7 +483,7 @@ function confetti(col){for(let i=0;i<46;i++){const e=document.createElement("i")
 function scoreboard(active){
   const tm=i=>`<div class="tm ${i?"b":"a"}${active===i?" on":""}"><div class="nm">${TN(i)}</div><div class="row">${i?"":`<span class="pts">${S.teams[i].tot}<small>Punkte</small></span>`}<span class="coins">${Array.from({length:S.teams[i].coins},(_,k)=>`<span class="coin${S.newCoin===i&&k===S.teams[i].coins-1?" new":""}">π</span>`).join("")}</span>${i?`<span class="pts">${S.teams[i].tot}<small>Punkte</small></span>`:""}</div></div>`;
   const c=S.cat&&catById(S.cat.id);
-  return `<div class="sb">${tm(0)}<div class="mid"><h1>${c?esc(c.name):S.fin?"Finale":"Mathe-Show"}</h1><small>${c&&S.scr==="q"&&c.type!=="speed"&&c.type!=="tabu"?`Frage ${S.cat.i+1} von ${nItems(c)}`:c&&S.cat.pts?`Kategorie: ${S.cat.pts[0]} : ${S.cat.pts[1]}`:S.fin?`Ziel: ${WIN_FINALE} Punkte`:Object.keys(S.played).length+" Kategorien gespielt"}</small></div>${tm(1)}</div>`}
+  return `<div class="sb">${tm(0)}<div class="mid"><h1>${c?esc(c.name):S.fin?"Finale":"Mathe-Show"}</h1><small>Runde ${S.round+1} · ${c&&S.scr==="q"&&c.type!=="speed"&&c.type!=="tabu"?`Frage ${S.cat.i+1} von ${nItems(c)}`:c&&S.cat.pts?`Kategorie: ${S.cat.pts[0]} : ${S.cat.pts[1]}`:S.fin?`Ziel: ${WIN_FINALE} Punkte`:Object.keys(S.played).length+" Kategorien gespielt"}</small></div>${tm(1)}</div>`}
 function render(){
   stopTimer();
   const a=$("app");let h="";
@@ -403,12 +512,14 @@ function vSetup(){
   <div class="setup">
    <label style="--c:var(--A)"><span></span><input id="n0" value="${TN(0)}" maxlength="22" aria-label="Name Team 1"></label>
    <label style="--c:var(--B)"><span></span><input id="n1" value="${TN(1)}" maxlength="22" aria-label="Name Team 2"></label>
-   <div class="ctl" style="justify-content:flex-start"><button class="btn gold" data-a="start">${saved?"Spiel fortsetzen":"Show starten"}</button>${saved?`<button class="btn ghost" data-a="reset">Neues Spiel</button>`:""}<button class="btn ghost" data-a="mod">Moderation</button></div>
+   <div class="rounds"><b>Runde</b>${[0,1,2].map(r=>`<button class="btn ${S.round===r?"gold":"ghost"}" data-a="round" data-r="${r}" aria-pressed="${S.round===r}">${r+1}</button>`).join("")}<small>Jede Runde hat eigene Fragen.</small></div>
+   <div class="ctl" style="justify-content:flex-start"><button class="btn gold" data-a="start">${saved?`Runde ${S.round+1} fortsetzen`:`Runde ${S.round+1} starten`}</button>${saved?`<button class="btn ghost" data-a="reset">Neue Show · Runde ${(S.round+1)%RN+1}</button>`:""}<button class="btn ghost" data-a="mod">Moderation</button></div>
   </div>
   <div class="rules"><b>So läuft die Show</b><ol>
    <li>Das Team am Zug antwortet. Liegt es falsch, darf das andere Team die Punkte klauen.</li>
    <li>Wer in einer Kategorie mehr Punkte hat, bekommt eine <b>Münze</b> und wählt die nächste Kategorie. Bei Gleichstand entscheidet eine Stechfrage.</li>
    <li>Im <b>Finale</b> zählt jede Münze als Startpunkt (höchstens ${MAX_START}). Wer zuerst ${WIN_FINALE} Punkte hat, stiehlt die Show!</li>
+   <li>Es gibt <b>drei Runden</b> mit jeweils neuen Fragen. „Neue Show“ startet automatisch die nächste Runde. Auf dem Moderations-iPad dieselbe Runde einstellen!</li>
   </ol></div></div>
   <div class="lights"><svg viewBox="0 0 500 400" aria-hidden="true">
    <line x1="30" y1="20" x2="30" y2="380" stroke="#ffffff14"/><line x1="70" y1="20" x2="70" y2="380" stroke="#ffffff14"/><line x1="110" y1="20" x2="110" y2="380" stroke="#ffffff14"/><line x1="150" y1="20" x2="150" y2="380" stroke="#ffffff14"/><line x1="190" y1="20" x2="190" y2="380" stroke="#ffffff14"/><line x1="230" y1="20" x2="230" y2="380" stroke="#ffffff14"/><line x1="270" y1="20" x2="270" y2="380" stroke="#ffffff14"/><line x1="310" y1="20" x2="310" y2="380" stroke="#ffffff14"/><line x1="350" y1="20" x2="350" y2="380" stroke="#ffffff14"/><line x1="390" y1="20" x2="390" y2="380" stroke="#ffffff14"/><line x1="430" y1="20" x2="430" y2="380" stroke="#ffffff14"/><line x1="470" y1="20" x2="470" y2="380" stroke="#ffffff14"/><line x1="10" y1="40" x2="490" y2="40" stroke="#ffffff14"/><line x1="10" y1="80" x2="490" y2="80" stroke="#ffffff14"/><line x1="10" y1="120" x2="490" y2="120" stroke="#ffffff14"/><line x1="10" y1="160" x2="490" y2="160" stroke="#ffffff14"/><line x1="10" y1="200" x2="490" y2="200" stroke="#ffffff14"/><line x1="10" y1="240" x2="490" y2="240" stroke="#ffffff14"/><line x1="10" y1="280" x2="490" y2="280" stroke="#ffffff14"/><line x1="10" y1="320" x2="490" y2="320" stroke="#ffffff14"/><line x1="10" y1="360" x2="490" y2="360" stroke="#ffffff14"/>
@@ -466,7 +577,7 @@ function ansBox(k,it){return `<div class="ans">${esc(ansOf(k,it))}${it.x?`<small
 function vQ(){const c=S.cat,k=catById(c.id);
   if(k.type==="speed")return vSpeed(c,k);
   if(k.type==="tabu")return vTabu(c,k);
-  const it=k.items[c.i],last=c.i>=k.items.length-1,col=TC(curTeam()??0);
+  const it=RI(k)[c.i],last=c.i>=PER-1,col=TC(curTeam()??0);
   let body="",ctl="";
   if(k.type==="est"){
     body=`<div class="qt">${esc(it.q)}</div>${c.ph==="rev"?ansBox(k,it):`<p class="sub" style="color:#6b6472">Beide Teams schreiben ihre Schätzung auf und zeigen sie gleichzeitig.</p>`}`;
@@ -486,11 +597,11 @@ function vQ(){const c=S.cat,k=catById(c.id);
   if(c.ph==="steal")ctl=`<button class="btn ok" data-a="sright">Klau richtig</button><button class="btn no" data-a="swrong">Klau falsch</button>`;
   if(c.ph==="rev")ctl=`<button class="btn gold" data-a="next">${last?"Kategorie auswerten":"Nächste Frage"}</button>`;
   const turnLine=k.type==="est"||c.ph==="bet"?"":`<span class="lab" style="left:auto;right:clamp(18px,3vw,36px)">am Zug: ${TN(c.ph==="steal"?1-c.turn:c.turn)}</span>`;
-  return `<div class="qcard" style="--c:${k.type==="est"?"var(--gold)":col}"><span class="lab">${esc(k.name)} · Frage ${c.i+1}/${k.items.length}</span>${turnLine}${body}</div>
+  return `<div class="qcard" style="--c:${k.type==="est"?"var(--gold)":col}"><span class="lab">${esc(k.name)} · Frage ${c.i+1}/${PER}</span>${turnLine}${body}</div>
   <div class="ctl">${ctl}</div>
   <div class="foot"><span>${c.ph==="ask"||c.ph==="bet"?`<button class="btn ghost" data-a="reveal">Antwort ohne Wertung zeigen</button>`:""}</span><span><button class="btn ghost" data-a="endcat">Kategorie beenden</button></span></div>`}
 
-function vSpeed(c,k){const t=c.turn,set=k.sets[t],q=set[c.i];
+function vSpeed(c,k){const t=c.turn,set=RS(k,t),q=set[c.i];
   const col=TC(t);
   if(!c.run)return `<div class="qcard" style="--c:${col}"><span class="lab">${esc(k.name)}</span><h2 class="headline"><span style="--c:${col}">${TN(t)}</span> ist dran</h2><p class="sub" style="color:#3a3540">${SPEED_T} Sekunden, so viele Fragen wie möglich!</p>${c.cnt||c.done?`<div class="cnt" style="color:#16141c">Bisher: ${TN(0)} ${c.pts[0]} · ${TN(1)} ${c.pts[1]}</div>`:""}</div>
    <div class="ctl"><button class="btn gold" data-a="sgo">Start: ${SPEED_T} Sekunden</button></div>`;
@@ -510,7 +621,7 @@ function vCatEnd(){const c=S.cat,k=catById(c.id),[a,b]=c.pts,w=a>b?0:b>a?1:-1;
   <div class="res"><div class="${w===0?"win":""}" style="--c:var(--A)"><span>${TN(0)}</span><b>${a}</b></div><div class="${w===1?"win":""}" style="--c:var(--B)"><span>${TN(1)}</span><b>${b}</b></div></div>
   <p class="sub">${w<0?"Eine Stechfrage entscheidet, wer die Münze bekommt.":"Dafür gibt es eine Münze, und dieses Team wählt die nächste Kategorie."}</p>
   <div class="ctl">${w<0?`<button class="btn gold" data-a="tie">Zur Stechfrage</button>`:`<button class="btn gold" data-a="coin" data-t="${w}">Münze vergeben</button>`}</div>`}
-function vTie(){const it=TIE[S.tieUsed%TIE.length],r=S.tieRev;
+function vTie(){const L=RT(),it=L[S.tieUsed%L.length],r=S.tieRev;
   return `<div class="qcard" style="--c:var(--gold)"><span class="lab">Stechfrage · beide Teams schreiben eine Zahl auf</span><div class="qt">${esc(it.q)}</div>${r?`<div class="ans">${esc(it.a)}</div>`:""}</div>
   <div class="ctl">${r?`<button class="btn A" data-a="tiew" data-t="0">${TN(0)} war näher</button><button class="btn B" data-a="tiew" data-t="1">${TN(1)} war näher</button>`:`<button class="btn gold" data-a="tierev">Antwort zeigen</button>`}</div>`}
 
@@ -519,7 +630,7 @@ function vFinIntro(){const st=S.teams.map(t=>Math.min(MAX_START,t.coins));
   <p class="qt" style="font-size:clamp(20px,2.6vw,30px);font-weight:700;text-align:center">Jede Münze zählt als Startpunkt (höchstens ${MAX_START}). Die Teams antworten abwechselnd, falsche Antworten dürfen geklaut werden. Wer zuerst ${WIN_FINALE} Punkte hat, gewinnt die Show!</p>
   <div class="res"><div style="--c:var(--A)"><span>${TN(0)}</span><b>${st[0]}</b></div><div style="--c:var(--B)"><span>${TN(1)}</span><b>${st[1]}</b></div></div></div>
   <div class="ctl"><button class="btn ghost" data-a="board">Zurück</button><button class="btn ghost" data-a="endnow">Ohne Finale auswerten</button><button class="btn gold" data-a="fingo">Finale starten</button></div>`}
-function vFin(){const f=S.fin,it=FINALE[f.i%FINALE.length],tt=f.ph==="steal"?1-f.turn:f.turn;
+function vFin(){const f=S.fin,it=RF()[f.i%FPER],tt=f.ph==="steal"?1-f.turn:f.turn;
   let ctl=f.ph==="ask"?`<button class="btn ok" data-a="fright">Richtig</button><button class="btn no" data-a="fwrong">Falsch</button>`:f.ph==="steal"?`<button class="btn ok" data-a="fsright">Klau richtig</button><button class="btn no" data-a="fswrong">Klau falsch</button>`:`<button class="btn gold" data-a="fnext">Nächste Frage</button>`;
   return `<div class="res"><div style="--c:var(--A)"><span>${TN(0)}</span><b>${f.p[0]}</b></div><div style="--c:var(--B)"><span>${TN(1)}</span><b>${f.p[1]}</b></div></div>
   <div class="qcard" style="--c:${TC(tt)}"><span class="lab">Finale · Frage ${f.i+1}</span><span class="lab" style="left:auto;right:clamp(18px,3vw,36px)">am Zug: ${TN(tt)}</span>
@@ -528,7 +639,7 @@ function vFin(){const f=S.fin,it=FINALE[f.i%FINALE.length],tt=f.ph==="steal"?1-f
 function vEnd(){const w=S.win;
   return `<div class="qcard" style="--c:${TC(w)};text-align:center"><span class="lab">Ende der Show</span><h2 class="headline"><span style="--c:${TC(w)}">${TN(w)}</span><br>stiehlt die Show!</h2>
   <p class="sub" style="color:#3a3540">${S.fin?`Finale ${S.fin.p[0]} : ${S.fin.p[1]} · `:""}Münzen ${S.teams[0].coins} : ${S.teams[1].coins} · Punkte ${S.teams[0].tot} : ${S.teams[1].tot}</p></div>
-  <div class="ctl"><button class="btn ghost" data-a="board">Zurück zum Spielbrett</button><button class="btn gold" data-a="reset">Neue Show</button></div>`}
+  <div class="ctl"><button class="btn ghost" data-a="board">Zurück zum Spielbrett</button><button class="btn gold" data-a="reset">Neue Show · Runde ${(S.round+1)%RN+1}</button></div>`}
 
 function finish(){const t=S.teams;S.win=t[0].coins!==t[1].coins?(t[0].coins>t[1].coins?0:1):(t[0].tot>=t[1].tot?0:1);S.scr="end";render();confetti(TC(S.win))}
 
@@ -548,11 +659,12 @@ function tabuEnd(){const c=S.cat;c.run=0;c.left=null;c.i++;c.cnt=0;
 
 /* Aktionen */
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||$("mod").style.display==="block")return;
-  const A=b.dataset.a,c=S.cat,k=c&&catById(c.id),it=k&&k.items?k.items[c.i]:null;
+  const A=b.dataset.a,c=S.cat,k=c&&catById(c.id),it=k&&k.items?RI(k)[c.i]:null;
   const done=(msg)=>{c.ph="rev";c.msg=msg||"";render()};
   switch(A){
   case"start":S.teams[0].n=$("n0").value.trim()||"Team Sinus";S.teams[1].n=$("n1").value.trim()||"Team Kosinus";S.scr=S.prev&&S.prev!=="setup"?S.prev:"board";render();break;
-  case"reset":S=fresh();render();break;
+  case"reset":S=fresh(((S.round||0)+1)%RN);render();break;
+  case"round":S.round=+b.dataset.r;render();break;
   case"home":S.prev=S.scr;S.scr="setup";render();break;
   case"mod":location.hash="moderation";break;
   case"swap":S.chooser=1-S.chooser;render();break;
@@ -567,7 +679,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
   case"hint":c.hints=Math.min(3,c.hints+1);render();break;
   case"bet":c.bet=+b.dataset.b;c.ph="ask";render();break;
   case"est":{const t=+b.dataset.t;if(t===2){award(0,1);award(1,1)}else{award(t,1);confetti(TC(t))}done();break}
-  case"next":if(c.i>=k.items.length-1){S.scr="catend"}else{c.i++;c.turn=1-c.turn;c.ph=k.type==="risk"?"bet":"ask";c.hints=1;c.bet=0;c.msg=""}render();break;
+  case"next":if(c.i>=PER-1){S.scr="catend"}else{c.i++;c.turn=1-c.turn;c.ph=k.type==="risk"?"bet":"ask";c.hints=1;c.bet=0;c.msg=""}render();break;
   case"endcat":S.scr="catend";render();break;
   case"sgo":c.run=1;c.left=SPEED_T;render();break;
   case"sok":award(c.turn,1);c.i++;c.left=Math.max(0,(tEnd-Date.now())/1000);render();break;
@@ -593,19 +705,19 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
 function finStep(t){const f=S.fin;confetti(TC(t));if(f.p[t]>=WIN_FINALE){S.win=t;S.scr="end";render();confetti(TC(t));return}f.ph="rev";render()}
 
 /* ================= Moderation ================= */
-let M={cat:CATS[0].id,i:0,set:0,open:false};
+let M={cat:CATS[0].id,i:0,set:0,round:0,open:false};
 try{const m=JSON.parse(localStorage.getItem(KEY+"-mod"));if(m&&m.cat)M={...M,...m,open:false}}catch(e){}
 let modOK=false;try{modOK=sessionStorage.getItem(KEY+"-ok")==="1"}catch(e){}
-function msave(){try{localStorage.setItem(KEY+"-mod",JSON.stringify({cat:M.cat,i:M.i,set:M.set}))}catch(e){}}
+function msave(){try{localStorage.setItem(KEY+"-mod",JSON.stringify({cat:M.cat,i:M.i,set:M.set,round:M.round}))}catch(e){}}
 function modTabs(){return [...CATS.map(c=>[c.id,c.name]),["finale","Finale"],["tie","Stechfragen"]].map(([id,n])=>`<button class="${M.cat===id?"on":""}" data-m="cat" data-id="${id}">${esc(n)}</button>`).join("")}
 function mItem(){
-  if(M.cat==="finale"||M.cat==="tie"){const L=M.cat==="finale"?FINALE:TIE,it=L[M.i];
+  if(M.cat==="finale"||M.cat==="tie"){const L=M.cat==="finale"?RF(M.round):RT(M.round),it=L[M.i];
     return {say:M.cat==="finale"?`Finale! Jede Münze zählt als Startpunkt, höchstens ${MAX_START}. Wer zuerst ${WIN_FINALE} Punkte hat, stiehlt die Show. Es beginnt das Team mit weniger Münzen.`:"Stechfrage bei Gleichstand: Beide Teams schreiben eine Zahl auf, wer näher dran ist, bekommt die Münze.",
       n:L.length,html:`<div class="who">${M.cat==="finale"?"Finale":"Stechfrage"} · Frage ${M.i+1}</div><div class="q">${esc(it.q)}</div><div class="a">${esc(it.a)}</div>${it.x?`<div class="x">${esc(it.x)}</div>`:""}`}}
   const k=catById(M.cat);
-  if(k.type==="speed"){const set=k.sets[M.set];return{say:k.mod,n:0,html:`<div class="who">Fragen für Team ${M.set+1} (${M.set?"rechts, blau":"links, rot"})</div><div class="ctl" style="justify-content:flex-start;margin:8px 0"><button class="btn${M.set===0?" A":" ghost"}" data-m="set" data-s="0" style="color:#fff">Team 1 (rot)</button><button class="btn${M.set===1?" B":" ghost"}" data-m="set" data-s="1" style="color:#fff">Team 2 (blau)</button></div><div class="slist">${set.map((q,i)=>`<div>${i+1}. ${esc(q.q)} → <b>${esc(q.a)}</b></div>`).join("")}</div>`}}
-  if(k.type==="tabu"){const cd=k.cards[M.i%k.cards.length];return{say:k.mod,n:k.cards.length,tabu:1,html:`<div class="who">Karte ${M.i+1} von ${k.cards.length}</div><div class="term">${esc(cd.w)}</div><div class="ban2">${cd.b.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`}}
-  const it=k.items[M.i];let q="",extra="";
+  if(k.type==="speed"){const set=RS(k,M.set,M.round);return{say:k.mod,n:0,html:`<div class="who">Fragen für Team ${M.set+1} (${M.set?"rechts, blau":"links, rot"})</div><div class="ctl" style="justify-content:flex-start;margin:8px 0"><button class="btn${M.set===0?" A":" ghost"}" data-m="set" data-s="0" style="color:#fff">Team 1 (rot)</button><button class="btn${M.set===1?" B":" ghost"}" data-m="set" data-s="1" style="color:#fff">Team 2 (blau)</button></div><div class="slist">${set.map((q,i)=>`<div>${i+1}. ${esc(q.q)} → <b>${esc(q.a)}</b></div>`).join("")}</div>`}}
+  if(k.type==="tabu"){const D=RC(k,M.round),cd=D[M.i%D.length];return{say:k.mod,n:D.length,tabu:1,html:`<div class="who">Karte ${M.i+1} von ${D.length}</div><div class="term">${esc(cd.w)}</div><div class="ban2">${cd.b.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`}}
+  const it=RI(k,M.round)[M.i];let q="",extra="";
   if(k.type==="hint"){q="Wer bin ich?";extra=`<ol>${it.h.map(h=>`<li>${esc(h)}</li>`).join("")}</ol>`}
   else if(k.type==="risk"){q=`<span style="color:#a06d00">Thema: ${esc(it.topic)}</span><br>${esc(it.q)}`}
   else if(k.type==="odd"){q="Was passt nicht? "+it.o.map(esc).join(" · ")}
@@ -613,13 +725,14 @@ function mItem(){
   else if(k.type==="emoji"){q=`<span style="font-size:42px">${it.e}</span>`}
   else q=esc(it.q)+(it.d?`<div style="font-size:15px;color:#6b6472;margin-top:4px">(Graph auf dem Beamer)</div>`:"");
   const who=k.type==="est"?"beide Teams schätzen":`Frage ${M.i+1}: am Zug ist das Team, das ${M.i%2?"NICHT begonnen hat":"begonnen hat"}`;
-  return{say:k.mod,n:k.items.length,html:`<div class="who">${who}</div><div class="q">${q}</div>${extra}<div class="a">${esc(ansOf(k,it))}</div>${it.x?`<div class="x">${esc(it.x)}</div>`:""}`}}
+  return{say:k.mod,n:PER,html:`<div class="who">${who}</div><div class="q">${q}</div>${extra}<div class="a">${esc(ansOf(k,it))}</div>${it.x?`<div class="x">${esc(it.x)}</div>`:""}`}}
 function renderMod(){const m=$("mod");
   if(!modOK){m.innerHTML=`<div class="pinbox"><h1 style="font-size:24px;color:var(--gold)">Moderation</h1><p>Hier stehen alle Antworten. Bitte den Moderations-Code eingeben:</p><form id="mf"><input id="mp" type="password" inputmode="numeric" autocomplete="off" aria-label="Code"><br><button class="btn gold">Öffnen</button></form><p id="merr" style="color:#ff8a8a;font-weight:700"></p><button class="btn ghost" data-m="close">Zurück zur Show</button></div>`;
     $("mf").onsubmit=e=>{e.preventDefault();if($("mp").value===MODCODE){modOK=true;try{sessionStorage.setItem(KEY+"-ok","1")}catch(_){}renderMod()}else $("merr").textContent="Falscher Code."};$("mp").focus();return}
   const r=mItem(),k=catById(M.cat);
   const nums=r.n&&!r.tabu?`<div class="nums">${Array.from({length:r.n},(_,i)=>`<button class="${i===M.i?"on":""}" data-m="go" data-i="${i}">${i+1}</button>`).join("")}</div>`:"";
   m.innerHTML=`<div class="top"><h1>Moderation</h1><button class="btn ghost" data-m="close">Zur Beameransicht</button></div>
+  <div class="mround"><b>Runde</b>${[0,1,2].map(r=>`<button class="${M.round===r?"on":""}" data-m="round" data-r="${r}">${r+1}</button>`).join("")}<span>muss zur Runde am Beamer passen</span></div>
   <div class="mcats">${modTabs()}</div>
   <div class="mbox"><h2>${k?esc(k.name):M.cat==="finale"?"Finale":"Stechfragen"}</h2>${k?`<p style="margin:0 0 8px;color:var(--muted)">${esc(k.rules)}</p>`:""}<div class="say"><b>Ansage:</b> ${esc(r.say)}</div>${nums}
   <div class="mq">${r.html}</div>
@@ -629,6 +742,7 @@ function renderMod(){const m=$("mod");
 $("mod").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const A=b.dataset.m;
   if(A==="close"){history.replaceState(null,"",location.pathname+location.search);showMod(false);return}
   if(A==="cat"){M.cat=b.dataset.id;M.i=0}
+  if(A==="round"){M.round=+b.dataset.r;M.i=0}
   if(A==="go")M.i=+b.dataset.i;
   if(A==="prev")M.i=Math.max(0,M.i-1);
   if(A==="nextq")M.i++;
