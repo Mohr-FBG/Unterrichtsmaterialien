@@ -256,7 +256,8 @@ const LVN=["","Mittelstufe","Bewegungen","Olympiade"];
 const STARS=["","★","★★","★★★"];
 const RANKS=[[0,"Neuschnee"],[8,"Pistenprofi"],[16,"Schanzenflieger"],[24,"Galilei-Elf"]];
 const ORDER=[7,15,2,21,10,18,4,24,12,1,19,8,23,5,14,9,20,3,16,11,22,6,13,17];
-const KEY="advent-physEP-v1",PIN="2412";
+const KEY="advent-physEP-v1",PINH="661be39f33e84c00bba772e8c485b662b10fa7e20eca3422bc94c7552b762dbc";/* nur der SHA-256-Hash der PIN steht im Quelltext */
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("EP-advent:"+t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
 let solved=0;try{solved=+(localStorage.getItem(KEY)||0)}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -357,7 +358,7 @@ function askPin(){
   $("ov").classList.add("on");
   $("cx").onclick=()=>{close();if(location.hash==="#lehrer")history.replaceState(null,"",location.pathname)};
   $("pi").focus();
-  $("pf").onsubmit=e=>{e.preventDefault();if($("pi").value===PIN){unlocked=true;close();showTeacher(true)}else $("fb").textContent="Falscher PIN."};
+  $("pf").onsubmit=async e=>{e.preventDefault();if(await sha($("pi").value.trim())===PINH){unlocked=true;close();showTeacher(true)}else $("fb").textContent="Falscher PIN."};
 }
 $("teacherBtn").onclick=askPin;
 $("backBtn").onclick=()=>showTeacher(false);
